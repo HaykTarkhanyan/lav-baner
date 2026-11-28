@@ -1,5 +1,11 @@
 # Deferred
 
+- **Four more picks from Hayk's Telegram (Hayk, 2026-11-28 briefing comments: "add those to lav baner inbox"), as written:**
+  - A quote card in the gitignored `_private/telegram_picks_2026-11-28/`: "Loving someone means giving them power to destroy you and trusting they won't." attributed to Dostoevsky (saved Fri 27 Nov 14:07). Check the attribution before using it.
+  - "Measuring monkey docks iceland standuper graipur" (his note of Fri 27 Nov 21:14). Looks like a watch list (documentaries, Iceland, a stand-up comedian; "graipur" unclear); ask him what each is.
+  - "Punk on Earth" (his note of Fri 27 Nov 21:13). Not clear what it is; ask him.
+  - A link (saved Sat 28 Nov 00:53): https://www.sas.am/catalog/v_paketakh/198933/ , «Սարի Թեյ Լեռնային խառնուրդ» mountain herbal tea mix at SAS (Armenian supermarket). Section open (Armenian products?).
+
 - **More picks from Hayk's Telegram (Hayk, 2026-11-27 briefing comments: "add these to the lav-baner repo, I'll handle there later"):**
   - 3 images and 3 Facebook links in the gitignored `_private/telegram_picks_2026-11-27/` (its README says what each is): a Goldeimer "Soziales Klopapier" pack (non-profit toilet paper that funds sanitation projects: Initiatives?), the "Yes, but" tent comic and the "German kids are kinder" sign (Memes), plus 2 Facebook videos and 1 reel (not opened, they need a login).
   - A list of letters and poems from his notes of Thu 26 Nov, as written. Which section they belong to is open; ask him:
