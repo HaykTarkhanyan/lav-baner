@@ -13,7 +13,8 @@
     "links": "node scripts/links.mjs list",
     "link": "node scripts/links.mjs link",
     "unlink": "node scripts/links.mjs unlink",
-    "suggest-links": "node scripts/links.mjs suggest-links"
+    "suggest-links": "node scripts/links.mjs suggest-links",
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",

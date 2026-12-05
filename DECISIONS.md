@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 24. A monthly link check that reports, never hides
+
+- **Date / status:** 2026-12-05, active (Hayk picked I12)
+- **Decision:** `scripts/check-links.mjs` requests every link of every visible entry (6 at a time, 20 s timeout, one slow retry for network errors, timeouts, 429 and 5xx). 404, 410, an unknown domain or a refused connection count as broken; 401/403/429/5xx and timeouts go to "check by hand". Facebook, Instagram, X, Telegram, LinkedIn and TikTok links are counted but not checked, because those sites block automated requests or answer 200 for pages that are gone. `.github/workflows/check-links.yml` runs it on the 1st of each month and keeps one open issue titled "Broken links" up to date, closing it when nothing is broken. A crash fails the run, so GitHub emails the owner. Exit codes: 0 fine, 10 broken links, anything else the check itself failed.
+- **Why:** dead links quietly ruin a curated list. First run, 2026-12-05: 151 links checked in 17 s, 145 work, 0 broken, 6 to check by hand, 90 not checkable. The 6 were checked in a real browser: TUMO loads (it blocks scripts only), Boon TV and Nayiri load despite answering 500 and 503, the other three are known Cloudflare or login walls. Without the retry, 4 YouTube channels showed up as false alarms (`ERR_HTTP2_SESSION_ERROR` from parallel requests).
+- **Alternatives rejected:** hiding broken entries automatically (a site down for a day would vanish from the list); a link-checker service or Action from the marketplace (another dependency for 80 lines, and none knows which of these sites lie about 200); checking on every push (slows deploys and hammers the same sites).
+- **What would change this:** the "check by hand" list stays long and nobody reads it; then drop the known walls from it.
+
 ## 23. Saying of the day, chosen by the visitor's date
 
 - **Date / status:** 2026-12-05, active (Hayk picked I5)

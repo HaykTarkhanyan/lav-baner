@@ -111,6 +111,10 @@ A collection is a hand-made group of entries with a short note, on its own page 
 
 Every section has its own page, `/sections/<section>/`; the section headings on the home page link there. The graph view at `/graph/` shows every entry, topic and collection as a node; collection pages link to it with `?focus=c:<id>` (an entry is `i:<id>`, a topic `t:<key>`).
 
+## Broken links
+
+On the 1st of every month a GitHub Action checks every entry's links and keeps an issue called "Broken links" up to date (and closes it when everything works again). Run the same check yourself with `npm run check-links` (about 20 s). It only reports: fix the link in `items.yaml` or hide the entry. Links on Facebook, Instagram, X, Telegram, LinkedIn and TikTok are not checked, since those sites block automated checks.
+
 ## Run it locally
 
 Needs Node 22.23 or newer.
