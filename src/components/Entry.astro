@@ -1,22 +1,26 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import { LINK_KEYS, LINK_TYPES, SEARCH_ALIASES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
-import { UI, pathFor } from "../i18n";
+import { UI, collectionPath, itemPath, pathFor } from "../i18n";
 import { latinize, normalize } from "../search";
+import { logoFor } from "../logos";
+import { displayName, type Coll, type Item } from "../relations";
 
 interface Props {
   item: CollectionEntry<"items">["data"];
   lang: Lang;
+  // The card carries id="item-<id>" so links can jump to it. Off for copies (the "Start here" row).
+  anchor?: boolean;
+  // Entries linked in links.txt, and the collections this entry is in: the "See also" block.
+  related?: Item[];
+  inCollections?: Coll[];
 }
-const { item, lang } = Astro.props;
+const { item, lang, anchor = true, related = [], inCollections = [] } = Astro.props;
 const t = UI[lang];
 
-// Logos live in src/assets/logos/<id>.(webp|png|jpg); an entry without one shows its section emoji.
-const logos = import.meta.glob<{ default: ImageMetadata }>("../assets/logos/*.{webp,png,jpg,jpeg}", { eager: true });
-const logo = Object.entries(logos).find(([path]) => path.split("/").pop()!.replace(/\.\w+$/, "") === item.id)?.[1]
-  .default;
+const logo = logoFor(item.id);
+const seeAlsoCount = related.length + inCollections.length;
 const isFilm = item.section === "film";
 
 // Links in the fixed taxonomy order; the first one is the link on the name.
@@ -58,6 +62,8 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
 
 <article
   class:list={["entry", { "entry--saying": isSaying }]}
+  id={anchor ? `item-${item.id}` : undefined}
+  data-id={item.id}
   data-section={item.section}
   data-armenian={item.armenian ? "1" : "0"}
   data-topics={item.topics.join(" ")}
@@ -107,6 +113,45 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
         </div>
         <p class="entry-desc">{description}</p>
       </>
+    )
+  }
+  {
+    seeAlsoCount > 0 && (
+      <details class="rel" open data-rel>
+        <summary class="rel-toggle">
+          <svg class="rel-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+          </svg>
+          <span class="rel-label">{t.seeAlso}</span>
+          <span class="rel-count">{seeAlsoCount}</span>
+        </summary>
+        <ul class="rel-list">
+          {related.map((r) => {
+            const rLogo = logoFor(r.id);
+            return (
+              <li>
+                <a class="rel-item" href={itemPath(lang, r.id)} data-item-link={r.id}>
+                  {rLogo ? (
+                    <Image src={rLogo} alt="" width={20} densities={[1, 2]} class="rel-logo" />
+                  ) : (
+                    <span class="rel-logo rel-logo--emoji" aria-hidden="true">{SECTIONS[r.section].emoji}</span>
+                  )}
+                  <span class="rel-name">{displayName(r, lang)}</span>
+                </a>
+              </li>
+            );
+          })}
+          {inCollections.map((c) => (
+            <li>
+              <a class="rel-item rel-item--coll" href={collectionPath(lang, c.id)} title={t.collection}>
+                <span class="rel-logo rel-logo--emoji" aria-hidden="true">{c.emoji}</span>
+                <span class="rel-name">{c.title[lang]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     )
   }
   {

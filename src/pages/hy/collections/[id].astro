@@ -1,0 +1,12 @@
+---
+import { getCollection } from "astro:content";
+import CollectionView from "../../../components/CollectionView.astro";
+
+export async function getStaticPaths() {
+  const collections = await getCollection("collections");
+  return collections.map((c) => ({ params: { id: c.data.id } }));
+}
+const { id } = Astro.params;
+---
+
+<CollectionView lang="hy" id={id} />

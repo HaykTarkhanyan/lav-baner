@@ -1,0 +1,588 @@
+---
+// The graph view (/graph/): every visible entry as a node, joined to its topics, its collections
+// and the entries it is linked to in links.txt. Layout by d3-force, drawn as SVG.
+// Three looks are being compared (V4 a/b/c in Lab.astro): dots by section, logos, beads.
+import { getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import ViewSwitch from "./ViewSwitch.astro";
+import { SITE, UI, collectionPath, graphPath, itemPath, pathFor } from "../i18n";
+import { LINK_KEYS, SECTIONS, SECTION_KEYS, TOPICS, TOPIC_KEYS, type Lang } from "../taxonomy";
+import { displayName, getRelations } from "../relations";
+import { logoFor } from "../logos";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const other: Lang = lang === "en" ? "hy" : "en";
+const rel = await getRelations();
+
+type GNode = {
+  id: string;
+  kind: "item" | "topic" | "coll";
+  label: string;
+  alt?: string;
+  section?: string;
+  sectionLabel?: string;
+  emoji?: string;
+  armenian?: boolean;
+  img?: string;
+  desc?: string;
+  href?: string;
+  card?: string;
+};
+const nodes: GNode[] = [];
+for (const i of rel.items) {
+  const logo = logoFor(i.id);
+  const img = logo ? (await getImage({ src: logo, width: 48, format: "webp" })).src : undefined;
+  const isSaying = i.section === "sayings";
+  nodes.push({
+    id: `i:${i.id}`,
+    kind: "item",
+    label: displayName(i, lang),
+    alt: isSaying ? (lang === "en" ? i.translation : undefined) : lang === "hy" ? (i.name_hy ? i.name : undefined) : i.name_hy,
+    section: i.section,
+    sectionLabel: SECTIONS[i.section][lang],
+    emoji: SECTIONS[i.section].emoji,
+    armenian: i.armenian,
+    img,
+    desc: isSaying ? (lang === "en" ? i.meaning : undefined) : i.description?.[lang],
+    href: LINK_KEYS.map((k) => i.links[k]).find(Boolean),
+    card: itemPath(lang, i.id),
+  });
+}
+const usedTopics = TOPIC_KEYS.filter((k) => rel.items.some((i) => i.topics.includes(k)));
+for (const k of usedTopics) nodes.push({ id: `t:${k}`, kind: "topic", label: `#${TOPICS[k][lang]}`, href: pathFor(lang, k) });
+for (const c of rel.collections) {
+  nodes.push({ id: `c:${c.id}`, kind: "coll", label: c.title[lang], emoji: c.emoji, desc: c.summary[lang], href: collectionPath(lang, c.id) });
+}
+
+const edges: { s: string; t: string; kind: "link" | "member" | "mention" | "topic" }[] = [
+  ...rel.pairs.map(([a, b]) => ({ s: `i:${a}`, t: `i:${b}`, kind: "link" as const })),
+  ...rel.collections.flatMap((c) => c.members.map((i) => ({ s: `c:${c.id}`, t: `i:${i.id}`, kind: "member" as const }))),
+  ...rel.mentions.map(([c, i]) => ({ s: `c:${c}`, t: `i:${i}`, kind: "mention" as const })),
+  ...rel.items.flatMap((i) => i.topics.map((k) => ({ s: `t:${k}`, t: `i:${i.id}`, kind: "topic" as const }))),
+];
+
+const strings = {
+  open: t.open,
+  showInList: t.showInList,
+  openCollection: t.openCollection,
+  openTopic: t.openTopic,
+  connected: t.connected,
+  armenian: t.armenianMark,
+  count: t.topicCount(0).replace("0", "{n}"),
+  close: t.close,
+};
+const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section === k));
+---
+
+<Base lang={lang} pathOf={(l: Lang) => graphPath(l)} title={t.graphTitle} description={t.graphDescription}>
+  <header class="masthead masthead--topic wrap">
+    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
+      <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>
+      <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>
+      <a class="lang-switch" href={graphPath(other)} hreflang={other} lang={other} data-lang-switch>{t.switchTo}</a>
+      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
+    </nav>
+  </header>
+
+  <main id="main" class="graph-page">
+    <div class="wrap graph-head">
+      <div class="graph-title-row">
+        <h1 class="topic-title graph-title">{t.graphHeading}</h1>
+        <ViewSwitch lang={lang} current="graph" />
+      </div>
+      <p class="topic-meta graph-intro">{t.graphIntro}</p>
+      <div class="graph-tools js-only" hidden>
+        <label class="search">
+          <span class="sr-only">{t.graphSearch}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input type="search" data-graph-search placeholder={t.graphSearch} autocomplete="off" />
+        </label>
+        <fieldset class="graph-toggles">
+          <legend class="sr-only">{t.graphShow}</legend>
+          <label><input type="checkbox" data-show="topic" checked /> {t.graphTopics}</label>
+          <label><input type="checkbox" data-show="coll" checked /> {t.graphCollections}</label>
+          <label><input type="checkbox" data-show="orphan" checked /> {t.graphOrphans}</label>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="graph-stage" data-stage>
+      <svg class="graph-svg" data-svg role="img" aria-label={t.graphTitle}>
+        <defs>
+          <clipPath id="clip-logo"><circle r="10"></circle></clipPath>
+          <clipPath id="clip-bead"><rect x="-5" y="-5" width="10" height="10" rx="3"></rect></clipPath>
+        </defs>
+        <g data-viewport><g data-edges></g><g data-nodes></g></g>
+      </svg>
+      <div class="graph-zoom js-only" hidden>
+        <button type="button" data-zoom="in" aria-label={t.zoomIn} title={t.zoomIn}>+</button>
+        <button type="button" data-zoom="out" aria-label={t.zoomOut} title={t.zoomOut}>−</button>
+        <button type="button" data-zoom="fit" aria-label={t.fit} title={t.fit}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="graph-legend graph-legend--a" aria-hidden="true">
+        {
+          usedSections.map((k) => (
+            <span>
+              <i style={`background: var(--sec-${k})`} />
+              {SECTIONS[k][lang]}
+            </span>
+          ))
+        }
+      </div>
+      <div class="graph-legend graph-legend--c" aria-hidden="true">
+        <span><i class="bead-key bead-key--arm"></i>{t.origin.armenian}</span>
+        <span><i class="bead-key"></i>{t.origin.international}</span>
+      </div>
+      <aside class="graph-panel" data-panel hidden>
+        <button type="button" class="graph-panel-close" data-panel-close aria-label={t.close} title={t.close}>×</button>
+        <div data-panel-body></div>
+      </aside>
+      <noscript><p class="graph-noscript">{t.noscriptGraph}</p></noscript>
+    </div>
+  </main>
+
+  <script type="application/json" data-graph set:html={JSON.stringify({ nodes, edges, strings })} />
+</Base>
+
+<script>
+  import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY } from "d3-force";
+  import { normalize } from "../search";
+
+  type Kind = "item" | "topic" | "coll";
+  interface N {
+    id: string;
+    kind: Kind;
+    label: string;
+    alt?: string;
+    section?: string;
+    sectionLabel?: string;
+    emoji?: string;
+    armenian?: boolean;
+    img?: string;
+    desc?: string;
+    href?: string;
+    card?: string;
+    // set here
+    deg: number;
+    r: number; // dot radius in V4a/V4c
+    cr: number; // collision radius, the same in every look so the layouts can be compared
+    search: string;
+    el: SVGGElement;
+    x?: number;
+    y?: number;
+    vx?: number;
+    vy?: number;
+    fx?: number | null;
+    fy?: number | null;
+  }
+  interface E {
+    s: string;
+    t: string;
+    kind: "link" | "member" | "mention" | "topic";
+    a: N;
+    b: N;
+    el: SVGLineElement;
+  }
+
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (s: string): any => document.querySelector(s);
+  const data = JSON.parse($("[data-graph]").textContent);
+  const S = data.strings as Record<string, string>;
+  const html = document.documentElement;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll<HTMLElement>(".js-only").forEach((el) => (el.hidden = false));
+
+  const stage = $("[data-stage]") as HTMLDivElement;
+  const svg = $("[data-svg]") as SVGSVGElement;
+  const viewport = $("[data-viewport]") as SVGGElement;
+  const gEdges = $("[data-edges]") as SVGGElement;
+  const gNodes = $("[data-nodes]") as SVGGElement;
+  const panel = $("[data-panel]") as HTMLElement;
+  const panelBody = $("[data-panel-body]") as HTMLElement;
+  const searchInput = $("[data-graph-search]") as HTMLInputElement;
+
+  const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}, parent?: Element) => {
+    const e = document.createElementNS(NS, tag) as SVGElementTagNameMap[K];
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    parent?.appendChild(e);
+    return e;
+  };
+  const short = (s: string) => (s.length > 30 ? `${s.slice(0, 28).trimEnd()}…` : s);
+
+  // ---------- build nodes and edges once
+  const nodes: N[] = data.nodes.map((n: N) => ({ ...n, deg: 0 }));
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const edges: E[] = data.edges.map((e: E) => ({ ...e, a: byId.get(e.s)!, b: byId.get(e.t)! }));
+  const neighbors = new Map<N, Set<N>>(nodes.map((n) => [n, new Set()]));
+  for (const e of edges) {
+    e.a.deg++;
+    e.b.deg++;
+    neighbors.get(e.a)!.add(e.b);
+    neighbors.get(e.b)!.add(e.a);
+  }
+
+  for (const e of edges) e.el = el("line", { class: `ge ge--${e.kind}` }, gEdges);
+
+  for (const n of nodes) {
+    n.search = normalize(`${n.label} ${n.alt ?? ""}`);
+    n.r = n.kind === "item" ? 3.5 + Math.min(4, Math.sqrt(n.deg)) : n.kind === "topic" ? 4 + Math.sqrt(n.deg) * 1.1 : 8 + Math.sqrt(n.deg);
+    n.cr = n.kind === "item" ? 12 : n.kind === "topic" ? Math.max(n.r, 14) + 2 : Math.max(n.r, 16) + 2;
+    const g = el("g", { class: `gn gn--${n.kind}${n.armenian ? " gn--arm" : ""}`, "data-id": n.id }, gNodes);
+    if (n.section) g.style.setProperty("--sc", `var(--sec-${n.section})`);
+    n.el = g;
+
+    // V4a: a dot.  V4c: a bead.  V4b: a logo, a #pill or a tile. CSS shows one of the three.
+    el("circle", { class: "dot", r: n.r }, g);
+    if (n.kind === "item") {
+      const logo = el("g", { class: "logo" }, g);
+      el("circle", { class: "logo-bg", r: 11 }, logo);
+      if (n.img) el("image", { "data-src": n.img, x: -10, y: -10, width: 20, height: 20, "clip-path": "url(#clip-logo)" }, logo);
+      else el("text", { class: "logo-emoji", "text-anchor": "middle", "dominant-baseline": "central" }, logo).textContent = n.emoji!;
+      const bead = el("g", { class: "bead", "clip-path": "url(#clip-bead)" }, g);
+      if (n.armenian) {
+        el("rect", { x: -5, y: -5, width: 10, height: 3.4, class: "band band--red" }, bead);
+        el("rect", { x: -5, y: -1.6, width: 10, height: 3.3, class: "band band--blue" }, bead);
+        el("rect", { x: -5, y: 1.7, width: 10, height: 3.3, class: "band band--apricot" }, bead);
+      } else el("rect", { x: -5, y: -5, width: 10, height: 10, class: "band band--ink" }, bead);
+    } else {
+      el("circle", { class: "ring", r: n.r + 2 }, g);
+      const pill = el("g", { class: "pill" }, g);
+      const bg = el("rect", { class: "pill-bg", rx: 9, height: 18, y: -9 }, pill);
+      const txt = el("text", { class: "pill-text", "text-anchor": "middle", "dominant-baseline": "central" }, pill);
+      txt.textContent = n.kind === "coll" ? `${n.emoji} ${n.label}` : n.label;
+      (pill as any)._fit = () => {
+        const w = txt.getComputedTextLength() + 16;
+        bg.setAttribute("width", String(w));
+        bg.setAttribute("x", String(-w / 2));
+      };
+    }
+    const label = el("text", { class: "label", "text-anchor": "middle", y: n.kind === "item" ? 22 : n.r + 13 }, g);
+    label.textContent = n.kind === "coll" ? `${n.emoji} ${short(n.label)}` : short(n.label);
+  }
+  const fitPills = () => gNodes.querySelectorAll<SVGGElement>(".pill").forEach((p: any) => p._fit?.());
+  // Logos load only when that look is on.
+  const loadLogos = () => {
+    if (html.dataset.v4 !== "b") return;
+    gNodes.querySelectorAll<SVGImageElement>("image[data-src]").forEach((img) => {
+      img.setAttribute("href", img.dataset.src!);
+      img.removeAttribute("data-src");
+    });
+  };
+
+  // ---------- simulation
+  const linkForce = forceLink<N, any>()
+    .distance((l: any) => (l.kind === "topic" ? 70 : l.kind === "link" ? 38 : 52))
+    .strength((l: any) => (l.kind === "topic" ? 0.07 : l.kind === "link" ? 0.7 : 0.3));
+  const sim = forceSimulation<N>()
+    .force("link", linkForce)
+    .force("charge", forceManyBody<N>().strength((n) => (n.kind === "item" ? -45 : -170)).distanceMax(420))
+    .force("collide", forceCollide<N>((n) => n.cr))
+    .force("x", forceX<N>(0).strength(0.045))
+    .force("y", forceY<N>(0).strength(0.045))
+    .alphaDecay(0.028)
+    .stop()
+    .on("tick", draw);
+
+  const show = { topic: true, coll: true, orphan: true };
+  let active: N[] = [];
+  let activeEdges: E[] = [];
+
+  function rebuild(restart = true) {
+    const kindOn = (n: N) => n.kind === "item" || show[n.kind];
+    let nodesOn = nodes.filter(kindOn);
+    let edgesOn = edges.filter((e) => kindOn(e.a) && kindOn(e.b));
+    if (!show.orphan) {
+      const linked = new Set(edgesOn.flatMap((e) => [e.a, e.b]));
+      nodesOn = nodesOn.filter((n) => n.kind !== "item" || linked.has(n));
+      edgesOn = edgesOn.filter((e) => linked.has(e.a) && linked.has(e.b));
+    }
+    const on = new Set(nodesOn);
+    for (const n of nodes) n.el.style.display = on.has(n) ? "" : "none";
+    const edgeOn = new Set(edgesOn);
+    for (const e of edges) e.el.style.display = edgeOn.has(e) ? "" : "none";
+    active = nodesOn;
+    activeEdges = edgesOn;
+    sim.nodes(active);
+    linkForce.links(activeEdges.map((e) => ({ source: e.a, target: e.b, kind: e.kind })));
+    if (restart) {
+      sim.alpha(0.5);
+      if (calm) {
+        sim.tick(200);
+        draw();
+      } else sim.restart();
+    }
+  }
+
+  function draw() {
+    for (const n of active) n.el.setAttribute("transform", `translate(${n.x!.toFixed(1)},${n.y!.toFixed(1)})`);
+    for (const e of activeEdges) {
+      e.el.setAttribute("x1", e.a.x!.toFixed(1));
+      e.el.setAttribute("y1", e.a.y!.toFixed(1));
+      e.el.setAttribute("x2", e.b.x!.toFixed(1));
+      e.el.setAttribute("y2", e.b.y!.toFixed(1));
+    }
+  }
+
+  // ---------- pan and zoom
+  const view = { x: 0, y: 0, k: 1 };
+  const size = () => svg.getBoundingClientRect();
+  function setView(x: number, y: number, k: number) {
+    view.k = Math.min(6, Math.max(0.15, k));
+    view.x = x;
+    view.y = y;
+    viewport.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
+    svg.style.setProperty("--k", String(view.k));
+    stage.classList.toggle("is-zoomed", view.k >= 1.6);
+  }
+  function zoomAt(px: number, py: number, factor: number) {
+    const k = Math.min(6, Math.max(0.15, view.k * factor));
+    const f = k / view.k;
+    setView(px - (px - view.x) * f, py - (py - view.y) * f, k);
+  }
+  const toWorld = (px: number, py: number) => ({ x: (px - view.x) / view.k, y: (py - view.y) / view.k });
+
+  let tween = 0;
+  function animateTo(x: number, y: number, k: number) {
+    cancelAnimationFrame(tween);
+    if (calm) return setView(x, y, k);
+    const from = { ...view };
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / 350);
+      const e = 1 - (1 - p) ** 3;
+      setView(from.x + (x - from.x) * e, from.y + (y - from.y) * e, from.k + (k - from.k) * e);
+      if (p < 1) tween = requestAnimationFrame(step);
+    };
+    tween = requestAnimationFrame(step);
+  }
+  function fit(animate = true) {
+    const pts = active.filter((n) => n.x !== undefined);
+    if (!pts.length) return;
+    const xs = pts.map((n) => n.x!);
+    const ys = pts.map((n) => n.y!);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const { width, height } = size();
+    const k = Math.min(2, (width - 40) / (x1 - x0 + 60), (height - 40) / (y1 - y0 + 60));
+    const tx = width / 2 - ((x0 + x1) / 2) * k;
+    const ty = height / 2 - ((y0 + y1) / 2) * k;
+    animate ? animateTo(tx, ty, k) : setView(tx, ty, k);
+  }
+  function centerOn(n: N) {
+    const { width, height } = size();
+    const k = Math.max(view.k, 1.4);
+    // On wide screens the panel covers the right side, so center in what is left.
+    const offset = !panel.hidden && width > 700 ? -170 : 0;
+    animateTo(width / 2 + offset - n.x! * k, height / 2 - n.y! * k, k);
+  }
+
+  svg.addEventListener(
+    "wheel",
+    (ev) => {
+      ev.preventDefault();
+      const r = size();
+      zoomAt(ev.clientX - r.left, ev.clientY - r.top, Math.exp(-ev.deltaY * 0.0015));
+    },
+    { passive: false },
+  );
+
+  const pointers = new Map<number, { x: number; y: number }>();
+  let drag: N | null = null;
+  let panning = false;
+  let moved = 0;
+  let pinch: { d: number; k: number } | null = null;
+
+  svg.addEventListener("pointerdown", (ev) => {
+    svg.setPointerCapture(ev.pointerId);
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      pinch = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k };
+      if (drag) drag.fx = drag.fy = null;
+      drag = null;
+      panning = false;
+      return;
+    }
+    moved = 0;
+    const g = (ev.target as Element).closest(".gn") as SVGGElement | null;
+    if (g) {
+      drag = byId.get(g.dataset.id!)!;
+      drag.fx = drag.x;
+      drag.fy = drag.y;
+    } else panning = true;
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    const last = pointers.get(ev.pointerId);
+    if (!last) return;
+    const dx = ev.clientX - last.x;
+    const dy = ev.clientY - last.y;
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    moved += Math.abs(dx) + Math.abs(dy);
+    const r = size();
+    if (pinch && pointers.size === 2) {
+      const [p, q] = [...pointers.values()];
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      zoomAt((p.x + q.x) / 2 - r.left, (p.y + q.y) / 2 - r.top, (pinch.k * (d / pinch.d)) / view.k);
+    } else if (drag && moved > 3) {
+      const w = toWorld(ev.clientX - r.left, ev.clientY - r.top);
+      drag.fx = w.x;
+      drag.fy = w.y;
+      if (!calm) sim.alphaTarget(0.25).restart();
+      else {
+        drag.x = w.x;
+        drag.y = w.y;
+        draw();
+      }
+    } else if (panning) setView(view.x + dx, view.y + dy, view.k);
+  });
+  const end = (ev: PointerEvent) => {
+    if (!pointers.delete(ev.pointerId)) return;
+    if (pointers.size < 2) pinch = null;
+    if (drag) {
+      if (moved <= 3) select(drag);
+      drag.fx = drag.fy = null;
+      sim.alphaTarget(0);
+      drag = null;
+    } else if (panning && moved <= 3) select(null);
+    panning = false;
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+
+  // ---------- highlight, search and the side panel
+  let selected: N | null = null;
+  function highlight(n: N | null) {
+    svg.classList.toggle("has-focus", Boolean(n));
+    const near = n ? neighbors.get(n)! : new Set<N>();
+    for (const m of nodes) {
+      m.el.classList.toggle("is-focus", m === n);
+      m.el.classList.toggle("is-near", near.has(m));
+    }
+    for (const e of edges) e.el.classList.toggle("is-near", Boolean(n) && (e.a === n || e.b === n));
+  }
+  gNodes.addEventListener("pointerover", (ev) => {
+    if (selected || pointers.size) return;
+    const g = (ev.target as Element).closest(".gn") as SVGGElement | null;
+    if (g) highlight(byId.get(g.dataset.id!)!);
+  });
+  gNodes.addEventListener("pointerout", (ev) => {
+    if (selected || pointers.size) return;
+    if (!(ev.relatedTarget as Element | null)?.closest?.(".gn")) highlight(null);
+  });
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  function select(n: N | null) {
+    selected = n;
+    highlight(n);
+    if (!n) {
+      panel.hidden = true;
+      return;
+    }
+    const near = [...neighbors.get(n)!].filter((m) => m.el.style.display !== "none").sort((a, b) => b.deg - a.deg);
+    const head =
+      n.kind === "item"
+        ? `${n.img ? `<img class="gp-logo" src="${n.img}" alt="" width="40" height="40">` : `<span class="gp-logo gp-logo--emoji">${n.emoji}</span>`}`
+        : `<span class="gp-logo gp-logo--emoji">${n.kind === "coll" ? n.emoji : "#"}</span>`;
+    const actions =
+      n.kind === "item"
+        ? `${n.href ? `<a class="chip chip--solid" href="${esc(n.href)}" rel="noopener">${S.open} ↗</a>` : ""}<a class="chip" href="${n.card}">${S.showInList}</a>`
+        : `<a class="chip chip--solid" href="${n.href}">${n.kind === "coll" ? S.openCollection : S.openTopic}</a>`;
+    panelBody.innerHTML = `
+      <div class="gp-head">${head}<div>
+        <h2 class="gp-name">${n.armenian ? `<span class="flag" title="${S.armenian}"></span>` : ""}${esc(n.label)}</h2>
+        ${n.alt ? `<p class="gp-alt">${esc(n.alt)}</p>` : ""}
+        <p class="gp-meta">${n.kind === "item" ? `${n.emoji} ${esc(n.sectionLabel!)}` : S.count.replace("{n}", String(near.filter((m) => m.kind === "item").length))}</p>
+      </div></div>
+      ${n.desc ? `<p class="gp-desc">${esc(n.desc)}</p>` : ""}
+      <p class="gp-actions">${actions}</p>
+      ${near.length ? `<p class="gp-sub">${S.connected}</p><ul class="gp-near">${near.map((m) => `<li><button type="button" data-goto="${m.id}">${m.kind === "coll" ? m.emoji + " " : ""}${esc(short(m.label))}</button></li>`).join("")}</ul>` : ""}`;
+    panel.hidden = false;
+  }
+  panelBody.addEventListener("click", (ev) => {
+    const b = (ev.target as Element).closest("[data-goto]") as HTMLElement | null;
+    if (!b) return;
+    const n = byId.get(b.dataset.goto!)!;
+    select(n);
+    centerOn(n);
+  });
+  $("[data-panel-close]").addEventListener("click", () => select(null));
+  addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") select(null);
+  });
+
+  searchInput.addEventListener("input", () => {
+    const q = normalize(searchInput.value.trim());
+    svg.classList.toggle("has-search", Boolean(q));
+    for (const n of nodes) n.el.classList.toggle("is-match", Boolean(q) && n.search.includes(q));
+  });
+  searchInput.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter") return;
+    const q = normalize(searchInput.value.trim());
+    const hit = q && active.find((n) => n.search.includes(q));
+    if (hit) {
+      select(hit);
+      centerOn(hit);
+    }
+  });
+
+  document.querySelectorAll<HTMLInputElement>("[data-show]").forEach((box) =>
+    box.addEventListener("change", () => {
+      show[box.dataset.show as keyof typeof show] = box.checked;
+      if (selected && selected.el.style.display === "none") select(null);
+      rebuild();
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>("[data-zoom]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const { width, height } = size();
+      if (b.dataset.zoom === "fit") fit();
+      else zoomAt(width / 2, height / 2, b.dataset.zoom === "in" ? 1.4 : 1 / 1.4);
+    }),
+  );
+
+  // Keep the language switch on the same focus.
+  $("[data-lang-switch]")?.addEventListener("click", (ev: Event) => {
+    const link = ev.currentTarget as HTMLAnchorElement;
+    if (selected) link.href = `${link.href.split("?")[0]}?focus=${encodeURIComponent(selected.id)}`;
+  });
+
+  addEventListener("lab-change", () => {
+    loadLogos();
+    fitPills();
+  });
+
+  // ---------- start: settle most of the layout before the first frame, then let it breathe
+  rebuild(false);
+  sim.alpha(1);
+  sim.tick(calm ? 300 : 90);
+  draw();
+  fitPills();
+  loadLogos();
+  fit(false);
+  if (!calm) sim.restart();
+  // Refit once when the first layout has settled, unless the visitor has already moved the view.
+  let touched = false;
+  svg.addEventListener("pointerdown", () => (touched = true));
+  svg.addEventListener("wheel", () => (touched = true), { passive: true });
+  sim.on("end.fit", () => {
+    sim.on("end.fit", null);
+    if (!touched && !selected) fit();
+  });
+
+  const focus = new URLSearchParams(location.search).get("focus");
+  const focusNode = focus ? byId.get(focus) : undefined;
+  if (focusNode) {
+    select(focusNode);
+    centerOn(focusNode);
+  }
+  document.fonts.ready.then(fitPills);
+</script>

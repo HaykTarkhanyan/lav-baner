@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+import Home from "../../../components/Home.astro";
+import type { SectionKey } from "../../../taxonomy";
+
+// One page per section that has at least one entry.
+export async function getStaticPaths() {
+  const items = await getCollection("items");
+  return [...new Set(items.map((e) => e.data.section))].map((section) => ({ params: { section } }));
+}
+const { section } = Astro.params;
+---
+
+<Home lang="hy" section={section as SectionKey} />

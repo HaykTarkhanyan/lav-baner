@@ -1,5 +1,8 @@
 # Deferred
 
+- **Links, collections, section pages, graph (branch `feature/links-collections-graph`, 2026-12-05):** Hayk picks V1-V4 and answers Q1-Q9 on `_private/variants_2026-12-05/review.html` (in the main checkout's gitignored `_private/`). Then: keep the chosen variant of each, delete `src/components/Lab.astro`, its `<Lab />` and the inline variant script in `Base.astro`, and the losing CSS blocks (marked `V1a`...`V4c` in `global.css`), and merge to `main`.
+- **Feature ideas from 2026-12-05, not built** (details on the review page): I1 a page per entry with backlinks (top pick), I2 local graph on collection/entry pages, I3 "New" badge + Recently added (needs an `added:` date), I4 RSS feed, I5 saying of the day, I6 collections in search, I7 typed links, I8 share images per page (needs a library: Hayk's call), I9 graph "group by section", I10 starred "my list", I11 topic pages show related collections.
+
 - **Four more picks from Hayk's Telegram (Hayk, 2026-11-28 briefing comments: "add those to lav baner inbox"), as written:**
   - A quote card in the gitignored `_private/telegram_picks_2026-11-28/`: "Loving someone means giving them power to destroy you and trusting they won't." attributed to Dostoevsky (saved Fri 27 Nov 14:07). Check the attribution before using it.
   - "Measuring monkey docks iceland standuper graipur" (his note of Fri 27 Nov 21:14). Looks like a watch list (documentaries, Iceland, a stand-up comedian; "graipur" unclear); ask him what each is.

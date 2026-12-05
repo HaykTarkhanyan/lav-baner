@@ -2,6 +2,38 @@
 
 Newest first.
 
+## 18. Graph view: d3-force laid out, drawn as plain SVG
+
+- **Date / status:** 2026-12-05, active (built while Hayk was away; the look, V4 a/b/c, is his to pick on `_private/variants_2026-12-05/review.html`)
+- **Decision:** `/graph/` and `/hy/graph/` show every visible entry, topic and collection as a node. Edges: links from links.txt (strong), collection membership and `[[mentions]]` (pomegranate), topics (faint). d3-force 3.0.1 (pinned) computes the layout; nodes and lines are SVG elements, so CSS styles the three looks. Pan, wheel and pinch zoom, drag, hover and tap highlight neighbours, a side panel, search, and switches for topics, collections and unlinked entries. `?focus=<node id>` opens it centered on a node. A Cards | Graph switch links the two views.
+- **Why:** Hayk asked for an Obsidian-style graph "as a viewpoint". The graph page script, d3-force included, is 24 KB (9 KB gzipped) and loads on that page only. Layout pre-settles 90 ticks before the first frame, so it does not explode in.
+- **Alternatives rejected:** Cytoscape.js and Sigma.js (much larger, built for thousands of nodes; ~180 here); canvas drawing (needs hit-testing by hand, and each look would be code instead of CSS); a hand-written force simulation (a narrow, solved problem).
+- **What would change this:** the graph grows past ~1,000 nodes and SVG gets slow (then canvas or Sigma.js).
+
+## 17. Section pages
+
+- **Date / status:** 2026-12-05, active
+- **Decision:** every section with entries gets `/sections/<key>/` (and `/hy/...`), rendered by `Home.astro` with a `section` prop, like topic pages. Section headings on the home page link there. On a section page the chip bar links between section pages instead of filtering.
+- **Why:** Hayk: "not just by a filter, but also as a separate page". Real pages can be shared and indexed, the same reasoning as #7 for topics.
+- **Alternatives rejected:** only `#dance` anchors on the home page (that is the filter he already had).
+- **What would change this:** sections get subsections or their own intro text, which would make them collections.
+
+## 16. Collections: a YAML file of hand-made groups with a note
+
+- **Date / status:** 2026-12-05, active (5 example collections drafted by Claude for Hayk to rewrite or delete)
+- **Decision:** `src/data/collections.yaml` lists collections with emoji, bilingual title, summary and an optional note. Members are `items` (ids, in order) plus an optional `match` rule (section / armenian / topics); matched entries follow the listed ones. Each collection has a page with its note and cards, and there is an index page. Notes understand only paragraphs, `[[id]]` / `[[id|label]]` links to entries or collections, and `[text](url)`: about 20 lines in `src/relations.ts`. Cards list the collections they are in.
+- **Why:** Hayk wanted categories that "open a text" and show their cards on a page. A rule keeps "Armenian dances" complete when a new dance group is added. `[[id]]` is Obsidian's syntax and resolves to the entry's name in the page's language.
+- **Alternatives rejected:** one Markdown file per collection per language (two files per collection, a remark plugin for `[[id]]`); a Markdown library for notes of two or three sentences; only explicit lists (would go stale) or only rules (cannot express a reading order).
+- **What would change this:** notes grow into long articles with headings and images; then Markdown files.
+
+## 15. Links between entries in a plain text file
+
+- **Date / status:** 2026-12-05, active (5 link groups seeded by Claude from facts in the descriptions)
+- **Decision:** `src/data/links.txt` holds one group of ids per line; every id in a line is linked to every other, both ways; a trailing `# note` explains it. Cards show linked entries under "See also"; clicking jumps to the card on the home page (clears filters that hide it, opens its section, flashes it). `npm run link / unlink / links / suggest-links` edit and inspect the file. Unknown ids fail the build, also in `astro dev`; links to hidden entries are dropped until unhidden.
+- **Why:** one place to see every link, the same pattern as hidden.txt (#10) and picks.txt (#13), and a CLI can append lines without reformatting the 1,760-line items.yaml. Tested: link, duplicate, unlink, unlink inside a 3-id group (refused with the line number), typo (refused); links.txt identical afterwards; a typo in links.txt or collections.yaml fails the build with the line or collection named; hiding `banakan` removed its link and the build passed.
+- **Alternatives rejected:** a `related:` field in each entry (links scattered over the file, and scripted edits would rewrite the YAML formatting); typed links ("dub of", "same creator"), deferred until there are enough links to need them.
+- **What would change this:** links need types or directions.
+
 ## 13. "Start here" row from a plain text file
 
 - **Date / status:** 2026-11-23, active (Hayk chose the feature and will choose the entries later)

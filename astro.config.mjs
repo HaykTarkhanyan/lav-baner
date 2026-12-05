@@ -13,6 +13,8 @@ const strictItemsYaml = {
   hooks: {
     "astro:build:start": () => {
       const items = parse(readFileSync("src/data/items.yaml", "utf-8"));
+      // Same for collections.yaml (its references are checked in src/relations.ts).
+      parse(readFileSync("src/data/collections.yaml", "utf-8"));
       const ids = new Set(items.map((x) => x.id));
       const readIds = (path) =>
         readFileSync(path, "utf-8")

@@ -45,6 +45,39 @@ export const UI = {
       `${n} hand-picked good things tagged ${topic}: channels, films, communities and tools worth your time.`,
     topicCount: (n: number) => (n === 1 ? "1 thing" : `${n} things`),
     backHome: "All good things",
+    seeAlso: "See also",
+    collections: "Collections",
+    collection: "Collection",
+    otherCollections: "Other collections",
+    collectionsTitle: "Collections on lav baner",
+    collectionsDescription: "Hand-made groups of good things, each with a short note: Armenian dances, the Kargin universe and more.",
+    collectionsIntro: "Hand-made groups of good things, each with a short note.",
+    sectionTitle: (section: string) => `${section} on lav baner`,
+    sectionDescription: (section: string, n: number) =>
+      `${n} hand-picked good things in ${section}: channels, films, communities and tools worth your time.`,
+    openSection: (section: string) => `All of ${section} on one page`,
+    viewsLabel: "View",
+    viewCards: "Cards",
+    viewGraph: "Graph",
+    seeInGraph: "See it in the graph",
+    graphTitle: "The graph of lav baner",
+    graphDescription: "Every good thing on lav baner as a dot, joined to its topics, collections and related entries.",
+    graphHeading: "Graph",
+    graphIntro: "Small dots are entries, bigger ones are topics and collections. Drag to move, scroll or pinch to zoom, tap a dot to see what it is.",
+    graphSearch: "Find in the graph",
+    graphShow: "Show",
+    graphTopics: "Topics",
+    graphCollections: "Collections",
+    graphOrphans: "Unlinked",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit to screen",
+    open: "Open",
+    showInList: "Show in the list",
+    openCollection: "Open the collection",
+    openTopic: "Open the topic page",
+    connected: "Connected to",
+    noscriptGraph: "The graph needs JavaScript.",
   },
   hy: {
     title: "Լավ բաներ",
@@ -82,12 +115,63 @@ export const UI = {
       `${n} խնամքով ընտրված լավ բան «${topic}» թեմայով՝ ալիքներ, ֆիլմեր, համայնքներ և գործիքներ։`,
     topicCount: (n: number) => `${n} բան`,
     backHome: "Բոլոր լավ բաները",
+    seeAlso: "Տե՛ս նաև",
+    collections: "Հավաքածուներ",
+    collection: "Հավաքածու",
+    otherCollections: "Այլ հավաքածուներ",
+    collectionsTitle: "Հավաքածուներ | Լավ բաներ",
+    collectionsDescription: "Լավ բաների խնամքով կազմված խմբեր՝ ամեն մեկը կարճ նկարագրով. հայկական պարեր, Կարգինի աշխարհը և այլն։",
+    collectionsIntro: "Լավ բաների խնամքով կազմված խմբեր՝ ամեն մեկը կարճ նկարագրով։",
+    sectionTitle: (section: string) => `${section} | Լավ բաներ`,
+    sectionDescription: (section: string, n: number) =>
+      `${n} խնամքով ընտրված լավ բան «${section}» բաժնում՝ ալիքներ, ֆիլմեր, համայնքներ և գործիքներ։`,
+    openSection: (section: string) => `«${section}» բաժինն ամբողջությամբ`,
+    viewsLabel: "Տեսք",
+    viewCards: "Քարտեր",
+    viewGraph: "Գրաֆ",
+    seeInGraph: "Տեսնել գրաֆում",
+    graphTitle: "Լավ բաների գրաֆը",
+    graphDescription: "Կայքի բոլոր լավ բաները՝ որպես կետեր, կապված իրենց թեմաներին, հավաքածուներին և իրար։",
+    graphHeading: "Գրաֆ",
+    graphIntro: "Փոքր կետերը լավ բաներն են, մեծերը՝ թեմաներն ու հավաքածուները։ Քաշեք՝ տեղաշարժելու համար, անիվով կամ երկու մատով՝ մեծացնելու, սեղմեք կետի վրա՝ տեսնելու, թե ինչ է այն։",
+    graphSearch: "Գտնել գրաֆում",
+    graphShow: "Ցույց տալ",
+    graphTopics: "Թեմաներ",
+    graphCollections: "Հավաքածուներ",
+    graphOrphans: "Առանց կապի",
+    zoomIn: "Մեծացնել",
+    zoomOut: "Փոքրացնել",
+    fit: "Տեղավորել էկրանին",
+    open: "Բացել",
+    showInList: "Ցույց տալ ցանկում",
+    openCollection: "Բացել հավաքածուն",
+    openTopic: "Բացել թեմայի էջը",
+    connected: "Կապված է",
+    noscriptGraph: "Գրաֆի համար պետք է JavaScript։",
   },
 } satisfies Record<Lang, unknown>;
 
 export function pathFor(lang: Lang, topic?: string): string {
   const root = lang === "en" ? `${SITE.base}/` : `${SITE.base}/hy/`;
   return topic ? `${root}topics/${topic}/` : root;
+}
+
+export function sectionPath(lang: Lang, section: string): string {
+  return `${pathFor(lang)}sections/${section}/`;
+}
+
+// The collections index without an id, one collection's page with it.
+export function collectionPath(lang: Lang, id?: string): string {
+  return id ? `${pathFor(lang)}collections/${id}/` : `${pathFor(lang)}collections/`;
+}
+
+export function graphPath(lang: Lang, focus?: string): string {
+  return `${pathFor(lang)}graph/${focus ? `?focus=${encodeURIComponent(focus)}` : ""}`;
+}
+
+// An entry's card on the home page. The home page script opens its section and highlights it.
+export function itemPath(lang: Lang, id: string): string {
+  return `${pathFor(lang)}#item-${id}`;
 }
 
 export function absoluteUrl(path: string): string {
