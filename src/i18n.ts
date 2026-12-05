@@ -78,6 +78,18 @@ export const UI = {
     openTopic: "Open the topic page",
     connected: "Connected to",
     noscriptGraph: "The graph needs JavaScript.",
+    details: "Details",
+    detailsOf: (name: string) => `Details: ${name}`,
+    share: "Share",
+    shareOf: (name: string) => `Share ${name}`,
+    linkCopied: "Link copied",
+    copyFailed: "Could not copy the link",
+    added: (date: string) => `Added ${date}`,
+    recentlyAdded: "Recently added",
+    sayingOfTheDay: "Saying of the day",
+    entryTitle: (name: string) => `${name} | lav baner`,
+    rssTitle: "lav baner: new good things",
+    rssDescription: "New entries on lav baner, a hand-picked list of good things, Armenian and international.",
   },
   hy: {
     title: "Լավ բաներ",
@@ -148,6 +160,18 @@ export const UI = {
     openTopic: "Բացել թեմայի էջը",
     connected: "Կապված է",
     noscriptGraph: "Գրաֆի համար պետք է JavaScript։",
+    details: "Մանրամասներ",
+    detailsOf: (name: string) => `Մանրամասներ (${name})`,
+    share: "Կիսվել",
+    shareOf: (name: string) => `Կիսվել (${name})`,
+    linkCopied: "Հղումը պատճենվեց",
+    copyFailed: "Չհաջողվեց պատճենել հղումը",
+    added: (date: string) => `Ավելացվել է ${date}`,
+    recentlyAdded: "Վերջերս ավելացված",
+    sayingOfTheDay: "Օրվա ասացվածքը",
+    entryTitle: (name: string) => `${name} | Լավ բաներ`,
+    rssTitle: "Լավ բաներ | նոր ավելացվածներ",
+    rssDescription: "Նոր ավելացված բաներ «Լավ բաներ» ցանկում՝ խնամքով ընտրված հայկական ու միջազգային լավ բաներ։",
   },
 } satisfies Record<Lang, unknown>;
 
@@ -172,6 +196,24 @@ export function graphPath(lang: Lang, focus?: string): string {
 // An entry's card on the home page. The home page script opens its section and highlights it.
 export function itemPath(lang: Lang, id: string): string {
   return `${pathFor(lang)}#item-${id}`;
+}
+
+// An entry's own page.
+export function entryPath(lang: Lang, id: string): string {
+  return `${pathFor(lang)}entries/${id}/`;
+}
+
+const MONTHS = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  // Genitive, as Armenian dates are written: 19 նոյեմբերի 2026 թ.
+  hy: ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"],
+};
+
+// "2026-11-19" -> "19 Nov 2026" / "19 նոյեմբերի 2026 թ."
+export function formatDate(lang: Lang, iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const text = `${d} ${MONTHS[lang][m - 1]} ${y}`;
+  return lang === "hy" ? `${text} թ.` : text;
 }
 
 export function absoluteUrl(path: string): string {

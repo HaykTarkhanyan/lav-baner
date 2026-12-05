@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 21. Every entry carries the date it was added
+
+- **Date / status:** 2026-12-05, active
+- **Decision:** `added: YYYY-MM-DD` is required on every entry in items.yaml. The 142 existing entries were backfilled from git history: the first commit whose diff adds the entry's `- id:` line (`git log --reverse -G'^- id: <id>$'`), giving 77 on 2026-11-19, 46 on 2026-11-20 and 19 on 2026-11-23, which matches the session logs. Entry pages show the date; "Recently added" and the RSS feed sort by it.
+- **Why:** Hayk picked I3 (Recently added) and I4 (RSS), which both need a date per entry.
+- **Alternatives rejected:** reading dates from git at build time (the deploy checks out one commit, so there is no history in CI); an optional field (entries without a date would silently drop out of the feed).
+- **What would change this:** entries get edited often enough that "updated" matters more than "added".
+
+## 20. A page per entry, and a share button
+
+- **Date / status:** 2026-12-05, active (Hayk picked I1 and I13)
+- **Decision:** every visible entry gets `/entries/<id>/` and `/hy/entries/<id>/`: section, logo, name, description (or the saying with its translation and meaning), its links as labelled buttons, topics, the date added, "See it in the graph", a share button, the linked entries as cards and its collections as tiles. Cards get two small icons at the end of their footer: Details (the entry page) and Share. The card's name still opens the entry's own site. Share opens the phone's share sheet on touch screens and copies the link elsewhere; it is hidden without JS. The graph panel links to the entry page too.
+- **Why:** a link to send for one thing, and a page search engines can find by the entry's name, Armenian names included. 376 pages, built in about 13 s. Measured at 1280 px: the two icons make cards 6 px taller on average (255 to 261 px).
+- **Alternatives rejected:** making the card's name open the entry page (every card has opened the thing itself in one click since #2); a pop-up instead of a page (cannot be shared or indexed); short `/e/<id>/` URLs (the other pages are `/topics/`, `/sections/`, `/collections/`); share buttons per network (trackers and clutter); the share sheet on desktop too (missing in some desktop browsers, odd in others).
+- **What would change this:** visitors rarely open Details, or Hayk wants the name itself to open the entry page.
+
 ## 19. Design picks for links, collections and the graph
 
 - **Date / status:** 2026-12-05, active (Hayk picked from three versions each on `_private/variants_2026-12-05/review.html`)

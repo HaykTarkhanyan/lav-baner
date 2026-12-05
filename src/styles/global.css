@@ -1359,3 +1359,163 @@ body:has(.graph-page) > .masthead,
 .graph-noscript {
   padding: 2rem var(--gutter);
 }
+
+/* ---------- card tools: Details and Share ---------- */
+
+.entry-tool {
+  margin-left: 0.25rem;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--line);
+}
+.share {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+}
+.share:hover {
+  color: var(--accent);
+  background: var(--line);
+}
+html:not(.js) .share {
+  display: none;
+}
+.share--label {
+  display: inline-flex;
+  gap: 0.35rem;
+  width: auto;
+  height: auto;
+  padding: 0.24rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* "Link copied" bubble */
+.share[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- an entry's own page ---------- */
+
+.entry-page {
+  max-width: calc(52rem + 2 * var(--gutter));
+  margin-inline: 0 auto;
+  margin-left: max(0px, calc((100% - var(--wrap)) / 2));
+}
+.ep-head {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 0.75rem;
+}
+.ep-logo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--line);
+}
+.ep-logo--poster {
+  width: 80px;
+  height: 120px;
+  border-radius: 6px;
+}
+.ep-logo--emoji {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+.ep-name {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+  line-height: 1.15;
+}
+.ep-name .flag {
+  vertical-align: 0.3em;
+}
+.ep-alt {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+.ep-desc {
+  max-width: 40rem;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1.125rem, 2.2vw, 1.3125rem);
+  line-height: 1.5;
+}
+.ep-saying {
+  margin: 0.75rem 0 0;
+  max-width: 44rem;
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.ep-literal {
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+}
+.ep-meaning {
+  max-width: 40rem;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+.ep-label {
+  font-weight: 500;
+  color: var(--ink);
+}
+.ep-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ep-link {
+  align-items: center;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9375rem;
+}
+.ep-link:not(.chip--solid):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ep-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.ep-topic {
+  text-decoration: none;
+}
+.ep-topic::before {
+  content: "#";
+  opacity: 0.5;
+}
+.ep-topic:hover {
+  color: var(--accent);
+}
+

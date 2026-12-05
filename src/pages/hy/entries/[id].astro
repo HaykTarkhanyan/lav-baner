@@ -1,0 +1,13 @@
+---
+import { getCollection } from "astro:content";
+import EntryPage from "../../../components/EntryPage.astro";
+
+// One page per visible entry (hidden ones are dropped by the loader).
+export async function getStaticPaths() {
+  const items = await getCollection("items");
+  return items.map((e) => ({ params: { id: e.data.id } }));
+}
+const { id } = Astro.params;
+---
+
+<EntryPage lang="hy" id={id} />

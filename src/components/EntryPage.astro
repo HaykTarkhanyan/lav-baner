@@ -1,0 +1,178 @@
+---
+// One entry's own page (/entries/<id>/): its description, links, topics, the date it was added,
+// what it is linked to, and the collections it is in.
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Entry from "./Entry.astro";
+import IconSprite from "./IconSprite.astro";
+import ShareButton from "./ShareButton.astro";
+import { SITE, UI, collectionPath, entryPath, formatDate, graphPath, pathFor, sectionPath } from "../i18n";
+import { LINK_KEYS, LINK_TYPES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
+import { displayName, getRelations } from "../relations";
+import { logoFor } from "../logos";
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+const { lang, id } = Astro.props;
+const t = UI[lang];
+const other: Lang = lang === "en" ? "hy" : "en";
+const rel = await getRelations();
+const item = rel.byId.get(id);
+if (!item) throw new Error(`No visible entry "${id}"`);
+const pathOf = (l: Lang) => entryPath(l, id);
+
+const isSaying = item.section === "sayings";
+const isFilm = item.section === "film";
+const logo = logoFor(item.id);
+const name = displayName(item, lang);
+const altName = isSaying ? undefined : lang === "hy" ? (item.name_hy ? item.name : undefined) : item.name_hy;
+const links = LINK_KEYS.filter((k) => item.links[k]).map((k) => ({
+  type: k as LinkKey,
+  href: item.links[k] as string,
+  label: LINK_TYPES[k][lang],
+}));
+const related = rel.related.get(id) ?? [];
+const inCollections = rel.collectionsOf.get(id) ?? [];
+const description = isSaying
+  ? [item.text, lang === "en" ? item.translation : undefined].filter(Boolean).join(" ")
+  : item.description![lang];
+---
+
+<Base
+  lang={lang}
+  pathOf={pathOf}
+  title={t.entryTitle(name)}
+  description={description}
+  listItems={related.filter((r) => r.section !== "sayings").map((r) => ({
+    name: displayName(r, lang),
+    url: LINK_KEYS.map((k) => r.links[k]).find(Boolean) as string,
+  }))}
+>
+  <IconSprite used={new Set([item, ...related].flatMap((i) => Object.keys(i.links)))} />
+  <header class="masthead masthead--topic wrap">
+    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
+      <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>
+      <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>
+      <a class="lang-switch" href={pathOf(other)} hreflang={other} lang={other}>{t.switchTo}</a>
+      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
+    </nav>
+  </header>
+
+  <main class="wrap entry-page" id="main">
+    <p class="coll-kicker">
+      <a href={sectionPath(lang, item.section)}>{SECTIONS[item.section].emoji} {SECTIONS[item.section][lang]}</a>
+    </p>
+    {
+      isSaying ? (
+        <>
+          <h1 class="ep-saying" lang="hy">
+            {item.text}
+          </h1>
+          {lang === "en" && item.translation && <p class="ep-literal">“{item.translation}”</p>}
+          {lang === "en" && item.meaning && (
+            <p class="ep-meaning">
+              <span class="ep-label">{t.meaningLabel}:</span> {item.meaning}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <div class="ep-head">
+            {logo ? (
+              <Image src={logo} alt="" width={isFilm ? 80 : 64} densities={[1, 2]} class:list={["ep-logo", { "ep-logo--poster": isFilm }]} />
+            ) : (
+              <span class:list={["ep-logo", "ep-logo--emoji", { "ep-logo--poster": isFilm }]} aria-hidden="true">
+                {SECTIONS[item.section].emoji}
+              </span>
+            )}
+            <div>
+              <h1 class="ep-name" lang={lang === "hy" && item.name_hy ? "hy" : undefined}>
+                {item.armenian && <span class="flag" role="img" aria-label={t.armenianMark} title={t.armenianMark} />}
+                {name}
+              </h1>
+              {altName && (
+                <p class="ep-alt" lang={lang === "en" ? "hy" : undefined}>
+                  {altName}
+                </p>
+              )}
+            </div>
+          </div>
+          <p class="ep-desc">{item.description![lang]}</p>
+        </>
+      )
+    }
+    {
+      links.length > 0 && (
+        <ul class="ep-links">
+          {links.map((l, i) => (
+            <li>
+              <a class:list={["chip", "ep-link", { "chip--solid": i === 0 }]} href={l.href} rel="noopener">
+                <svg width="16" height="16" aria-hidden="true" focusable="false">
+                  <use href={`#i-${l.type}`} />
+                </svg>
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="ep-meta">
+      {
+        item.topics.map((k) => (
+          <a class="ep-topic" href={pathFor(lang, k)}>
+            {TOPICS[k][lang]}
+          </a>
+        ))
+      }
+      <span class="ep-added">{t.added(formatDate(lang, item.added))}</span>
+      <a href={graphPath(lang, `i:${id}`)}>{t.seeInGraph}</a>
+      <ShareButton lang={lang} url={pathOf(lang)} title={name} withLabel />
+    </p>
+
+    {
+      related.length > 0 && (
+        <section class="group" aria-labelledby="h-related">
+          <h2 class="group-title" id="h-related">
+            {t.seeAlso}
+          </h2>
+          <div class="entries">
+            {related.map((r) => (
+              <Entry item={r} lang={lang} anchor={false} related={rel.related.get(r.id)} inCollections={rel.collectionsOf.get(r.id)} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      inCollections.length > 0 && (
+        <section class="group coll-others" aria-labelledby="h-in-collections">
+          <h2 class="group-title" id="h-in-collections">
+            {t.collections}
+          </h2>
+          <div class="shelf-row">
+            {inCollections.map((c) => (
+              <a class="coll-card" href={collectionPath(lang, c.id)}>
+                <span class="coll-card-emoji" aria-hidden="true">
+                  {c.emoji}
+                </span>
+                <span class="coll-card-title">{c.title[lang]}</span>
+                <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
+                <span class="coll-card-summary">{c.summary[lang]}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <footer class="footer wrap">
+    <p>
+      {t.footer} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
+    </p>
+    <p><a href={SITE.repo} rel="noopener">{t.source}</a></p>
+  </footer>
+</Base>

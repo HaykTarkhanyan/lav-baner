@@ -2,10 +2,11 @@
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import { LINK_KEYS, LINK_TYPES, SEARCH_ALIASES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
-import { UI, collectionPath, itemPath, pathFor } from "../i18n";
+import { UI, collectionPath, entryPath, itemPath, pathFor } from "../i18n";
 import { latinize, normalize } from "../search";
 import { logoFor } from "../logos";
 import { displayName, type Coll, type Item } from "../relations";
+import ShareButton from "./ShareButton.astro";
 
 interface Props {
   item: CollectionEntry<"items">["data"];
@@ -153,32 +154,40 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
       </div>
     )
   }
-  {
-    (item.topics.length > 0 || links.length > 0) && (
-      <div class="entry-foot">
-        {item.topics.length > 0 && (
-          <ul class="entry-topics">
-            {item.topics.map((k) => (
-              <li>
-                <a href={pathFor(lang, k)}>{TOPICS[k][lang]}</a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {links.length > 0 && (
-          <ul class="entry-links">
-            {links.map((l) => (
-              <li>
-                <a href={l.href} rel="noopener" aria-label={`${mainName ?? ""} ${l.label}`.trim()} title={l.label}>
-                  <svg width="18" height="18" aria-hidden="true" focusable="false">
-                    <use href={`#i-${l.type}`} />
-                  </svg>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    )
-  }
+  <div class="entry-foot">
+    {
+      item.topics.length > 0 && (
+        <ul class="entry-topics">
+          {item.topics.map((k) => (
+            <li>
+              <a href={pathFor(lang, k)}>{TOPICS[k][lang]}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <ul class="entry-links">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} rel="noopener" aria-label={`${mainName ?? ""} ${l.label}`.trim()} title={l.label}>
+              <svg width="18" height="18" aria-hidden="true" focusable="false">
+                <use href={`#i-${l.type}`} />
+              </svg>
+            </a>
+          </li>
+        ))
+      }
+      <li class="entry-tool">
+        <a href={entryPath(lang, item.id)} aria-label={t.detailsOf(displayName(item, lang))} title={t.details}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.01"></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <ShareButton lang={lang} url={entryPath(lang, item.id)} title={displayName(item, lang)} />
+      </li>
+    </ul>
+  </div>
 </article>

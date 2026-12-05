@@ -5,7 +5,7 @@
 import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import ViewSwitch from "./ViewSwitch.astro";
-import { SITE, UI, collectionPath, graphPath, itemPath, pathFor } from "../i18n";
+import { SITE, UI, collectionPath, entryPath, graphPath, itemPath, pathFor } from "../i18n";
 import { LINK_KEYS, SECTIONS, TOPICS, TOPIC_KEYS, type Lang } from "../taxonomy";
 import { displayName, getRelations } from "../relations";
 import { logoFor } from "../logos";
@@ -30,6 +30,7 @@ type GNode = {
   desc?: string;
   href?: string;
   card?: string;
+  page?: string;
 };
 const nodes: GNode[] = [];
 for (const i of rel.items) {
@@ -48,6 +49,7 @@ for (const i of rel.items) {
     desc: isSaying ? (lang === "en" ? i.meaning : undefined) : i.description?.[lang],
     href: LINK_KEYS.map((k) => i.links[k]).find(Boolean),
     card: itemPath(lang, i.id),
+    page: entryPath(lang, i.id),
   });
 }
 const usedTopics = TOPIC_KEYS.filter((k) => rel.items.some((i) => i.topics.includes(k)));
@@ -66,6 +68,7 @@ const edges: { s: string; t: string; kind: "link" | "member" | "mention" | "topi
 const strings = {
   open: t.open,
   showInList: t.showInList,
+  details: t.details,
   openCollection: t.openCollection,
   openTopic: t.openTopic,
   connected: t.connected,
@@ -153,6 +156,7 @@ const strings = {
     desc?: string;
     href?: string;
     card?: string;
+    page?: string;
     // set here
     deg: number;
     cr: number; // collision radius, the same in every look so the layouts can be compared
@@ -456,7 +460,7 @@ const strings = {
         : `<span class="gp-logo gp-logo--emoji">${n.kind === "coll" ? n.emoji : "#"}</span>`;
     const actions =
       n.kind === "item"
-        ? `${n.href ? `<a class="chip chip--solid" href="${esc(n.href)}" rel="noopener">${S.open} ↗</a>` : ""}<a class="chip" href="${n.card}">${S.showInList}</a>`
+        ? `${n.href ? `<a class="chip chip--solid" href="${esc(n.href)}" rel="noopener">${S.open} ↗</a>` : ""}<a class="chip" href="${n.page}">${S.details}</a><a class="chip" href="${n.card}">${S.showInList}</a>`
         : `<a class="chip chip--solid" href="${n.href}">${n.kind === "coll" ? S.openCollection : S.openTopic}</a>`;
     panelBody.innerHTML = `
       <div class="gp-head">${head}<div>

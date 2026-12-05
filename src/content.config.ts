@@ -29,6 +29,8 @@ const items = defineCollection({
     .object({
       id: z.string().regex(/^[a-z0-9-]+$/, "id must be kebab-case: a-z, 0-9 and -"),
       order: z.number().int(),
+      // The day the entry was added: drives "Recently added", the RSS feed and the date on its page.
+      added: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "added must be a date like 2026-12-05"),
       section: z.enum(SECTION_KEYS),
       armenian: z.boolean().default(false),
       // Regular entries: name (+ Armenian name) and a description in both languages.

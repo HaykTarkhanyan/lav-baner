@@ -1,0 +1,64 @@
+---
+// Share an entry's page: the phone's share sheet on touch screens, otherwise copy the link.
+// Hidden without JS. The script is bundled once per page however many buttons there are.
+import { UI, absoluteUrl } from "../i18n";
+import type { Lang } from "../taxonomy";
+
+interface Props {
+  lang: Lang;
+  url: string; // a path like /lav-baner/entries/veritasium/
+  title: string;
+  withLabel?: boolean;
+}
+const { lang, url, title, withLabel = false } = Astro.props;
+const t = UI[lang];
+---
+
+<button
+  type="button"
+  class:list={["share", { "share--label": withLabel }]}
+  data-share={absoluteUrl(url)}
+  data-share-title={title}
+  data-copied={t.linkCopied}
+  data-failed={t.copyFailed}
+  aria-label={t.shareOf(title)}
+  title={t.share}
+>
+  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"></path>
+  </svg>
+  {withLabel && <span>{t.share}</span>}
+</button>
+
+<script>
+  function tip(btn: HTMLElement, text: string) {
+    btn.dataset.tip = text;
+    clearTimeout(Number(btn.dataset.tipTimer));
+    btn.dataset.tipTimer = String(setTimeout(() => delete btn.dataset.tip, 1600));
+  }
+  document.addEventListener("click", async (ev) => {
+    const btn = (ev.target as Element).closest?.("[data-share]") as HTMLElement | null;
+    if (!btn) return;
+    const url = btn.dataset.share!;
+    const title = btn.dataset.shareTitle!;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title, url });
+      } catch (err) {
+        // Closing the share sheet is not an error.
+        if ((err as Error).name !== "AbortError") {
+          console.error("Sharing failed:", err);
+          tip(btn, btn.dataset.failed!);
+        }
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      tip(btn, btn.dataset.copied!);
+    } catch (err) {
+      console.error("Copying the link failed:", err);
+      tip(btn, btn.dataset.failed!);
+    }
+  });
+</script>

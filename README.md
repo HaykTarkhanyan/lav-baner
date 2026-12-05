@@ -16,6 +16,7 @@ A regular entry:
 
 ```yaml
 - id: kurzgesagt                 # unique, lowercase, words joined by -
+  added: 2026-12-05              # the day you add it (YYYY-MM-DD)
   section: learn                 # learn | film | music | dance | memes | sayings | photography | food | initiatives | tools
   armenian: false                # true if Armenian-made or in Armenian
   name: Kurzgesagt - In a Nutshell
@@ -33,6 +34,7 @@ A saying (proverbs, jokes, quotes) uses `text`, `translation` and `meaning` inst
 
 ```yaml
 - id: esh-mi-satki
+  added: 2026-12-05
   section: sayings
   armenian: true
   text: Էշ մի սատկի, գարուն ա գալիս
@@ -43,12 +45,12 @@ A saying (proverbs, jokes, quotes) uses `text`, `translation` and `meaning` inst
 
 **Logo (optional):** put a square image at `src/assets/logos/<id>.webp` (or `.png` / `.jpg`), named after the entry's `id`. Films use a poster (2:3). 128 px is plenty; the build makes the small versions. Without a logo the entry shows its section's emoji.
 
-Every topic gets its own page, `/topics/<topic>/` (and `/hy/topics/<topic>/`), built automatically.
+Every entry gets its own page, `/entries/<id>/`, and every topic one too, `/topics/<topic>/` (both also under `/hy/`), built automatically.
 
 Rules the build checks (it fails with a message if one is broken):
 
 - `section`, `topics` and link types must be names listed in [`src/taxonomy.ts`](src/taxonomy.ts). To add a new topic or link type, add it there with both an English and an Armenian label.
-- Regular entries need `name`, `description.en`, `description.hy` and at least one link.
+- Every entry needs `added` (the day it was added, `YYYY-MM-DD`). Regular entries also need `name`, `description.en`, `description.hy` and at least one link.
 - If a value contains `: ` (colon + space), wrap it in double quotes, or YAML reads it as a new field.
 - The order of entries in the file is the order on the page.
 
@@ -116,7 +118,7 @@ Needs Node 22.23 or newer.
 ```sh
 npm install
 npm run dev       # http://localhost:4321/lav-baner/
-npm run build     # static site in dist/, ~10 s (102 pages)
+npm run build     # static site in dist/, ~15 s (376 pages)
 ```
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.

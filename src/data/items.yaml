@@ -2,6 +2,7 @@
 #
 # Regular entry:
 #   - id: kebab-case-unique-id
+#     added: 2026-12-05       # the day you add it (YYYY-MM-DD)
 #     section: learn | film | music | dance | memes | sayings | photography | food | initiatives | tools
 #     armenian: true            # Armenian-made or in Armenian (shows the flag mark)
 #     name: Name in Latin script
@@ -21,6 +22,7 @@
 # ---------------------------------------------------------------- learn
 
 - id: metric-academy
+  added: 2026-11-19
   section: learn
   armenian: true
   name: "Metric Academy: Python, math and ML course"
@@ -35,6 +37,7 @@
     github: https://github.com/HaykTarkhanyan/python_math_ml_course
 
 - id: hamalsaranakan-matematika
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Hamalsaranakan matematika
@@ -48,6 +51,7 @@
     youtube: https://www.youtube.com/@hamalsaranakan_matematika
 
 - id: qarakusi
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Qarakusi.am
@@ -61,6 +65,7 @@
     youtube: https://www.youtube.com/@qarakusi
 
 - id: khan-academy-hy
+  added: 2026-11-20
   section: learn
   armenian: true
   name: Khan Academy in Armenian
@@ -76,6 +81,7 @@
     website: https://hy.khanacademy.org/
 
 - id: profound-academy
+  added: 2026-11-20
   section: learn
   armenian: true
   name: Profound Academy
@@ -89,6 +95,7 @@
     website: https://profound.academy/
 
 - id: ml-evn
+  added: 2026-11-19
   section: learn
   armenian: true
   name: ML EVN
@@ -103,6 +110,7 @@
     github: https://github.com/MLEVN
 
 - id: banakan
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Banakan
@@ -115,6 +123,7 @@
     youtube: https://www.youtube.com/@banakan.science
 
 - id: gitadaran
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Gitadaran
@@ -129,6 +138,7 @@
     x: https://x.com/gitadaran
 
 - id: aree
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Aree Educational Center
@@ -143,6 +153,7 @@
     patreon: https://www.patreon.com/AreeEducationalCenter
 
 - id: cassette
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Cassette
@@ -155,6 +166,7 @@
     youtube: https://www.youtube.com/@casseteai
 
 - id: interesting-in-armenian
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Interesting in Armenian
@@ -169,6 +181,7 @@
     facebook: https://www.facebook.com/interestinginArmenian/
 
 - id: 3blue1brown-armenian
+  added: 2026-11-19
   section: learn
   armenian: true
   name: 3Blue1Brown in Armenian
@@ -181,6 +194,7 @@
     youtube: https://www.youtube.com/@3blue1brown12
 
 - id: ughegh-amprop
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Ughegh Amprop
@@ -195,6 +209,7 @@
     notion: https://ugheghamprop.notion.site
 
 - id: bardzunk
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Bardzunk
@@ -211,6 +226,7 @@
     facebook: https://www.facebook.com/bardzunk/
 
 - id: boon-tv
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Boon TV
@@ -227,6 +243,7 @@
     facebook: https://www.facebook.com/boonTVofficial
 
 - id: ashot-nakashyan-webinars
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Webinars by Ashot Nakashyan
@@ -239,6 +256,7 @@
     youtube: https://www.youtube.com/playlist?list=PLDFcOFPXHa-rYLeQREErNZfFiS8db5HNU
 
 - id: nobel-prizes-armenian
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Nobel Prizes in Armenian
@@ -251,6 +269,7 @@
     youtube: https://www.youtube.com/@nobelprizes
 
 - id: krisp-kitchen
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Krisp Kitchen
@@ -262,6 +281,7 @@
     youtube: https://www.youtube.com/@krisp.kitchen
 
 - id: bigstory-podcast
+  added: 2026-11-19
   section: learn
   armenian: true
   name: BigStory Podcast
@@ -273,6 +293,7 @@
     youtube: https://www.youtube.com/@BigStoryPodcast-dr6xs
 
 - id: rearrange
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Rearrange with Narek Amirkhanyan
@@ -286,6 +307,7 @@
     facebook: https://www.facebook.com/rearrangepodcast/
 
 - id: ux-core
+  added: 2026-11-19
   section: learn
   armenian: true
   name: UX Core (Keep Simple)
@@ -297,6 +319,7 @@
     website: https://keepsimple.io/hy/uxcore
 
 - id: grahavak
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Grahavak
@@ -309,6 +332,7 @@
     website: https://www.grahavak.com/
 
 - id: armenian-dialects
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Armenian Dialects Appreciation Post
@@ -321,6 +345,7 @@
     reddit: https://www.reddit.com/r/armenia/comments/rz82tq/
 
 - id: ara-the-rat
+  added: 2026-11-19
   section: learn
   armenian: true
   name: Ara the Rat (blog)
@@ -332,6 +357,7 @@
     website: https://www.aratherat.com/blogs/home-page
 
 - id: armenian-wikisource
+  added: 2026-11-23
   section: learn
   armenian: true
   name: Armenian Wikisource
@@ -347,6 +373,7 @@
     website: https://hy.wikisource.org/
 
 - id: evn-report
+  added: 2026-11-23
   section: learn
   armenian: true
   name: EVN Report
@@ -363,6 +390,7 @@
     linkedin: https://www.linkedin.com/company/evn-report/
 
 - id: infocom
+  added: 2026-11-23
   section: learn
   armenian: true
   name: Infocom
@@ -381,6 +409,7 @@
     tiktok: https://www.tiktok.com/@infocom.am
 
 - id: welch-labs
+  added: 2026-11-19
   section: learn
   name: Welch Labs
   description:
@@ -393,6 +422,7 @@
     patreon: https://www.patreon.com/welchlabs
 
 - id: andrej-karpathy
+  added: 2026-11-19
   section: learn
   name: Andrej Karpathy
   description:
@@ -406,6 +436,7 @@
     github: https://github.com/karpathy
 
 - id: 3blue1brown
+  added: 2026-11-19
   section: learn
   name: 3Blue1Brown
   aliases: [3b1b]
@@ -420,6 +451,7 @@
     github: https://github.com/3b1b
 
 - id: yannic-kilcher
+  added: 2026-11-19
   section: learn
   name: Yannic Kilcher
   description:
@@ -433,6 +465,7 @@
     github: https://github.com/yk
 
 - id: dwarkesh-podcast
+  added: 2026-11-19
   section: learn
   name: Dwarkesh Podcast
   description:
@@ -447,6 +480,7 @@
     x: https://x.com/dwarkesh_sp
 
 - id: veritasium
+  added: 2026-11-19
   section: learn
   name: Veritasium
   description:
@@ -460,6 +494,7 @@
     x: https://x.com/veritasium
 
 - id: kurzgesagt
+  added: 2026-11-19
   section: learn
   name: Kurzgesagt - In a Nutshell
   description:
@@ -473,6 +508,7 @@
     patreon: https://www.patreon.com/Kurzgesagt
 
 - id: oversimplified
+  added: 2026-11-19
   section: learn
   name: OverSimplified
   description:
@@ -485,6 +521,7 @@
     instagram: https://www.instagram.com/over_simplified/
 
 - id: exurb1a
+  added: 2026-11-19
   section: learn
   name: exurb1a
   description:
@@ -496,6 +533,7 @@
     patreon: https://www.patreon.com/exurb1r
 
 - id: artem-kirsanov
+  added: 2026-11-20
   section: learn
   name: Artem Kirsanov
   description:
@@ -508,6 +546,7 @@
     youtube: https://www.youtube.com/@ArtemKirsanov
 
 - id: distill
+  added: 2026-11-20
   section: learn
   name: Distill
   description:
@@ -520,6 +559,7 @@
     website: https://distill.pub/
 
 - id: nicky-case
+  added: 2026-11-20
   section: learn
   name: Nicky Case's explorables
   description:
@@ -533,6 +573,7 @@
     website: https://ncase.me/
 
 - id: huggingface-learn
+  added: 2026-11-20
   section: learn
   name: Hugging Face Learn
   description:
@@ -546,6 +587,7 @@
     website: https://huggingface.co/learn
 
 - id: our-world-in-data
+  added: 2026-11-20
   section: learn
   name: Our World in Data
   description:
@@ -558,6 +600,7 @@
     website: https://ourworldindata.org/
 
 - id: cleo-abram
+  added: 2026-11-23
   section: learn
   name: Cleo Abram
   description:
@@ -573,6 +616,7 @@
 # ---------------------------------------------------------------- film
 
 - id: we-and-our-mountains
+  added: 2026-11-19
   section: film
   armenian: true
   name: We and Our Mountains
@@ -587,6 +631,7 @@
     imdb: https://www.imdb.com/title/tt0361903/
 
 - id: voske-tsliky
+  added: 2026-11-19
   section: film
   armenian: true
   name: The Golden Bull Calf
@@ -599,6 +644,7 @@
     youtube: https://www.youtube.com/watch?v=yO8lGUufKpI
 
 - id: robert-sahakyants
+  added: 2026-11-23
   section: film
   armenian: true
   name: Robert Sahakyants
@@ -613,6 +659,7 @@
     wikipedia: https://en.wikipedia.org/wiki/Robert_Sahakyants
 
 - id: puss-in-boots-the-last-wish
+  added: 2026-11-19
   section: film
   name: "Puss in Boots: The Last Wish"
   description:
@@ -624,6 +671,7 @@
     imdb: https://www.imdb.com/title/tt3915174/
 
 - id: eternal-sunshine
+  added: 2026-11-19
   section: film
   name: Eternal Sunshine of the Spotless Mind
   description:
@@ -636,6 +684,7 @@
 # ---------------------------------------------------------------- music
 
 - id: saghsara
+  added: 2026-11-19
   section: music
   armenian: true
   name: Saghsara
@@ -649,6 +698,7 @@
     facebook: https://www.facebook.com/saghsara/
 
 - id: tigran-hamasyan
+  added: 2026-11-23
   section: music
   armenian: true
   name: Tigran Hamasyan
@@ -666,6 +716,7 @@
     spotify: https://open.spotify.com/artist/0D3h8NZqNp7BN97JwtV6eW
 
 - id: armenian-bands-list
+  added: 2026-11-19
   section: music
   armenian: true
   name: "Armenian bands and musicians: a very subjective list"
@@ -678,6 +729,7 @@
     sheet: https://docs.google.com/spreadsheets/d/1rMq3hJ4jcJ6t0G0rmsYICY7XmiLYM7hCxq58cD8XPyE/edit
 
 - id: kargin-soundtracks
+  added: 2026-11-19
   section: music
   armenian: true
   name: Kargin Haghordum soundtracks
@@ -690,6 +742,7 @@
     youtube: https://www.youtube.com/playlist?list=PL8sh2VJuXs-t-FQZ4OkeQdBCFqwJWCNQP
 
 - id: armchords
+  added: 2026-11-20
   section: music
   armenian: true
   name: ArmChords
@@ -704,6 +757,7 @@
 # ---------------------------------------------------------------- dance
 
 - id: karin
+  added: 2026-11-19
   section: dance
   armenian: true
   name: Karin Folk Group
@@ -720,6 +774,7 @@
     tiktok: https://www.tiktok.com/@karin_folk
 
 - id: masunq
+  added: 2026-11-19
   section: dance
   armenian: true
   name: Masunq Folk Ensemble
@@ -735,6 +790,7 @@
     facebook: https://www.facebook.com/Masunq.am
 
 - id: areg
+  added: 2026-11-19
   section: dance
   armenian: true
   name: Areg Folk Dance Troupe
@@ -749,6 +805,7 @@
     youtube: https://www.youtube.com/@aregfolkdancetroupe1462
 
 - id: armenian-folk-in-motion
+  added: 2026-11-19
   section: dance
   armenian: true
   name: Armenian Folk in Motion
@@ -761,6 +818,7 @@
     instagram: https://www.instagram.com/arm.folk.in.motion/
 
 - id: aripari
+  added: 2026-11-20
   section: dance
   armenian: true
   name: AriPari
@@ -778,6 +836,7 @@
 # ---------------------------------------------------------------- memes & satire
 
 - id: hell-news
+  added: 2026-11-19
   section: memes
   armenian: true
   name: Hell News
@@ -790,6 +849,7 @@
     facebook: https://www.facebook.com/hellnews.am/
 
 - id: ministry-of-clarification
+  added: 2026-11-19
   section: memes
   armenian: true
   name: Ministry of Clarification
@@ -802,6 +862,7 @@
     facebook: https://www.facebook.com/MinistryOfClarification/
 
 - id: babken
+  added: 2026-11-19
   section: memes
   armenian: true
   name: Babken
@@ -813,6 +874,7 @@
     youtube: https://www.youtube.com/channel/UCcBJPWLED23nU6-UJGKvqAQ
 
 - id: boxk
+  added: 2026-11-19
   section: memes
   armenian: true
   name: BOXK
@@ -827,6 +889,7 @@
     patreon: https://www.patreon.com/boxk
 
 - id: dzi-podcast
+  added: 2026-11-19
   section: memes
   armenian: true
   name: Dzi podcast
@@ -842,6 +905,7 @@
     x: https://x.com/DziPodcast
 
 - id: kargin-haghordum
+  added: 2026-11-20
   section: memes
   armenian: true
   name: Kargin Haghordum
@@ -856,6 +920,7 @@
     youtube: https://www.youtube.com/@KarginTV
 
 - id: kargin-archive
+  added: 2026-11-19
   section: memes
   armenian: true
   name: Kargin Archive
@@ -869,6 +934,7 @@
     telegram: https://t.me/KarginSearchBot
 
 - id: chtesutyun
+  added: 2026-11-20
   section: memes
   armenian: true
   name: chTesutyun
@@ -883,6 +949,7 @@
     website: https://xn--y9aa8b7a3an.xn--y9a3aq/
 
 - id: philomena-cunk
+  added: 2026-11-20
   section: memes
   name: Philomena Cunk
   description:
@@ -896,6 +963,7 @@
     wikipedia: https://en.wikipedia.org/wiki/Philomena_Cunk
 
 - id: casually-explained
+  added: 2026-11-20
   section: memes
   name: Casually Explained
   description:
@@ -908,6 +976,7 @@
     youtube: https://www.youtube.com/@CasuallyExplained
 
 - id: natural-habitat-shorts
+  added: 2026-11-20
   section: memes
   name: Natural Habitat Shorts
   description:
@@ -919,6 +988,7 @@
     youtube: https://www.youtube.com/@NaturalHabitatShorts
 
 - id: adrian-gray
+  added: 2026-11-20
   section: memes
   name: 'Adrian Gray: Forgotten History'
   description:
@@ -931,6 +1001,7 @@
     youtube: https://www.youtube.com/@AdrianGrayComedy
 
 - id: jimmy-carr
+  added: 2026-11-20
   section: memes
   name: Jimmy Carr
   description:
@@ -942,6 +1013,7 @@
     youtube: https://www.youtube.com/@jimmycarr
 
 - id: xkcd
+  added: 2026-11-20
   section: memes
   name: xkcd
   description:
@@ -954,6 +1026,7 @@
     website: https://xkcd.com/
 
 - id: cyanide-and-happiness
+  added: 2026-11-20
   section: memes
   name: Cyanide & Happiness
   description:
@@ -969,6 +1042,7 @@
 # ---------------------------------------------------------------- jokes & sayings
 
 - id: esh-kerel-poch-mnacel
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Էշը կերել, պոչը մնացել
@@ -977,6 +1051,7 @@
   topics: [proverb, donkey]
 
 - id: esh-mi-satki
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Էշ մի սատկի, գարուն ա գալիս
@@ -985,6 +1060,7 @@
   topics: [proverb, donkey]
 
 - id: esh-cexic-hanel
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Էշը ցեխից հանել
@@ -993,6 +1069,7 @@
   topics: [proverb, donkey]
 
 - id: eshi-akanjin-qnac
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Էշի ականջին քնած
@@ -1001,6 +1078,7 @@
   topics: [proverb, donkey]
 
 - id: eshn-inch-giti-nushy
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Էշն ինչ գիտի նուշը ինչ ա
@@ -1009,6 +1087,7 @@
   topics: [proverb, donkey]
 
 - id: mer-eshn-a
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Էշ ա, բայց դե մեր էշն ա
@@ -1017,6 +1096,7 @@
   topics: [proverb, donkey]
 
 - id: mi-caghkov-garun
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Մի ծաղկով գարուն չի գա
@@ -1025,6 +1105,7 @@
   topics: [proverb]
 
 - id: urishi-harsi-tutuzov
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Ուրիշի հարսի տուտուզով փեսուն լավություն անել
@@ -1032,6 +1113,7 @@
   topics: [proverb]
 
 - id: mati-u-matanu-arank
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Մտնել մատի ու մատանու արանքը
@@ -1039,6 +1121,7 @@
   topics: [proverb]
 
 - id: sev-sirt-vardaguyn-trusik
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Իմ սև սիրտ, քո վարդագույն տռուսիկ
@@ -1047,6 +1130,7 @@
   topics: [proverb]
 
 - id: karmir-kovy
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Կարմիր կովը կաշին չի փոխում
@@ -1055,6 +1139,7 @@
   topics: [proverb]
 
 - id: voch-mi-lav-gorc
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Ոչ մի լավ գործ անպատիժ չի մնում
@@ -1063,6 +1148,7 @@
   topics: [proverb]
 
 - id: tan-el-che
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Թան էլ չէ, փրթած մածուն
@@ -1070,6 +1156,7 @@
   topics: [proverb]
 
 - id: vaghy-che-myus-ory
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Վաղը չէ մյուս օրը
@@ -1078,6 +1165,7 @@
   topics: [language]
 
 - id: trashov-antrash
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: Թրաշով ու անթրաշ
@@ -1086,6 +1174,7 @@
   topics: [language]
 
 - id: tasnerord-hark
+  added: 2026-11-19
   section: sayings
   armenian: true
   text: "1-ին և 10-րդ հարկերից ընկնելու տարբերությունը. 10-րդ հարկից՝ «Աաաաա՜, դը՛խկ», 1-ին հարկից՝ «Դը՛խկ, աաաաա՜»"
@@ -1093,6 +1182,7 @@
   topics: [joke]
 
 - id: sery-lobu-jur-chi
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Սերը լոբու ջուր չի, կքամվի կգնա
@@ -1102,6 +1192,7 @@
   - proverb
 
 - id: popok-tnkoghy
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Պոպոկ տնկողը պոպոկ չի ուտում
@@ -1111,6 +1202,7 @@
   - proverb
 
 - id: kyachalin-sanr
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Քյաչալին ինչ ա պետք, մի հատ սանր
@@ -1120,6 +1212,7 @@
   - proverb
 
 - id: shnic-maz-pokel
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Շնից մազ պոկելն էլ ա քյար
@@ -1129,6 +1222,7 @@
   - proverb
 
 - id: sery-atarin
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Սերը աթարին էլ ա կպնում
@@ -1138,6 +1232,7 @@
   - proverb
 
 - id: eghunq-unes
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Եղունք ունես, գլուխդ քորի
@@ -1147,6 +1242,7 @@
   - proverb
 
 - id: gety-chtrac-hop
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Գետը չթռած հոպ մի ասա
@@ -1156,6 +1252,7 @@
   - proverb
 
 - id: dzu-goghacoghy
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Ձու գողացողը ձի էլ կգողանա
@@ -1165,6 +1262,7 @@
   - proverb
 
 - id: amenakarch-chanaparh
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Ամենակարճ ճանապարհը նա ա, որը գիտես
@@ -1174,6 +1272,7 @@
   - proverb
 
 - id: nver-dziu-atamner
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Նվեր տված ձիու ատամներին չեն նայում
@@ -1183,6 +1282,7 @@
   - proverb
 
 - id: dzri-uqsusn
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Ձրի, ուքսուսն էլ ա քաղցր
@@ -1192,6 +1292,7 @@
   - proverb
 
 - id: es-agha-du-agha
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Ես աղա, դու աղա, բա մեր աղունն ո՞վ աղա
@@ -1202,6 +1303,7 @@
   - language
 
 - id: sari-pes-tgha
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Սարի պես տղա էր, դառավ ռագատկի քար
@@ -1210,6 +1312,7 @@
   - proverb
 
 - id: tan-chi-amen-mardu
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: … թան չի, ամեն մարդու բան չի
@@ -1218,6 +1321,7 @@
   - proverb
 
 - id: izolent
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Բոլոր պրոբլեմները, որ իզոլենտով չեն լուծվում, լուծվում են շատ իզոլենտով
@@ -1226,6 +1330,7 @@
   - joke
 
 - id: srti-karol
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Սրտի կառոլը միակ կառոլն ա, որ բեղեր չունի
@@ -1235,6 +1340,7 @@
   - joke
 
 - id: dzer-khndrel
+  added: 2026-11-20
   section: sayings
   armenian: true
   text: Գնում ենք ձեռ խնդրելու, հարսի հերն ասում ա՝ ինչի՞ ձեր տղեն ձեռ չունի, ասում են՝ ունի, հոգնել ա ուղղակի
@@ -1247,6 +1353,7 @@
 # ---------------------------------------------------------------- photography
 
 - id: tigran-madoyan
+  added: 2026-11-19
   section: photography
   armenian: true
   name: Tigran Madoyan
@@ -1261,6 +1368,7 @@
     patreon: https://www.patreon.com/TigranMadoyan
 
 - id: unsplash-armenia
+  added: 2026-11-20
   section: photography
   name: Armenia on Unsplash
   description:
@@ -1273,6 +1381,7 @@
     website: https://unsplash.com/collections/CHBCtdPtruo/armenia
 
 - id: yousuf-karsh
+  added: 2026-11-23
   section: photography
   armenian: true
   name: Yousuf Karsh
@@ -1290,6 +1399,7 @@
 # ---------------------------------------------------------------- food
 
 - id: burastan-murabba
+  added: 2026-11-20
   section: food
   armenian: true
   name: Burastan murabba
@@ -1303,6 +1413,7 @@
 # ---------------------------------------------------------------- initiatives
 
 - id: children-of-the-regions
+  added: 2026-11-19
   section: initiatives
   armenian: true
   name: Children of the Regions (MEM)
@@ -1320,6 +1431,7 @@
     linkedin: https://www.linkedin.com/company/regionchildren/
 
 - id: strong-mind
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: Strong Mind
@@ -1337,6 +1449,7 @@
     facebook: https://www.facebook.com/StorngMinds
 
 - id: awesome-foundation-yerevan
+  added: 2026-11-19
   section: initiatives
   armenian: true
   name: Awesome Foundation Yerevan
@@ -1350,6 +1463,7 @@
     facebook: https://www.facebook.com/awesomeEVN
 
 - id: awesome-nature-armenia
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: Awesome Nature Armenia
@@ -1364,6 +1478,7 @@
     facebook: https://www.facebook.com/Awesome-Nature-Armenia-169663044692572
 
 - id: awesome-foundation-javakhk
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: Awesome Foundation Javakhk
@@ -1379,6 +1494,7 @@
     facebook: https://www.facebook.com/awesomejavakhk
 
 - id: imast
+  added: 2026-11-19
   section: initiatives
   armenian: true
   name: IMAST
@@ -1394,6 +1510,7 @@
     google_play: https://play.google.com/store/apps/details?id=am.imast
 
 - id: hfc
+  added: 2026-11-19
   section: initiatives
   armenian: true
   name: Health Fund for Children of Armenia
@@ -1407,6 +1524,7 @@
     facebook: https://www.facebook.com/hfcarmenia
 
 - id: tumo
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: TUMO Center for Creative Technologies
@@ -1427,6 +1545,7 @@
     x: https://x.com/tumocenter
 
 - id: teach-for-armenia
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: Teach For Armenia
@@ -1446,6 +1565,7 @@
     linkedin: https://www.linkedin.com/company/teach-for-armenia
 
 - id: armath
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: Armath
@@ -1465,6 +1585,7 @@
     facebook: https://www.facebook.com/ArmathEngineeringLaboratories
 
 - id: coaf
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: 'COAF: Children of Armenia Fund'
@@ -1485,6 +1606,7 @@
     linkedin: https://www.linkedin.com/company/coafkids
 
 - id: rearmenia
+  added: 2026-11-20
   section: initiatives
   armenian: true
   name: reArmenia
@@ -1498,6 +1620,7 @@
     website: https://rearmenia.com/en
 
 - id: armoss
+  added: 2026-11-20
   section: initiatives
   armenian: true
   name: ArmOSS
@@ -1511,6 +1634,7 @@
     website: https://armoss.org/
 
 - id: pyyerevan
+  added: 2026-11-20
   section: initiatives
   armenian: true
   name: PyYerevan
@@ -1526,6 +1650,7 @@
     youtube: https://www.youtube.com/channel/UCts4I-AIqZsyBMvVe4-j6Uw
 
 - id: trichq
+  added: 2026-11-20
   section: initiatives
   armenian: true
   name: Trichq hiking club
@@ -1539,6 +1664,7 @@
     telegram: https://t.me/trichqhikingclub
 
 - id: kharuyk
+  added: 2026-11-20
   section: initiatives
   armenian: true
   name: Kharuyk hiking club
@@ -1553,6 +1679,7 @@
     instagram: https://instagram.com/kharuyk_hiking_club
 
 - id: hikearmenia
+  added: 2026-11-23
   section: initiatives
   armenian: true
   name: HIKEArmenia
@@ -1572,6 +1699,7 @@
 # ---------------------------------------------------------------- tools & maps
 
 - id: the-true-size-of
+  added: 2026-11-19
   section: tools
   name: The True Size Of
   description:
@@ -1582,6 +1710,7 @@
     website: https://thetruesize.com/
 
 - id: landmark-am
+  added: 2026-11-19
   section: tools
   armenian: true
   name: LandMark.am
@@ -1594,6 +1723,7 @@
     patreon: https://www.patreon.com/landmarkam
 
 - id: yerevan-street-names
+  added: 2026-11-19
   section: tools
   armenian: true
   name: The Soul of Yerevan's Streets
@@ -1608,6 +1738,7 @@
     pdf: https://drive.google.com/file/d/1HCY1uLiHClP_2gZDqKFmV6PqgembC0-1/view
 
 - id: fonter-am
+  added: 2026-11-19
   section: tools
   armenian: true
   name: Fonter.am
@@ -1621,6 +1752,7 @@
     facebook: https://www.facebook.com/fonter.am/
 
 - id: auphonic
+  added: 2026-11-19
   section: tools
   name: Auphonic
   description:
@@ -1631,6 +1763,7 @@
     website: https://auphonic.com/
 
 - id: markdown-to-pdf
+  added: 2026-11-19
   section: tools
   name: Markdown to PDF (APITemplate)
   description:
@@ -1641,6 +1774,7 @@
     website: https://apitemplate.io/pdf-tools/convert-markdown-to-pdf/
 
 - id: photiu-background-remover
+  added: 2026-11-19
   section: tools
   name: Photiu background remover
   description:
@@ -1651,6 +1785,7 @@
     website: https://www.photiu.ai/background-remover
 
 - id: blogfox-chapters
+  added: 2026-11-19
   section: tools
   name: BlogFox YouTube chapter generator
   description:
@@ -1660,6 +1795,7 @@
     website: https://blogfox.ai/youtube-chapter-generator
 
 - id: the-useless-web
+  added: 2026-11-20
   section: tools
   name: The Useless Web
   description:
@@ -1671,6 +1807,7 @@
     website: https://theuselessweb.com/
 
 - id: find-the-invisible-cow
+  added: 2026-11-20
   section: tools
   name: Find the Invisible Cow
   description:
@@ -1682,6 +1819,7 @@
     website: https://findtheinvisiblecow.com/
 
 - id: musipedia-tapping
+  added: 2026-11-20
   section: tools
   name: 'Musipedia: query by tapping'
   description:
@@ -1693,6 +1831,7 @@
     website: https://musipedia.org/query_by_tapping.html
 
 - id: 100000-stars
+  added: 2026-11-20
   section: tools
   name: 100,000 Stars
   description:
@@ -1705,6 +1844,7 @@
     website: https://stars.chromeexperiments.com/
 
 - id: bardl
+  added: 2026-11-23
   section: tools
   armenian: true
   name: Bardl
@@ -1719,6 +1859,7 @@
     website: https://gagikm.github.io/bardl/
 
 - id: nayiri
+  added: 2026-11-23
   section: tools
   armenian: true
   name: Nayiri
@@ -1733,6 +1874,7 @@
     facebook: https://www.facebook.com/NayiriCom
 
 - id: scale-of-the-universe
+  added: 2026-11-23
   section: tools
   name: Scale of the Universe
   description:
@@ -1745,6 +1887,7 @@
     website: https://scaleofuniverse.com/en
 
 - id: manim-community
+  added: 2026-11-23
   section: tools
   name: Manim Community
   description:
