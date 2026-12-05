@@ -45,10 +45,7 @@ const description = isSaying
   pathOf={pathOf}
   title={t.entryTitle(name)}
   description={description}
-  listItems={related.filter((r) => r.section !== "sayings").map((r) => ({
-    name: displayName(r, lang),
-    url: LINK_KEYS.map((k) => r.links[k]).find(Boolean) as string,
-  }))}
+  about={{ name, url: links[0]?.href }}
 >
   <IconSprite used={new Set([item, ...related].flatMap((i) => Object.keys(i.links)))} />
   <header class="masthead masthead--topic wrap">

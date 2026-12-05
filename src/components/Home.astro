@@ -17,8 +17,7 @@ import {
 } from "../taxonomy";
 import { SITE, UI, collectionPath, entryPath, pathFor, sectionPath } from "../i18n";
 import { readPickIds } from "../hidden";
-import { getRelations } from "../relations";
-import { byNewest } from "../feed";
+import { byNewest, getRelations } from "../relations";
 
 interface Props {
   lang: Lang;
@@ -60,11 +59,31 @@ const RECENT = 6;
 const recent = isHome ? byNewest(allItems).slice(0, RECENT) : [];
 
 // Saying of the day, home page only: the same for everyone on a given day. The build picks
-// one for its own day, and the browser swaps in the one for the visitor's date.
+// one for its own day, and the browser swaps in the one for the visitor's date. The order is
+// shuffled with a fixed seed, so the donkey sayings that sit together in items.yaml don't come
+// several days in a row.
+function shuffled<T>(list: T[], seed: number): T[] {
+  // Fisher-Yates driven by mulberry32, a small seeded generator: the same order on every build.
+  let s = seed >>> 0;
+  const rand = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let x = s;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4_294_967_296;
+  };
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 const sayings = isHome
-  ? allItems
-      .filter((i) => i.section === "sayings")
-      .map((i) => ({ text: i.text!, translation: lang === "en" ? i.translation : undefined, href: entryPath(lang, i.id) }))
+  ? shuffled(
+      allItems.filter((i) => i.section === "sayings"),
+      509,
+    ).map((i) => ({ text: i.text!, translation: lang === "en" ? i.translation : undefined, href: entryPath(lang, i.id) }))
   : [];
 const dayNumber = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 const saying = sayings.length ? sayings[dayNumber(new Date()) % sayings.length] : undefined;

@@ -13,32 +13,44 @@ interface Props {
   description?: string;
   // Items for the JSON-LD ItemList (name + main URL), so search engines see the list.
   listItems?: { name: string; url: string }[];
+  // Set on an entry's own page: the page is a WebPage about this one thing, not a list.
+  about?: { name: string; url?: string };
 }
-const { lang, pathOf = (l: Lang) => pathFor(l), listItems = [] } = Astro.props;
+const { lang, pathOf = (l: Lang) => pathFor(l), listItems = [], about } = Astro.props;
 const t = UI[lang];
 const title = Astro.props.title ?? t.title;
 const description = Astro.props.description ?? t.metaDescription;
 const canonical = absoluteUrl(pathOf(lang));
 const ogImage = absoluteUrl(`${SITE.base}/og.png`);
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: title,
-  description,
-  url: canonical,
-  inLanguage: lang,
-  mainEntity: {
-    "@type": "ItemList",
-    numberOfItems: listItems.length,
-    itemListElement: listItems.map((it, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: it.name,
-      url: it.url,
-    })),
-  },
-};
+const jsonLd = about
+  ? {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: lang,
+      about: { "@type": "Thing", name: about.name, ...(about.url ? { url: about.url } : {}) },
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url: canonical,
+      inLanguage: lang,
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: listItems.length,
+        itemListElement: listItems.map((it, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: it.name,
+          url: it.url,
+        })),
+      },
+    };
 ---
 
 <!doctype html>

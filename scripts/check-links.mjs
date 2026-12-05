@@ -41,7 +41,9 @@ async function check(link) {
       signal: controller.signal,
       headers: { "user-agent": USER_AGENT, accept: "text/html,*/*" },
     });
-    res.body?.cancel(); // the status is enough; don't download the page
+    // The status is enough, so the page itself is dropped. Failing to drop it doesn't change
+    // the verdict, so that is only logged.
+    await res.body?.cancel().catch((err) => console.error(`${link.url}: discarding the page failed: ${err}`));
     if (res.status < 400) return { ...link, verdict: "ok", detail: String(res.status) };
     if (res.status === 404 || res.status === 410) return { ...link, verdict: "broken", detail: String(res.status) };
     // 401/403/429/999 usually mean "no robots", 5xx a bad day: a person has to look.

@@ -5,7 +5,7 @@ export const PICKS_FILE = "src/data/picks.txt";
 export const LINKS_FILE = "src/data/links.txt";
 
 // The ids in a list file, in file order (comments and blank lines skipped).
-export function readIds(path: string): string[] {
+function readIds(path: string): string[] {
   return readFileSync(path, "utf-8")
     .split(/\r?\n/)
     .map((line) => line.trim())

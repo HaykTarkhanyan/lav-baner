@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 25. Fixes from the 2026-12-05 review: relations built once, sayings shuffled, stricter data rules
+
+- **Date / status:** 2026-12-05, active (Hayk: "Fix all R1-R10")
+- **Decision:** `getRelations()` builds once and again only when one of items.yaml, hidden.txt, links.txt or collections.yaml changes (keyed on their modification times), instead of on every page. The saying of the day goes through the sayings in an order shuffled with seed 509. Collections reject an empty `match` and an empty `topics` list; `added` must be a real calendar date. The graph search picks the exact name first, then names starting with the query, then shorter names; its panel says "1 thing" in the singular. Entry pages describe themselves to search engines as a WebPage about one thing, not a CollectionPage.
+- **Why:** builds back to back on this laptop: 11.0 s and 11.0 s with the cache, 38.7 s and 38.9 s without (earlier uncached builds measured 13-17 s, so the gap depends on load). `astro dev` still shows a links.txt edit without a restart (tested: link added, page updated; file restored, page back). Shuffled, the 6 donkey sayings come at most 2 days in a row instead of 6. `match: {}`, `topics: []`, `2026-13-45` and `2026-02-30` each fail the build with a message. Search: "kargin" now opens #Kargin and "kargin hag" the show (before: the soundtracks playlist).
+- **Alternatives rejected:** a cache without invalidation (`astro dev` would need a restart after every edit, as hidden.txt already does); trying seeds until no two donkey sayings touch (509 is the house seed, and 2 in a row is fine).
+- **What would change this:** a data file the relations read is added and forgotten in `DATA_FILES`, so edits to it stop showing in `astro dev`.
+
 ## 24. A monthly link check that reports, never hides
 
 - **Date / status:** 2026-12-05, active (Hayk picked I12)

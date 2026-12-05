@@ -30,7 +30,13 @@ const items = defineCollection({
       id: z.string().regex(/^[a-z0-9-]+$/, "id must be kebab-case: a-z, 0-9 and -"),
       order: z.number().int(),
       // The day the entry was added: drives "Recently added", the RSS feed and the date on its page.
-      added: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "added must be a date like 2026-12-05"),
+      added: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "added must be a date like 2026-12-05")
+        .refine((s) => {
+          const d = new Date(`${s}T00:00:00Z`);
+          return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+        }, "added must be a real date, like 2026-12-05"),
       section: z.enum(SECTION_KEYS),
       armenian: z.boolean().default(false),
       // Regular entries: name (+ Armenian name) and a description in both languages.
@@ -80,9 +86,13 @@ const collectionsCollection = defineCollection({
         .object({
           section: z.enum(SECTION_KEYS).optional(),
           armenian: z.boolean().optional(),
-          topics: z.array(z.enum(TOPIC_KEYS)).optional(),
+          topics: z.array(z.enum(TOPIC_KEYS)).min(1).optional(),
         })
         .strict()
+        .refine(
+          (m) => Object.keys(m).length > 0,
+          "match needs section, armenian or topics; an empty match would take every entry",
+        )
         .optional(),
     })
     .strict()

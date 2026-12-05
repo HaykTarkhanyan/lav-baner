@@ -73,7 +73,8 @@ const strings = {
   openTopic: t.openTopic,
   connected: t.connected,
   armenian: t.armenianMark,
-  count: t.topicCount(0).replace("0", "{n}"),
+  countOne: t.topicCount(1),
+  countMany: t.topicCount(2).replace("2", "{n}"),
   close: t.close,
 };
 ---
@@ -446,6 +447,7 @@ const strings = {
   });
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const countText = (k: number) => (k === 1 ? S.countOne : S.countMany.replace("{n}", String(k)));
   function select(n: N | null) {
     selected = n;
     highlight(n);
@@ -466,7 +468,7 @@ const strings = {
       <div class="gp-head">${head}<div>
         <h2 class="gp-name">${n.armenian ? `<span class="flag" title="${S.armenian}"></span>` : ""}${esc(n.label)}</h2>
         ${n.alt ? `<p class="gp-alt">${esc(n.alt)}</p>` : ""}
-        <p class="gp-meta">${n.kind === "item" ? `${n.emoji} ${esc(n.sectionLabel!)}` : S.count.replace("{n}", String(near.filter((m) => m.kind === "item").length))}</p>
+        <p class="gp-meta">${n.kind === "item" ? `${n.emoji} ${esc(n.sectionLabel!)}` : countText(near.filter((m) => m.kind === "item").length)}</p>
       </div></div>
       ${n.desc ? `<p class="gp-desc">${esc(n.desc)}</p>` : ""}
       <p class="gp-actions">${actions}</p>
@@ -490,13 +492,24 @@ const strings = {
     svg.classList.toggle("has-search", Boolean(q));
     for (const n of nodes) n.el.classList.toggle("is-match", Boolean(q) && n.search.includes(q));
   });
+  // Enter picks the best match: the exact name first, then names that start with the query,
+  // then names with a word that starts with it, then the rest; ties go to the shorter name.
+  const rank = (n: N, q: string) => {
+    const name = normalize(n.label).replace(/^#/, "");
+    if (name === q) return 0;
+    if (name.startsWith(q)) return 1;
+    if (name.split(/\s+/).some((w) => w.startsWith(q))) return 2;
+    return 3;
+  };
   searchInput.addEventListener("keydown", (ev) => {
     if (ev.key !== "Enter") return;
     const q = normalize(searchInput.value.trim());
-    const hit = q && active.find((n) => n.search.includes(q));
-    if (hit) {
-      select(hit);
-      centerOn(hit);
+    if (!q) return;
+    const hits = active.filter((n) => n.search.includes(q));
+    hits.sort((a, b) => rank(a, q) - rank(b, q) || a.label.length - b.label.length);
+    if (hits[0]) {
+      select(hits[0]);
+      centerOn(hits[0]);
     }
   });
 

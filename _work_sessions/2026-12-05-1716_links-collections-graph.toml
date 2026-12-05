@@ -22,6 +22,7 @@ done = [
   "I4 RSS feeds /rss.xml and /hy/rss.xml (50 newest, @astrojs/rss 4.0.20 pinned), announced in every page head",
   "I5 saying of the day in the home header, chosen by the visitor's date (tested with a faked tomorrow); DECISIONS #23",
   "I12 scripts/check-links.mjs + monthly GitHub Action keeping one 'Broken links' issue; first run 151 checked, 0 broken, 6 to check by hand (all load in a real browser), 90 not checkable; DECISIONS #24",
+  "Self-review on request (no agents, no Codex): 10 findings R1-R10, no visitor-facing bug; Hayk said fix all. Fixed and tested each: singular count, empty match / bad dates rejected, link-check body cancel awaited, ranked graph search, shuffled sayings, relations cached by file mtime (11.0 s vs 38.8 s builds), readIds private, WebPage JSON-LD on entry pages, byNewest moved to relations.ts; DECISIONS #25",
 ]
 pending = [
   "Q1-Q7 and Q9 from the review page are unanswered; the current state stays (list in DEFERRED_TODO.md)",

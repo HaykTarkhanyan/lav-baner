@@ -1,15 +1,10 @@
 // The RSS feed of new entries, one per language (/rss.xml and /hy/rss.xml).
 import rss from "@astrojs/rss";
-import { getRelations, displayName } from "./relations";
+import { byNewest, displayName, getRelations } from "./relations";
 import { UI, absoluteUrl, entryPath, pathFor } from "./i18n";
 import { SECTIONS, TOPICS, type Lang } from "./taxonomy";
 
 const FEED_SIZE = 50;
-
-// Newest first; entries added on the same day keep their order in items.yaml.
-export function byNewest<T extends { added: string; order: number }>(items: T[]): T[] {
-  return [...items].sort((a, b) => b.added.localeCompare(a.added) || a.order - b.order);
-}
 
 export async function feed(lang: Lang): Promise<Response> {
   const t = UI[lang];

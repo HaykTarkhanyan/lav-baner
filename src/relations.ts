@@ -1,7 +1,7 @@
 // Links between entries (src/data/links.txt) and collections (src/data/collections.yaml),
 // resolved against the visible entries. Used by the cards, the collection pages and the graph.
 // Every reference is checked here, so a typo fails both `astro dev` and `astro build`.
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { parse } from "yaml";
 import { readHiddenIds, readLinkGroups } from "./hidden";
@@ -24,7 +24,18 @@ export interface Relations {
 
 const WIKI = /\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g;
 
-export async function getRelations(): Promise<Relations> {
+// Every page asks for the relations. Build them once, and again only when a data file changes,
+// so `astro dev` still picks up edits. A failure is kept too, so every page fails with it.
+const DATA_FILES = ["src/data/items.yaml", "src/data/hidden.txt", "src/data/links.txt", "src/data/collections.yaml"];
+let cached: { key: string; value: Promise<Relations> } | undefined;
+
+export function getRelations(): Promise<Relations> {
+  const key = DATA_FILES.map((f) => statSync(f).mtimeMs).join(" ");
+  if (cached?.key !== key) cached = { key, value: buildRelations() };
+  return cached.value;
+}
+
+async function buildRelations(): Promise<Relations> {
   const items = (await getCollection("items")).map((e) => e.data).sort((a, b) => a.order - b.order);
   const byId = new Map(items.map((i) => [i.id, i]));
   const hidden = readHiddenIds();
@@ -109,6 +120,11 @@ export async function getRelations(): Promise<Relations> {
 
 export function displayName(item: Item, lang: Lang): string {
   return (lang === "hy" && item.name_hy) || item.name || item.text || item.id;
+}
+
+// Newest first; entries added on the same day keep their order in items.yaml.
+export function byNewest<T extends { added: string; order: number }>(items: T[]): T[] {
+  return [...items].sort((a, b) => b.added.localeCompare(a.added) || a.order - b.order);
 }
 
 const escapeHtml = (s: string) =>
