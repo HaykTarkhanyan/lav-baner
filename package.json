@@ -16,6 +16,7 @@
     "suggest-links": "node scripts/links.mjs suggest-links"
   },
   "dependencies": {
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.6",
     "astro": "7.4.13",
     "d3-force": "3.0.1",

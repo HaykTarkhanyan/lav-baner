@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 23. Saying of the day, chosen by the visitor's date
+
+- **Date / status:** 2026-12-05, active (Hayk picked I5)
+- **Decision:** the home page header shows one saying a day: day number (days since 1970 in the visitor's local date) modulo the number of sayings, in items.yaml order, linking to the saying's page. The build fills in the saying for its own day, so the block works without JS; the browser then swaps in the one for the visitor's date.
+- **Why:** the site only rebuilds when something is pushed, so a build-time choice alone would stay the same for days. Tested by faking tomorrow's date in the browser: a different saying appeared.
+- **Alternatives rejected:** a random saying per visit (not "of the day", and it changes on every reload); a scheduled daily rebuild (a deploy a day for one line of text).
+- **What would change this:** the order feels repetitive (all the donkey sayings sit together in items.yaml); then shuffle with a fixed seed.
+
+## 22. "Recently added" row and an RSS feed per language
+
+- **Date / status:** 2026-12-05, active (Hayk picked I3 and I4)
+- **Decision:** the home page shows the 6 newest entries (by `added`, ties in items.yaml order) under the collections; the row hides while filtering, like the collections. `/rss.xml` and `/hy/rss.xml` carry the 50 newest entries, linking to their entry pages, with section and topics as categories; every page announces the feed in its head, and the home footer links to it. Built with `@astrojs/rss` 4.0.20 (pinned).
+- **Why:** gives returning visitors something new to look at and a way to follow. Both feeds parse as XML with 50 items each.
+- **Alternatives rejected:** writing the XML by hand (a narrow need the official package covers); all 137 entries in the feed (a new subscriber would get 137 "new" items at once); "New" badges on cards (on a static site they go stale between deploys).
+- **What would change this:** additions become rare enough that the row shows the same six for months; then show it only when something was added in the last few weeks.
+
 ## 21. Every entry carries the date it was added
 
 - **Date / status:** 2026-12-05, active

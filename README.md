@@ -45,7 +45,7 @@ A saying (proverbs, jokes, quotes) uses `text`, `translation` and `meaning` inst
 
 **Logo (optional):** put a square image at `src/assets/logos/<id>.webp` (or `.png` / `.jpg`), named after the entry's `id`. Films use a poster (2:3). 128 px is plenty; the build makes the small versions. Without a logo the entry shows its section's emoji.
 
-Every entry gets its own page, `/entries/<id>/`, and every topic one too, `/topics/<topic>/` (both also under `/hy/`), built automatically.
+Every entry gets its own page, `/entries/<id>/`, and every topic one too, `/topics/<topic>/` (both also under `/hy/`), built automatically. The newest entries show up under "Recently added" on the home page and in the RSS feeds (`/rss.xml`, `/hy/rss.xml`).
 
 Rules the build checks (it fails with a message if one is broken):
 

@@ -15,9 +15,10 @@ import {
   type SectionKey,
   type TopicKey,
 } from "../taxonomy";
-import { SITE, UI, collectionPath, pathFor, sectionPath } from "../i18n";
+import { SITE, UI, collectionPath, entryPath, pathFor, sectionPath } from "../i18n";
 import { readPickIds } from "../hidden";
 import { getRelations } from "../relations";
+import { byNewest } from "../feed";
 
 interface Props {
   lang: Lang;
@@ -53,6 +54,20 @@ const picks = isHome ? readPickIds().map((id) => allItems.find((i) => i.id === i
 
 // Collections: a row of tiles on the home page only.
 const collections = isHome ? rel.collections : [];
+
+// "Recently added": the newest entries, home page only.
+const RECENT = 6;
+const recent = isHome ? byNewest(allItems).slice(0, RECENT) : [];
+
+// Saying of the day, home page only: the same for everyone on a given day. The build picks
+// one for its own day, and the browser swaps in the one for the visitor's date.
+const sayings = isHome
+  ? allItems
+      .filter((i) => i.section === "sayings")
+      .map((i) => ({ text: i.text!, translation: lang === "en" ? i.translation : undefined, href: entryPath(lang, i.id) }))
+  : [];
+const dayNumber = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+const saying = sayings.length ? sayings[dayNumber(new Date()) % sayings.length] : undefined;
 
 const groups = SECTION_KEYS.map((key) => ({
   key,
@@ -146,6 +161,22 @@ const listItems = items
           </h1>
           {t.gloss && <p class="gloss">{t.gloss}</p>}
           <p class="intro">{t.intro}</p>
+          {saying && (
+            <aside class="saying-day" aria-label={t.sayingOfTheDay}>
+              <p class="saying-day-label">
+                <span aria-hidden="true">🫏</span> {t.sayingOfTheDay}
+              </p>
+              <p class="saying-day-text" lang="hy">
+                <a href={saying.href} data-saying-link>
+                  {saying.text}
+                </a>
+              </p>
+              <p class="saying-day-literal" data-saying-literal hidden={!saying.translation}>
+                {saying.translation && `“${saying.translation}”`}
+              </p>
+              <script type="application/json" data-sayings set:html={JSON.stringify(sayings)} />
+            </aside>
+          )}
         </>
       )
     }
@@ -244,7 +275,7 @@ const listItems = items
     <p class="showing js-only" data-showing data-template={t.showing} aria-live="polite" hidden></p>
     {
       collections.length > 0 && (
-        <section class="group shelf" data-coll-home aria-labelledby="h-collections">
+        <section class="group shelf" data-home-only aria-labelledby="h-collections">
           <h2 class="group-title" id="h-collections">
             <a href={collectionPath(lang)} class="group-link">
               <span class="group-emoji" aria-hidden="true">
@@ -263,6 +294,23 @@ const listItems = items
                 <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
                 <span class="coll-card-summary">{c.summary[lang]}</span>
               </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      recent.length > 0 && (
+        <section class="group" data-home-only aria-labelledby="h-recent">
+          <h2 class="group-title" id="h-recent">
+            <span class="group-emoji" aria-hidden="true">
+              🆕
+            </span>
+            {t.recentlyAdded}
+          </h2>
+          <div class="entries">
+            {recent.map((item) => (
+              <Entry item={item} lang={lang} anchor={false} />
             ))}
           </div>
         </section>
@@ -347,7 +395,9 @@ const listItems = items
     <p>
       {t.footer} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
     </p>
-    <p><a href={SITE.repo} rel="noopener">{t.source}</a></p>
+    <p>
+      <a href={`${pathFor(lang)}rss.xml`}>RSS</a> · <a href={SITE.repo} rel="noopener">{t.source}</a>
+    </p>
   </footer>
 </Base>
 
@@ -383,7 +433,7 @@ const listItems = items
   const empty = $("[data-empty]");
   const surpriseBtn = $("[data-surprise]");
   const dialog = $("[data-surprise-dialog]");
-  const collectionBlocks = $$("[data-coll-home]");
+  const homeOnlyBlocks = $$("[data-home-only]"); // collections and Recently added hide while filtering
   const startHash = location.hash; // apply() rewrites the URL, so read the hash first
 
   const params = new URLSearchParams(location.search);
@@ -479,7 +529,7 @@ const listItems = items
     empty.hidden = shown > 0;
     surpriseBtn.disabled = shown === 0;
     if (picks) picks.hidden = filtered;
-    collectionBlocks.forEach((el) => (el.hidden = filtered));
+    homeOnlyBlocks.forEach((el) => (el.hidden = filtered));
 
     const p = new URLSearchParams();
     if (state.section) p.set("s", state.section);
@@ -663,6 +713,20 @@ const listItems = items
   addEventListener("hashchange", () => {
     if (location.hash.startsWith("#item-")) reveal(location.hash.slice(6));
   });
+
+  // Saying of the day for the visitor's own date (the build chose one for its date).
+  const sayingData = $("[data-sayings]");
+  if (sayingData) {
+    const all = JSON.parse(sayingData.textContent) as { text: string; translation?: string; href: string }[];
+    const d = new Date();
+    const pick = all[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) % all.length];
+    const link = $("[data-saying-link]");
+    const literal = $("[data-saying-literal]");
+    link.textContent = pick.text;
+    link.href = pick.href;
+    literal.textContent = pick.translation ? `“${pick.translation}”` : "";
+    literal.hidden = !pick.translation;
+  }
 
   apply();
   main.classList.add("is-ready");

@@ -1519,3 +1519,37 @@ html:not(.js) .share {
   color: var(--accent);
 }
 
+/* ---------- saying of the day (home page header) ---------- */
+
+.saying-day {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--flag-apricot);
+}
+.saying-day p {
+  margin: 0;
+}
+.saying-day-label {
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.saying-day p.saying-day-text {
+  margin-top: 0.2rem;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.saying-day-text a {
+  text-decoration: none;
+}
+.saying-day-text a:hover {
+  text-decoration: underline;
+}
+.saying-day p.saying-day-literal {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
