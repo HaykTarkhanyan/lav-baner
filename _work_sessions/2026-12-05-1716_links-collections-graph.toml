@@ -1,4 +1,4 @@
-title = "lav-baner: links between entries, collections, section pages and a graph view (on a branch, variants to pick)"
+title = "lav-baner: links between entries, collections, section pages and a graph view (variants picked, merged, live)"
 date = "2026-12-05"
 time = "17:16"
 areas = ["src/ (feature branch)", "scripts/links.mjs", "src/data/links.txt", "src/data/collections.yaml", "_private/variants_2026-12-05/", "docs"]
@@ -14,15 +14,15 @@ done = [
   "Every typo in the new files fails the build (tested by breaking links.txt and collections.yaml five ways); hidden entries drop their links; Armenian strings linted (0 errors after fixing Տե՛ս and a calque hint)",
   "Checked in light, dark and at 390 px (fixed: SVG collapsing to 150 px, header shrinking in a flex body, top bar overflow on phones, duplicate heading on section pages)",
   "Review page with screenshots of every variant, questions Q1-Q9, ideas I1-I11 and decisions D1-D6: _private/variants_2026-12-05/review.html (opened with html-review)",
+  "Hayk picked V1b (logo chips), V2a (tile row), V3a (note on top), V4b (logo graph). Removed the Lab panel, the variant script and the losing CSS/markup, updated the graph intro (EN+HY, linted), recorded DECISIONS #19, merged into main and deployed",
 ]
 pending = [
-  "Hayk picks V1-V4 and answers Q1-Q9 on the review page",
-  "Then: keep chosen variants, delete Lab.astro + its <Lab /> + the inline variant script in Base.astro + losing CSS, merge the branch to main (deploys)",
+  "Q1-Q7 and Q9 from the review page are unanswered; the current state stays (list in DEFERRED_TODO.md)",
   "Good words section (Q9, the CLAUDE.md reminder) still undecided",
   "The 5 draft collections and 5 seed link groups need Hayk's review (Machine learning from zero is the most opinionated)",
 ]
 next = [
-  "Start the next lav-baner session by opening the review page's comments (review.py comments) and the branch folder",
+  "Ask Hayk the open questions Q1-Q7, Q9 (DEFERRED_TODO.md) when he is next in lav-baner",
   "If he likes the direction: I1 (a page per entry with backlinks) is the natural next step",
 ]
 files = [
@@ -33,7 +33,7 @@ files = [
   "README.md", "DECISIONS.md (#15-#18)", "CONVENTIONS.md", "DEFERRED_TODO.md",
   "_private/variants_2026-12-05/review.html (+ shots/, make_review.py)",
 ]
-commits = ["7ea1a0d (branch feature/links-collections-graph)", "(this commit on main: session log, learning, CLAUDE.md reminder)"]
+commits = ["7ea1a0d, 8e018e0 (branch feature/links-collections-graph)", "7581136 (main: session log, learning)", "053c553 (merge into main)", "(this commit: session log update, CLAUDE.md reminder removed)"]
 notes = """
 Why a branch: pushing main deploys, and the morning-briefing sessions push main too (DEFERRED_TODO notes), so commits left
 unpushed on main would have gone live with the next briefing. The global rule forbids switching the checked-out branch, so
