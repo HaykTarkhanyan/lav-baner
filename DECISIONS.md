@@ -2,9 +2,17 @@
 
 Newest first.
 
+## 19. Design picks for links, collections and the graph
+
+- **Date / status:** 2026-12-05, active (Hayk picked from three versions each on `_private/variants_2026-12-05/review.html`)
+- **Decision:** "See also" shows chips with the linked entry's logo, collections dashed (V1b). The home page shows collections as a row of tiles above the sections (V2a). A collection page has its note on top and the usual card grid below (V3a). The graph draws entries as their logos, Armenian ones ringed in apricot, and topics and collections as pills (V4b).
+- **Why:** Hayk's choice. I had recommended V2a and V3a as well, but the plain text line for V1 and the beads for V4; he preferred the more visual versions.
+- **Alternatives rejected:** V1a one muted text line, V1c a folded "See also" button; V2b folder cards inside the sections, V2c links under the intro; V3b a sticky side note, V3c a numbered list; V4a dots coloured by section (also broke the rule that colour means Armenian), V4c beads.
+- **What would change this:** cards with many links make the chips crowded (V1a is the fallback); more than about 8 collections push the first cards too far down (V2c); the logo graph gets slow or unreadable as entries grow (V4c).
+
 ## 18. Graph view: d3-force laid out, drawn as plain SVG
 
-- **Date / status:** 2026-12-05, active (built while Hayk was away; the look, V4 a/b/c, is his to pick on `_private/variants_2026-12-05/review.html`)
+- **Date / status:** 2026-12-05, active (look picked the same day: logos, see #19)
 - **Decision:** `/graph/` and `/hy/graph/` show every visible entry, topic and collection as a node. Edges: links from links.txt (strong), collection membership and `[[mentions]]` (pomegranate), topics (faint). d3-force 3.0.1 (pinned) computes the layout; nodes and lines are SVG elements, so CSS styles the three looks. Pan, wheel and pinch zoom, drag, hover and tap highlight neighbours, a side panel, search, and switches for topics, collections and unlinked entries. `?focus=<node id>` opens it centered on a node. A Cards | Graph switch links the two views.
 - **Why:** Hayk asked for an Obsidian-style graph "as a viewpoint". The graph page script, d3-force included, is 24 KB (9 KB gzipped) and loads on that page only. Layout pre-settles 90 ticks before the first frame, so it does not explode in.
 - **Alternatives rejected:** Cytoscape.js and Sigma.js (much larger, built for thousands of nodes; ~180 here); canvas drawing (needs hit-testing by hand, and each look would be code instead of CSS); a hand-written force simulation (a narrow, solved problem).

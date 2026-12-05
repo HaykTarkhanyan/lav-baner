@@ -1,7 +1,6 @@
 ---
 // A collection's page (/collections/<id>/): its note and its entries in order.
 // Without an id: the collections index (/collections/).
-// Three layouts are being compared (V3 a/b/c in Lab.astro): note on top, note on the side, numbered list.
 import Base from "../layouts/Base.astro";
 import Entry from "./Entry.astro";
 import IconSprite from "./IconSprite.astro";
@@ -67,11 +66,8 @@ const listItems = members
           {note ? <div class="coll-text" set:html={note} /> : <p class="coll-text">{coll.summary[lang]}</p>}
         </div>
         <ol class="entries coll-entries">
-          {members.map((item, i) => (
+          {members.map((item) => (
             <li class="coll-slot">
-              <span class="coll-num" aria-hidden="true">
-                {i + 1}
-              </span>
               <Entry
                 item={item}
                 lang={lang}

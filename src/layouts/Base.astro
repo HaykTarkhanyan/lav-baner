@@ -3,7 +3,6 @@ import { Font } from "astro:assets";
 import "../styles/global.css";
 import { SITE, UI, absoluteUrl, pathFor } from "../i18n";
 import type { Lang } from "../taxonomy";
-import Lab from "../components/Lab.astro";
 
 interface Props {
   lang: Lang;
@@ -48,20 +47,6 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add("js");</script>
-    <script is:inline>
-      // FEATURE BRANCH ONLY: design variants V1-V4 for Hayk to pick from (see Lab.astro). Remove after choosing.
-      (() => {
-        const q = new URLSearchParams(location.search);
-        let saved = {};
-        try { saved = JSON.parse(localStorage.getItem("lav-lab") || "{}"); } catch (e) {}
-        for (const k of ["v1", "v2", "v3", "v4"]) {
-          const v = q.get(k) || saved[k] || "a";
-          saved[k] = /^[abc]$/.test(v) ? v : "a";
-          document.documentElement.dataset[k] = saved[k];
-        }
-        try { localStorage.setItem("lav-lab", JSON.stringify(saved)); } catch (e) {}
-      })();
-    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -92,6 +77,5 @@ const jsonLd = {
   </head>
   <body>
     <slot />
-    <Lab />
   </body>
 </html>

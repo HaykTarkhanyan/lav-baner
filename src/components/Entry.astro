@@ -117,15 +117,14 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
   }
   {
     seeAlsoCount > 0 && (
-      <details class="rel" open data-rel>
-        <summary class="rel-toggle">
+      <div class="rel">
+        <p class="rel-head">
           <svg class="rel-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
             <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
           </svg>
-          <span class="rel-label">{t.seeAlso}</span>
-          <span class="rel-count">{seeAlsoCount}</span>
-        </summary>
+          <span>{t.seeAlso}</span>
+        </p>
         <ul class="rel-list">
           {related.map((r) => {
             const rLogo = logoFor(r.id);
@@ -151,7 +150,7 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
             </li>
           ))}
         </ul>
-      </details>
+      </div>
     )
   }
   {

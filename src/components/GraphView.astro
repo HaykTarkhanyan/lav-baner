@@ -1,12 +1,12 @@
 ---
 // The graph view (/graph/): every visible entry as a node, joined to its topics, its collections
 // and the entries it is linked to in links.txt. Layout by d3-force, drawn as SVG.
-// Three looks are being compared (V4 a/b/c in Lab.astro): dots by section, logos, beads.
+// Entries are drawn as their logos, topics and collections as pills (Hayk's pick V4b, 2026-12-05).
 import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import ViewSwitch from "./ViewSwitch.astro";
 import { SITE, UI, collectionPath, graphPath, itemPath, pathFor } from "../i18n";
-import { LINK_KEYS, SECTIONS, SECTION_KEYS, TOPICS, TOPIC_KEYS, type Lang } from "../taxonomy";
+import { LINK_KEYS, SECTIONS, TOPICS, TOPIC_KEYS, type Lang } from "../taxonomy";
 import { displayName, getRelations } from "../relations";
 import { logoFor } from "../logos";
 
@@ -23,7 +23,6 @@ type GNode = {
   kind: "item" | "topic" | "coll";
   label: string;
   alt?: string;
-  section?: string;
   sectionLabel?: string;
   emoji?: string;
   armenian?: boolean;
@@ -42,7 +41,6 @@ for (const i of rel.items) {
     kind: "item",
     label: displayName(i, lang),
     alt: isSaying ? (lang === "en" ? i.translation : undefined) : lang === "hy" ? (i.name_hy ? i.name : undefined) : i.name_hy,
-    section: i.section,
     sectionLabel: SECTIONS[i.section][lang],
     emoji: SECTIONS[i.section].emoji,
     armenian: i.armenian,
@@ -75,7 +73,6 @@ const strings = {
   count: t.topicCount(0).replace("0", "{n}"),
   close: t.close,
 };
-const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section === k));
 ---
 
 <Base lang={lang} pathOf={(l: Lang) => graphPath(l)} title={t.graphTitle} description={t.graphDescription}>
@@ -116,7 +113,6 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
       <svg class="graph-svg" data-svg role="img" aria-label={t.graphTitle}>
         <defs>
           <clipPath id="clip-logo"><circle r="10"></circle></clipPath>
-          <clipPath id="clip-bead"><rect x="-5" y="-5" width="10" height="10" rx="3"></rect></clipPath>
         </defs>
         <g data-viewport><g data-edges></g><g data-nodes></g></g>
       </svg>
@@ -128,20 +124,6 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
             <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
           </svg>
         </button>
-      </div>
-      <div class="graph-legend graph-legend--a" aria-hidden="true">
-        {
-          usedSections.map((k) => (
-            <span>
-              <i style={`background: var(--sec-${k})`} />
-              {SECTIONS[k][lang]}
-            </span>
-          ))
-        }
-      </div>
-      <div class="graph-legend graph-legend--c" aria-hidden="true">
-        <span><i class="bead-key bead-key--arm"></i>{t.origin.armenian}</span>
-        <span><i class="bead-key"></i>{t.origin.international}</span>
       </div>
       <aside class="graph-panel" data-panel hidden>
         <button type="button" class="graph-panel-close" data-panel-close aria-label={t.close} title={t.close}>×</button>
@@ -164,7 +146,6 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
     kind: Kind;
     label: string;
     alt?: string;
-    section?: string;
     sectionLabel?: string;
     emoji?: string;
     armenian?: boolean;
@@ -174,7 +155,6 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
     card?: string;
     // set here
     deg: number;
-    r: number; // dot radius in V4a/V4c
     cr: number; // collision radius, the same in every look so the layouts can be compared
     search: string;
     el: SVGGElement;
@@ -198,7 +178,6 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
   const $ = (s: string): any => document.querySelector(s);
   const data = JSON.parse($("[data-graph]").textContent);
   const S = data.strings as Record<string, string>;
-  const html = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll<HTMLElement>(".js-only").forEach((el) => (el.hidden = false));
 
@@ -235,27 +214,19 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
 
   for (const n of nodes) {
     n.search = normalize(`${n.label} ${n.alt ?? ""}`);
-    n.r = n.kind === "item" ? 3.5 + Math.min(4, Math.sqrt(n.deg)) : n.kind === "topic" ? 4 + Math.sqrt(n.deg) * 1.1 : 8 + Math.sqrt(n.deg);
-    n.cr = n.kind === "item" ? 12 : n.kind === "topic" ? Math.max(n.r, 14) + 2 : Math.max(n.r, 16) + 2;
+    // Topic and collection pills need more room than a 22 px logo; hubs with more entries a bit more.
+    n.cr = n.kind === "item" ? 12 : n.kind === "topic" ? Math.max(4 + Math.sqrt(n.deg) * 1.1, 14) + 2 : Math.max(8 + Math.sqrt(n.deg), 16) + 2;
     const g = el("g", { class: `gn gn--${n.kind}${n.armenian ? " gn--arm" : ""}`, "data-id": n.id }, gNodes);
-    if (n.section) g.style.setProperty("--sc", `var(--sec-${n.section})`);
     n.el = g;
 
-    // V4a: a dot.  V4c: a bead.  V4b: a logo, a #pill or a tile. CSS shows one of the three.
-    el("circle", { class: "dot", r: n.r }, g);
+    // Entries are their logo (or the section emoji) with a name below; topics and collections are pills.
     if (n.kind === "item") {
       const logo = el("g", { class: "logo" }, g);
       el("circle", { class: "logo-bg", r: 11 }, logo);
-      if (n.img) el("image", { "data-src": n.img, x: -10, y: -10, width: 20, height: 20, "clip-path": "url(#clip-logo)" }, logo);
+      if (n.img) el("image", { href: n.img, x: -10, y: -10, width: 20, height: 20, "clip-path": "url(#clip-logo)" }, logo);
       else el("text", { class: "logo-emoji", "text-anchor": "middle", "dominant-baseline": "central" }, logo).textContent = n.emoji!;
-      const bead = el("g", { class: "bead", "clip-path": "url(#clip-bead)" }, g);
-      if (n.armenian) {
-        el("rect", { x: -5, y: -5, width: 10, height: 3.4, class: "band band--red" }, bead);
-        el("rect", { x: -5, y: -1.6, width: 10, height: 3.3, class: "band band--blue" }, bead);
-        el("rect", { x: -5, y: 1.7, width: 10, height: 3.3, class: "band band--apricot" }, bead);
-      } else el("rect", { x: -5, y: -5, width: 10, height: 10, class: "band band--ink" }, bead);
+      el("text", { class: "label", "text-anchor": "middle", y: 22 }, g).textContent = short(n.label);
     } else {
-      el("circle", { class: "ring", r: n.r + 2 }, g);
       const pill = el("g", { class: "pill" }, g);
       const bg = el("rect", { class: "pill-bg", rx: 9, height: 18, y: -9 }, pill);
       const txt = el("text", { class: "pill-text", "text-anchor": "middle", "dominant-baseline": "central" }, pill);
@@ -266,18 +237,9 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
         bg.setAttribute("x", String(-w / 2));
       };
     }
-    const label = el("text", { class: "label", "text-anchor": "middle", y: n.kind === "item" ? 22 : n.r + 13 }, g);
-    label.textContent = n.kind === "coll" ? `${n.emoji} ${short(n.label)}` : short(n.label);
   }
+  // Pill widths come from the text, so measure again once the web font has loaded.
   const fitPills = () => gNodes.querySelectorAll<SVGGElement>(".pill").forEach((p: any) => p._fit?.());
-  // Logos load only when that look is on.
-  const loadLogos = () => {
-    if (html.dataset.v4 !== "b") return;
-    gNodes.querySelectorAll<SVGImageElement>("image[data-src]").forEach((img) => {
-      img.setAttribute("href", img.dataset.src!);
-      img.removeAttribute("data-src");
-    });
-  };
 
   // ---------- simulation
   const linkForce = forceLink<N, any>()
@@ -555,18 +517,12 @@ const usedSections = SECTION_KEYS.filter((k) => rel.items.some((i) => i.section 
     if (selected) link.href = `${link.href.split("?")[0]}?focus=${encodeURIComponent(selected.id)}`;
   });
 
-  addEventListener("lab-change", () => {
-    loadLogos();
-    fitPills();
-  });
-
   // ---------- start: settle most of the layout before the first frame, then let it breathe
   rebuild(false);
   sim.alpha(1);
   sim.tick(calm ? 300 : 90);
   draw();
   fitPills();
-  loadLogos();
   fit(false);
   if (!calm) sim.restart();
   // Refit once when the first layout has settled, unless the visitor has already moved the view.

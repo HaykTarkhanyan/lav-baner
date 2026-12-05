@@ -51,19 +51,8 @@ const sectionLabel = section ? SECTIONS[section][lang] : undefined;
 // The "Start here" row, home page only. Ids are checked at build time (astro.config.mjs).
 const picks = isHome ? readPickIds().map((id) => allItems.find((i) => i.id === id)!) : [];
 
-// Collections, home page only. Three ways to show them are being compared (V2 a/b/c, see Lab.astro):
-// a row of tiles, a folder card in the section most of their entries belong to, or links in the header.
+// Collections: a row of tiles on the home page only.
 const collections = isHome ? rel.collections : [];
-const homeSectionOf = (c: (typeof collections)[number]) => {
-  const counts = new Map<string, number>();
-  for (const i of c.members) counts.set(i.section, (counts.get(i.section) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
-};
-const collectionsBySection = new Map<string, typeof collections>();
-for (const c of collections) {
-  const key = homeSectionOf(c);
-  collectionsBySection.set(key, [...(collectionsBySection.get(key) ?? []), c]);
-}
 
 const groups = SECTION_KEYS.map((key) => ({
   key,
@@ -157,16 +146,6 @@ const listItems = items
           </h1>
           {t.gloss && <p class="gloss">{t.gloss}</p>}
           <p class="intro">{t.intro}</p>
-          {collections.length > 0 && (
-            <p class="coll-links" data-coll-home>
-              <span class="coll-links-label">{t.collections}:</span>
-              {collections.map((c) => (
-                <a href={collectionPath(lang, c.id)}>
-                  <span aria-hidden="true">{c.emoji}</span> {c.title[lang]}
-                </a>
-              ))}
-            </p>
-          )}
         </>
       )
     }
@@ -329,22 +308,6 @@ const listItems = items
               </a>
             )}
           </h2>
-          {(collectionsBySection.get(g.key) ?? []).length > 0 && (
-            <div class="group-colls" data-coll-home>
-              {collectionsBySection.get(g.key)!.map((c) => (
-                <a class="coll-folder" href={collectionPath(lang, c.id)}>
-                  <span class="coll-folder-emoji" aria-hidden="true">
-                    {c.emoji}
-                  </span>
-                  <span class="coll-folder-text">
-                    <span class="coll-folder-kicker">{t.collection}</span>
-                    <span class="coll-folder-title">{c.title[lang]}</span>
-                    <span class="coll-folder-count">{t.topicCount(c.members.length)}</span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          )}
           <div class="entries">
             {g.items.map((item) => (
               <Entry
