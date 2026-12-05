@@ -1,5 +1,8 @@
 # Deferred
 
+- **Open questions from the 2026-12-05 review page** (`_private/variants_2026-12-05/review.html`). Hayk picked the designs but did not answer these, so the current state stays until he does: Q1 the five draft collections (all written by Claude; "Machine learning from zero" is the most opinionated), Q2 the five seed link groups, Q3 cards list the collections they are in (now: always, repetitive inside Dance), Q4 «Գրաֆ» or «Կապերի քարտեզ» for the graph view, Q5 the Armenian labels «Տե՛ս նաև», «Հավաքածու», «Քարտեր», «Առանց կապի», Q6 the graph shows topics by default (now: yes), Q7 a numbered layout as a per-collection option, Q9 the good words section.
+- **Feature ideas from 2026-12-05, not built** (details on the review page): I1 a page per entry with backlinks (top pick), I2 local graph on collection/entry pages, I3 "New" badge + Recently added (needs an `added:` date), I4 RSS feed, I5 saying of the day, I6 collections in search, I7 typed links, I8 share images per page (needs a library: Hayk's call), I9 graph "group by section", I10 starred "my list", I11 topic pages show related collections.
+
 - **Four more picks from Hayk's Telegram (Hayk, 2026-11-28 briefing comments: "add those to lav baner inbox"), as written:**
   - A quote card in the gitignored `_private/telegram_picks_2026-11-28/`: "Loving someone means giving them power to destroy you and trusting they won't." attributed to Dostoevsky (saved Fri 27 Nov 14:07). Check the attribution before using it.
   - "Measuring monkey docks iceland standuper graipur" (his note of Fri 27 Nov 21:14). Looks like a watch list (documentaries, Iceland, a stand-up comedian; "graipur" unclear); ask him what each is.

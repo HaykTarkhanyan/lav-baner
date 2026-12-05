@@ -9,11 +9,16 @@
     "preview": "astro preview",
     "entries": "node scripts/entries.mjs list",
     "hide": "node scripts/entries.mjs hide",
-    "unhide": "node scripts/entries.mjs unhide"
+    "unhide": "node scripts/entries.mjs unhide",
+    "links": "node scripts/links.mjs list",
+    "link": "node scripts/links.mjs link",
+    "unlink": "node scripts/links.mjs unlink",
+    "suggest-links": "node scripts/links.mjs suggest-links"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
     "astro": "7.4.13",
+    "d3-force": "3.0.1",
     "simple-icons": "16.38.0",
     "yaml": "2.9.1"
   }

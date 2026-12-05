@@ -1,0 +1,29 @@
+---
+// Cards / Graph: two ways to look at the same entries. Plain links, so it works without JS.
+import { UI, graphPath, pathFor } from "../i18n";
+import type { Lang } from "../taxonomy";
+
+interface Props {
+  lang: Lang;
+  current: "cards" | "graph";
+}
+const { lang, current } = Astro.props;
+const t = UI[lang];
+---
+
+<nav class="views" aria-label={t.viewsLabel}>
+  <a href={pathFor(lang)} aria-current={current === "cards" ? "page" : undefined}>
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect>
+      <rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect>
+    </svg>
+    {t.viewCards}
+  </a>
+  <a href={graphPath(lang)} aria-current={current === "graph" ? "page" : undefined}>
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="6" cy="7" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle>
+      <path d="M8.3 7.9 10.6 15.7M15.9 7.4 13.3 15.8M8.5 6.8l7-.6"></path>
+    </svg>
+    {t.viewGraph}
+  </a>
+</nav>

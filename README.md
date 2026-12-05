@@ -72,6 +72,43 @@ Put entry ids in [`src/data/picks.txt`](src/data/picks.txt), one per line, in th
 
 Add other names to an entry with `aliases: [3b1b]`. Synonyms for a whole section or topic go in `SEARCH_ALIASES` in [`src/taxonomy.ts`](src/taxonomy.ts).
 
+## Link entries to each other
+
+Links live in [`src/data/links.txt`](src/data/links.txt): one group of ids per line, every id in a line linked to every other, both ways. A linked card shows "See also", and the link is a line in the graph view.
+
+```sh
+npm run link -- veritasium banakan     # link two or more entries
+npm run unlink -- veritasium banakan   # remove a link
+npm run links                          # list all links
+npm run suggest-links                  # candidate pairs (shared rare topics); judge each one
+```
+
+A typo fails the build. A link to a hidden entry disappears while it is hidden.
+
+## Collections
+
+A collection is a hand-made group of entries with a short note, on its own page (`/collections/<id>/`, index at `/collections/`). They live in [`src/data/collections.yaml`](src/data/collections.yaml):
+
+```yaml
+- id: armenian-dances
+  emoji: "💃"
+  title: { en: Armenian dances, hy: Հայկական պարեր }
+  summary: { en: One line for lists., hy: Մեկ տող։ }
+  text:                          # optional note; blank line = new paragraph
+    en: |
+      [[aripari]] and [[karin]] run open evenings. [[karin|Your own words]] also works.
+    hy: |
+      ...
+  items: [karin, masunq]         # these entries, in this order
+  match: { section: dance, armenian: true }   # plus every entry that matches (optional)
+```
+
+`match` takes `section`, `armenian` and `topics` (at least one of them). Entries it adds come after `items`, so a new entry that fits joins by itself. Unknown ids, a `[[link]]` to nothing, or a collection with no visible entries fail the build.
+
+## Section pages and the graph
+
+Every section has its own page, `/sections/<section>/`; the section headings on the home page link there. The graph view at `/graph/` shows every entry, topic and collection as a node; collection pages link to it with `?focus=c:<id>` (an entry is `i:<id>`, a topic `t:<key>`).
+
 ## Run it locally
 
 Needs Node 22.23 or newer.
@@ -79,7 +116,7 @@ Needs Node 22.23 or newer.
 ```sh
 npm install
 npm run dev       # http://localhost:4321/lav-baner/
-npm run build     # static site in dist/, ~10 s
+npm run build     # static site in dist/, ~10 s (102 pages)
 ```
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.

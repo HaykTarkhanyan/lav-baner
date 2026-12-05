@@ -1,0 +1,114 @@
+# Collections: hand-made groups of entries with a short note, each on its own page
+# (/collections/<id>/ and /hy/collections/<id>/). An entry can be in several collections.
+#
+#   - id: kebab-case-id          # unique, also unique against entry ids
+#     emoji: "💃"
+#     title: { en: ..., hy: ... }
+#     summary: { en: ..., hy: ... }   # one line, shown where the collection is listed
+#     text:                      # the note on the collection's page (optional)
+#       en: |
+#         Paragraphs are separated by a blank line. [[karin]] links to an entry,
+#         [[karin|a label]] does the same with your own words, [text](https://...) is a web link.
+#       hy: |
+#         ...
+#     items: [karin, masunq]     # entries in this order (optional)
+#     match:                     # and every entry that matches all of these (optional)
+#       section: dance           #   one section
+#       armenian: true           #   true / false
+#       topics: [folk]           #   has at least one of these topics
+#
+# Entries from `match` come after the listed `items`, in the order of items.yaml, so a new
+# entry that fits joins the collection by itself. A collection needs `items`, `match` or both,
+# and at least one visible entry, or the build fails.
+#
+# Order here = order on the site. All five below were drafted by Claude on 2026-12-05 as
+# examples: rewrite, reorder or delete them.
+
+- id: armenian-dances
+  emoji: "💃"
+  title:
+    en: Armenian dances
+    hy: Հայկական պարեր
+  summary:
+    en: Folk dance groups and open dance evenings in Yerevan and across Europe, and a big video archive.
+    hy: Ժողովրդական պարի խմբեր և բաց պարային երեկոներ Երևանում ու Եվրոպայում, նաև մեծ վիդեոարխիվ։
+  text:
+    en: |
+      Armenian folk dances are danced together, in a line or a circle, and most groups here welcome beginners. [[aripari]] and [[karin]] run open evenings where you learn the steps on the spot, and [[armenian-folk-in-motion]] connects groups across Europe.
+
+      To see how a dance should look before you go, watch [[tigran-madoyan]]'s videos: he has filmed thousands of performances and open classes.
+    hy: |
+      Հայկական ժողովրդական պարերը պարում են միասին՝ շարքով կամ շրջանով, և այստեղ նշված խմբերի մեծ մասն ընդունում է նաև սկսնակներին։ [[aripari|Արի Պարի]] և [[karin|Կարին]] խմբերը բաց երեկոներ են կազմակերպում, որտեղ քայլերը սովորում եք հենց տեղում, իսկ [[armenian-folk-in-motion]] ցանցը միավորում է Եվրոպայի խմբերը։
+
+      Գնալուց առաջ պարը տեսնելու համար դիտեք [[tigran-madoyan|Տիգրան Մադոյանի]] տեսագրությունները. նա նկարահանել է հազարավոր ելույթներ և բաց դասեր։
+  items: [karin, masunq, areg, aripari, armenian-folk-in-motion, tigran-madoyan]
+  match:
+    section: dance
+    armenian: true
+
+- id: kargin
+  emoji: "📺"
+  title:
+    en: The Kargin universe
+    hy: Կարգինի աշխարհը
+  summary:
+    en: The sketch show, a searchable archive of its sketches, and its songs.
+    hy: Սքեչ-շոուն, նրա սքեչների որոնելի արխիվը և երգերը։
+  text:
+    en: |
+      [[kargin-haghordum]] is the sketch show Armenians quote from memory. When you remember a line but not the sketch, [[kargin-archive]] finds it, and [[kargin-soundtracks]] collects the songs heard in it.
+    hy: |
+      [[kargin-haghordum|Կարգին հաղորդումն]] այն սքեչ-շոուն է, որից մարդիկ անգիր մեջբերումներ են անում։ Եթե հիշում եք արտահայտությունը, բայց չեք հիշում՝ որ սքեչից է, այն կգտնի [[kargin-archive|Կարգին Արխիվը]], իսկ [[kargin-soundtracks|այս ցանկում]] հավաքված են հաղորդման երգերը։
+  match:
+    topics: [kargin]
+
+- id: science-in-armenian
+  emoji: "🎙️"
+  title:
+    en: Science in Armenian
+    hy: Գիտություն հայերենով
+  summary:
+    en: Channels that translate the best science videos into Armenian.
+    hy: Ալիքներ, որոնք լավագույն գիտական վիդեոները թարգմանում են հայերեն։
+  text:
+    en: |
+      Many of the best explainers exist only in English. These channels translate and narrate them in Armenian: [[banakan]] does [[veritasium]], [[3blue1brown-armenian]] does [[3blue1brown]], and others work from TED-Ed and ScienceClic.
+    hy: |
+      Լավագույն բացատրական վիդեոներից շատերը կան միայն անգլերենով։ Այս ալիքները դրանք թարգմանում և հայերեն են ներկայացնում. [[banakan|Բանականը]]՝ [[veritasium|Veritasium-ը]], [[3blue1brown-armenian|3Blue1Brown-ի հայերեն ալիքը]]՝ [[3blue1brown|3Blue1Brown-ը]], իսկ մյուսները՝ TED-Ed-ի և ScienceClic-ի վիդեոները։
+  match:
+    topics: [in-armenian]
+
+- id: hiking-armenia
+  emoji: "🥾"
+  title:
+    en: Hiking in Armenia
+    hy: Արշավներ Հայաստանում
+  summary:
+    en: Clubs with group hikes, and trail guides for going on your own.
+    hy: Ակումբներ՝ խմբային արշավներով, և արահետների ուղեցույցներ՝ ինքնուրույն գնալու համար։
+  text:
+    en: |
+      Group hikes are the easiest way to start: [[trichq]] and [[kharuyk]] organize them across the country. For your own routes, [[hikearmenia]] has trail descriptions and maps.
+    hy: |
+      Սկսելու ամենահեշտ ձևը խմբային արշավներն են. դրանք ամբողջ երկրով մեկ կազմակերպում են [[trichq|Տրիչք]] և [[kharuyk|Խարույկ]] ակումբները։ Սեփական երթուղիների համար [[hikearmenia|HIKEArmenia]] կայքում կան արահետների նկարագրություններ և քարտեզներ։
+  match:
+    topics: [outdoors]
+
+- id: ml-from-zero
+  emoji: "🧠"
+  title:
+    en: Machine learning from zero
+    hy: Մեքենայական ուսուցում զրոյից
+  summary:
+    en: A path through the ML material on this site, from intuition to building models yourself.
+    hy: Ուղի այս կայքի ML նյութերով՝ ինտուիցիայից մինչև մոդելներ ինքնուրույն կառուցելը։
+  text:
+    en: |
+      Start with intuition, then build things yourself. [[metric-academy|Metric Academy]] covers Python, the math and ML in Armenian from the basics. [[3blue1brown]] and [[welch-labs]] show what a neural network does, and [[andrej-karpathy]] codes one from scratch, up to a small GPT.
+
+      After that, [[distill]] goes deep on single ideas, and [[huggingface-learn]] is the practical side: notebooks with today's models.
+    hy: |
+      Սկսեք ինտուիցիայից, հետո ինքներդ կառուցեք։ [[metric-academy|Metric Academy-ն]] հայերենով անցնում է Python-ը, մաթեմատիկան և ML-ը՝ հիմունքներից։ [[3blue1brown|3Blue1Brown-ը]] և [[welch-labs|Welch Labs-ը]] ցույց են տալիս, թե ինչ է անում նեյրոնային ցանցը, իսկ [[andrej-karpathy|Անդրեյ Կարպատին]] այն գրում է զրոյից՝ մինչև փոքր GPT։
+
+      Դրանից հետո [[distill|Distill-ը]] խորանում է առանձին գաղափարների մեջ, իսկ [[huggingface-learn|Hugging Face Learn-ը]] գործնական կողմն է՝ նոութբուքներ այսօրվա մոդելներով։
+  items: [metric-academy, 3blue1brown, welch-labs, andrej-karpathy, distill, huggingface-learn]

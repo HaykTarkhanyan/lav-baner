@@ -761,3 +761,601 @@ main {
     transition: none;
   }
 }
+
+/* ---------- links, collections, section pages and the graph ---------- */
+
+.topbar-link {
+  padding-block: 0.35rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.topbar-link:hover {
+  color: var(--accent);
+}
+.masthead--topic .topbar-link {
+  margin-left: auto;
+}
+.masthead--topic .topbar-link ~ .lang-switch {
+  margin-left: 0;
+}
+/* On phones the small wordmark, the language switch and the suggest button already fill the bar. */
+@media (max-width: 34rem) {
+  .masthead--topic .topbar-link {
+    display: none;
+  }
+  .masthead--topic .topbar-link ~ .lang-switch {
+    margin-left: auto;
+  }
+}
+
+.title-emoji {
+  font-family: var(--font-body);
+  font-size: 0.6em;
+  margin-right: 0.2em;
+  vertical-align: 0.12em;
+}
+
+/* Section headings link to the section's own page. */
+.group-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+.group-arrow {
+  font-family: var(--font-body);
+  font-size: 0.45em;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateX(-0.3em);
+  transition: opacity 0.15s, transform 0.15s;
+}
+.group-link:hover .group-arrow,
+.group-link:focus-visible .group-arrow {
+  opacity: 1;
+  transform: none;
+  color: var(--accent);
+}
+@media (hover: none) {
+  .group-arrow {
+    opacity: 0.6;
+    transform: none;
+  }
+}
+
+/* Cards / Graph switch */
+.views {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 2px;
+}
+.views a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+}
+.views a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* A card someone jumped to. */
+@keyframes flash {
+  0%,
+  35% {
+    background: color-mix(in srgb, var(--flag-apricot) 28%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.entry.is-flash,
+.entry:target {
+  animation: flash 2.2s ease-out;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry.is-flash,
+  .entry:target {
+    animation: none;
+    outline: 2px solid var(--flag-apricot);
+    outline-offset: 6px;
+  }
+}
+
+/* "See also" on cards: chips with the linked entry's logo; collections are dashed. */
+
+.rel {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+}
+.rel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.rel-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rel-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.18rem 0.6rem 0.18rem 0.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.rel-item:hover {
+  border-color: var(--accent);
+}
+.rel-item:hover .rel-name {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.rel-item--coll {
+  border-style: dashed;
+}
+.rel-logo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.rel-logo--emoji {
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  background: var(--line);
+}
+.rel-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Collection tiles: the home page row, the index page and "Other collections". */
+
+.shelf-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(14rem, 17rem);
+  gap: 1rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+}
+.shelf-row--index {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  overflow: visible;
+  margin-top: 2rem;
+}
+.coll-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 0.75rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.coll-card:hover {
+  color: inherit;
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.coll-card-emoji {
+  grid-row: span 2;
+  font-size: 1.9rem;
+  line-height: 1;
+  align-self: center;
+}
+.coll-card-title {
+  font-family: var(--font-mark);
+  font-variation-settings: "ELSH" 8;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.coll-card-count {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.coll-card-summary {
+  grid-column: 1 / -1;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.shelf .group-title {
+  margin-bottom: 1rem;
+}
+
+/* A collection's page: the note on top, then the cards. */
+
+.coll-kicker {
+  margin: clamp(1rem, 4vw, 2rem) 0 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.coll-kicker a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.coll-kicker + .topic-title {
+  margin-top: 0.4rem;
+}
+.coll-text {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  font-size: clamp(1.0625rem, 2vw, 1.1875rem);
+  line-height: 1.6;
+}
+.coll-text p {
+  margin: 0 0 0.9em;
+}
+.coll-text .wiki {
+  text-decoration-color: var(--flag-apricot);
+  text-decoration-thickness: 2px;
+}
+.coll-entries {
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.coll-slot {
+  display: flex;
+}
+.coll-slot > .entry {
+  flex: 1;
+  min-width: 0;
+}
+.coll-others {
+  margin-top: 4rem;
+}
+
+/* The graph page. Entries are drawn as their logos, topics and collections as pills. */
+
+/* The graph fills whatever the header leaves of the first screen. */
+body:has(.graph-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+/* auto side margins would shrink these flex items to their content */
+body:has(.graph-page) > .masthead,
+.graph-page > .wrap {
+  width: 100%;
+}
+.graph-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.graph-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.masthead:has(+ .graph-page) {
+  padding-bottom: 0.25rem;
+}
+.graph-title {
+  margin-top: 0.25rem;
+  font-size: clamp(2.5rem, 7vw, 3.75rem);
+}
+.graph-intro {
+  max-width: 44rem;
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+}
+.graph-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0 0.9rem;
+}
+.graph-tools .search {
+  margin-left: 0;
+  flex: 0 1 18rem;
+}
+.graph-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.graph-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.graph-toggles input {
+  accent-color: var(--ink);
+}
+
+.graph-stage {
+  position: relative;
+  flex: 1;
+  min-height: 24rem;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ink) 3%, transparent), transparent 70%);
+}
+.graph-svg {
+  /* absolute, so its size comes from the stage (a percentage height of a flex item resolves to auto) */
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  --k: 1;
+}
+.graph-svg:active {
+  cursor: grabbing;
+}
+.ge {
+  stroke: var(--ink);
+  stroke-opacity: 0.16;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ge--topic {
+  stroke-opacity: 0.09;
+}
+.ge--link {
+  stroke-opacity: 0.55;
+  stroke-width: 1.6;
+}
+.ge--member,
+.ge--mention {
+  stroke: var(--accent);
+  stroke-opacity: 0.35;
+}
+.ge--mention {
+  stroke-dasharray: 2 3;
+}
+
+.gn {
+  cursor: pointer;
+}
+/* An entry's name shows when zoomed in, hovered, near the focus or matching the search. */
+.gn .label {
+  display: none;
+  font-size: calc(10.5px / var(--k));
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: calc(3px / var(--k));
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.is-zoomed .gn .label,
+.gn.is-focus .label,
+.gn.is-near .label,
+.gn.is-match .label {
+  display: inline;
+}
+
+/* focus and search dimming */
+.has-focus .gn:not(.is-focus):not(.is-near),
+.has-search .gn:not(.is-match) {
+  opacity: 0.18;
+}
+.has-focus .ge:not(.is-near),
+.has-search .ge {
+  stroke-opacity: 0.04;
+}
+.has-focus .ge.is-near {
+  stroke-opacity: 0.8;
+}
+.gn.is-focus .label {
+  font-weight: 700;
+}
+
+.logo-bg {
+  fill: var(--bg);
+  stroke: var(--line-strong);
+  vector-effect: non-scaling-stroke;
+}
+.gn--arm .logo-bg {
+  stroke: var(--flag-apricot);
+  stroke-width: 1.5;
+}
+.logo-emoji {
+  font-size: 11px;
+}
+.pill-bg {
+  fill: var(--bg);
+  stroke: var(--line-strong);
+  vector-effect: non-scaling-stroke;
+}
+.pill-text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.gn--coll .pill-bg {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.gn--coll .pill-text {
+  fill: var(--bg);
+  font-weight: 700;
+}
+.gn.is-focus .logo-bg,
+.gn.is-focus .pill-bg {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.graph-zoom {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.graph-zoom button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.graph-zoom button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.graph-panel {
+  position: absolute;
+  top: 0.9rem;
+  right: var(--gutter);
+  width: min(22rem, calc(100% - 2 * var(--gutter)));
+  max-height: calc(100% - 1.8rem);
+  overflow-y: auto;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.12);
+}
+@media (max-width: 40rem) {
+  .graph-panel {
+    top: auto;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: auto;
+    max-height: 55%;
+    border-radius: 14px 14px 0 0;
+  }
+}
+.graph-panel-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+.graph-panel-close:hover {
+  background: var(--line);
+  color: var(--accent);
+}
+.gp-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding-right: 1.5rem;
+}
+.gp-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.gp-logo--emoji {
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  background: var(--line);
+}
+.gp-name {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+.gp-alt,
+.gp-meta {
+  margin: 0.1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.gp-desc {
+  margin: 0.75rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.gp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+}
+.gp-sub {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.gp-near {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gp-near button {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.8125rem;
+}
+.gp-near button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.graph-noscript {
+  padding: 2rem var(--gutter);
+}

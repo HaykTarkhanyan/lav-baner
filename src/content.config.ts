@@ -57,4 +57,37 @@ const items = defineCollection({
     }),
 });
 
-export const collections = { items };
+const bilingual = z.object({ en: z.string(), hy: z.string() });
+
+// Hand-made groups of entries with a note, each on its own page. Members are resolved
+// (and unknown ids rejected) in src/relations.ts, which also sees hidden ids.
+const collectionsCollection = defineCollection({
+  loader: file("src/data/collections.yaml", {
+    parser: (text) => (parse(text) as Record<string, unknown>[]).map((x, i) => ({ ...x, order: i })),
+  }),
+  schema: z
+    .object({
+      id: z.string().regex(/^[a-z0-9-]+$/, "id must be kebab-case: a-z, 0-9 and -"),
+      order: z.number().int(),
+      emoji: z.string(),
+      title: bilingual,
+      summary: bilingual,
+      text: bilingual.optional(),
+      items: z.array(z.string()).default([]),
+      match: z
+        .object({
+          section: z.enum(SECTION_KEYS).optional(),
+          armenian: z.boolean().optional(),
+          topics: z.array(z.enum(TOPIC_KEYS)).optional(),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict()
+    .superRefine((c, ctx) => {
+      if (c.items.length === 0 && !c.match)
+        ctx.addIssue({ code: "custom", message: `collection ${c.id}: needs 'items', 'match' or both` });
+    }),
+});
+
+export const collections = { items, collections: collectionsCollection };

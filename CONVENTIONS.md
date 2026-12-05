@@ -10,3 +10,6 @@
 - **Start here:** the home page's top row comes from `src/data/picks.txt` (ids, one per line). Only Hayk chooses these.
 - **Search text:** normalize with `src/search.ts` on both sides (build and browser). Never lowercase search text by hand: Armenian և needs the shared rules.
 - **Private material:** anything derived from personal exports (Telegram, Drive) lives in the gitignored `_private/` folder, never in tracked files.
+- **Links:** `src/data/links.txt`, one group per line with a `# note` saying why. Link only real relations (same creator, a dub or translation of, same organization); shared topics alone are not a link. Edit with `npm run link / unlink`.
+- **Collections:** `src/data/collections.yaml`. Prefer a `match` rule when the collection is "everything of a kind", an `items` list when order or taste matters. Notes link entries with `[[id]]`; in Armenian, put the ending inside a label (`[[banakan|Բանականը]]`) instead of after the link.
+- **Design variants go on a branch, never on `main`:** pushing `main` deploys, and briefing sessions push `main` too, so unpicked variants would go live. Work in a separate worktree folder so the main checkout stays on `main`. (2026-12-05)

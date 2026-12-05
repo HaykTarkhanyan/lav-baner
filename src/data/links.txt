@@ -1,0 +1,21 @@
+# Links between entries: the "See also" line on cards and the lines in the graph view.
+# One group per line, ids separated by spaces. Every id in a line is linked to every other id
+# in it, and a link works both ways, so list each pair once. Text after a # is a note.
+# Find ids with: npm run entries -- <word>
+#
+#   npm run link -- veritasium banakan        add a group (2 or more ids)
+#   npm run unlink -- veritasium banakan      remove the link between two ids
+#   npm run links                             list every link
+#   npm run suggest-links                     pairs that share rare topics, as candidates
+#
+# A typo (an id that is not in items.yaml) fails the build. Links to hidden entries are
+# dropped while the entry is hidden and come back when it is unhidden.
+#
+# The five groups below were seeded by Claude on 2026-12-05 from facts in the descriptions;
+# keep, edit or delete them.
+
+3blue1brown 3blue1brown-armenian                                # Armenian versions of the same videos
+3blue1brown manim-community                                     # Grant Sanderson wrote Manim for 3Blue1Brown
+veritasium banakan                                              # Banakan narrates Veritasium in Armenian
+kargin-haghordum kargin-archive kargin-soundtracks              # the show, its sketch archive, its songs
+awesome-foundation-yerevan awesome-foundation-javakhk awesome-nature-armenia   # Awesome Foundation chapters

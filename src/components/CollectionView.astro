@@ -1,0 +1,150 @@
+---
+// A collection's page (/collections/<id>/): its note and its entries in order.
+// Without an id: the collections index (/collections/).
+import Base from "../layouts/Base.astro";
+import Entry from "./Entry.astro";
+import IconSprite from "./IconSprite.astro";
+import { SITE, UI, collectionPath, graphPath, pathFor } from "../i18n";
+import { LINK_KEYS, type Lang } from "../taxonomy";
+import { displayName, getRelations, renderNote } from "../relations";
+
+interface Props {
+  lang: Lang;
+  id?: string;
+}
+const { lang, id } = Astro.props;
+const t = UI[lang];
+const other: Lang = lang === "en" ? "hy" : "en";
+const rel = await getRelations();
+const coll = id ? rel.collectionById.get(id) : undefined;
+if (id && !coll) throw new Error(`No collection "${id}"`);
+const pathOf = (l: Lang) => collectionPath(l, id);
+
+const members = coll?.members ?? [];
+const here = new Set(members.map((i) => i.id));
+const note = coll?.text ? renderNote(coll.text[lang], lang, rel, here) : "";
+const others = rel.collections.filter((c) => c.id !== id);
+
+const listItems = members
+  .filter((i) => i.section !== "sayings")
+  .map((i) => ({ name: displayName(i, lang), url: LINK_KEYS.map((k) => i.links[k]).find(Boolean) as string }));
+---
+
+<Base
+  lang={lang}
+  pathOf={pathOf}
+  title={coll ? `${coll.title[lang]} | ${lang === "en" ? "lav baner" : "Լավ բաներ"}` : t.collectionsTitle}
+  description={coll ? coll.summary[lang] : t.collectionsDescription}
+  listItems={listItems}
+>
+  <IconSprite used={new Set(members.flatMap((i) => Object.keys(i.links)))} />
+  <header class="masthead masthead--topic wrap">
+    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
+      <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>
+      {coll && <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>}
+      <a class="lang-switch" href={pathOf(other)} hreflang={other} lang={other}>{t.switchTo}</a>
+      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
+    </nav>
+  </header>
+
+  {
+    coll ? (
+      <main class="wrap coll-page" id="main">
+        <div class="coll-note">
+          <p class="coll-kicker">
+            <a href={collectionPath(lang)}>📚 {t.collection}</a>
+          </p>
+          <h1 class="topic-title">
+            <span class="title-emoji" aria-hidden="true">
+              {coll.emoji}
+            </span>
+            {coll.title[lang]}
+          </h1>
+          <p class="topic-meta">
+            {t.topicCount(members.length)}. <a href={graphPath(lang, `c:${coll.id}`)}>{t.seeInGraph}</a>
+          </p>
+          {note ? <div class="coll-text" set:html={note} /> : <p class="coll-text">{coll.summary[lang]}</p>}
+        </div>
+        <ol class="entries coll-entries">
+          {members.map((item) => (
+            <li class="coll-slot">
+              <Entry
+                item={item}
+                lang={lang}
+                related={rel.related.get(item.id)}
+                inCollections={rel.collectionsOf.get(item.id)?.filter((c) => c.id !== coll.id)}
+              />
+            </li>
+          ))}
+        </ol>
+        {others.length > 0 && (
+          <section class="group coll-others" aria-labelledby="h-others">
+            <h2 class="group-title" id="h-others">
+              {t.otherCollections}
+            </h2>
+            <div class="shelf-row">
+              {others.map((c) => (
+                <a class="coll-card" href={collectionPath(lang, c.id)}>
+                  <span class="coll-card-emoji" aria-hidden="true">
+                    {c.emoji}
+                  </span>
+                  <span class="coll-card-title">{c.title[lang]}</span>
+                  <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
+                  <span class="coll-card-summary">{c.summary[lang]}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    ) : (
+      <main class="wrap" id="main">
+        <h1 class="topic-title">
+          <span class="title-emoji" aria-hidden="true">
+            📚
+          </span>
+          {t.collections}
+        </h1>
+        <p class="topic-meta">
+          {t.collectionsIntro} <a href={pathFor(lang)}>{t.backHome}</a>
+        </p>
+        <div class="shelf-row shelf-row--index">
+          {rel.collections.map((c) => (
+            <a class="coll-card" href={collectionPath(lang, c.id)}>
+              <span class="coll-card-emoji" aria-hidden="true">
+                {c.emoji}
+              </span>
+              <span class="coll-card-title">{c.title[lang]}</span>
+              <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
+              <span class="coll-card-summary">{c.summary[lang]}</span>
+            </a>
+          ))}
+        </div>
+      </main>
+    )
+  }
+
+  <footer class="footer wrap">
+    <p>
+      {t.footer} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
+    </p>
+    <p><a href={SITE.repo} rel="noopener">{t.source}</a></p>
+  </footer>
+</Base>
+
+<script>
+  // A "See also" link to an entry that is also in this collection jumps to its card here
+  // instead of going to the home page.
+  document.addEventListener("click", (ev: MouseEvent) => {
+    const link = (ev.target as Element).closest?.("a[data-item-link]") as HTMLAnchorElement | null;
+    if (!link || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    const card = document.getElementById(`item-${link.dataset.itemLink}`);
+    if (!card) return;
+    ev.preventDefault();
+    history.replaceState(null, "", `#item-${link.dataset.itemLink}`);
+    card.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    card.classList.remove("is-flash");
+    void card.offsetWidth;
+    card.classList.add("is-flash");
+  });
+</script>
