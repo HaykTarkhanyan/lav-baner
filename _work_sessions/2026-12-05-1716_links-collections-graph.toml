@@ -1,0 +1,49 @@
+title = "lav-baner: links between entries, collections, section pages and a graph view (on a branch, variants to pick)"
+date = "2026-12-05"
+time = "17:16"
+areas = ["src/ (feature branch)", "scripts/links.mjs", "src/data/links.txt", "src/data/collections.yaml", "_private/variants_2026-12-05/", "docs"]
+
+done = [
+  "Hayk asked (then went away, no questions): links between entries for an Obsidian-style graph as a viewpoint; categories that open a text and show their cards on a separate page (e.g. Armenian dances); more feature ideas; several versions of anything stylistic",
+  "Worked on branch feature/links-collections-graph in a separate worktree folder (lav-baner-features), pushed as a branch; main and the live site untouched (no deploy ran)",
+  "links.txt (groups of linked ids, both ways) + 'See also' on cards with jump-to-card; npm run link / unlink / links / suggest-links; 5 seed link groups from facts in the descriptions",
+  "collections.yaml (items list and/or match rule, bilingual note with [[id]] links); a page per collection + /collections/ index + 'Collections' in the top bar; 5 draft collections incl. Armenian dances",
+  "Section pages /sections/<key>/ (home component with a section prop); section headings link there",
+  "Graph view /graph/: d3-force 3.0.1 + SVG, entries/topics/collections, pan/zoom/pinch/drag, hover and tap highlight, side panel, search, toggles, ?focus=; Cards | Graph switch",
+  "Four design questions with three versions each (V1 See also, V2 collections on home, V3 collection page, V4 graph look), switchable live with a Lab panel (branch only)",
+  "Every typo in the new files fails the build (tested by breaking links.txt and collections.yaml five ways); hidden entries drop their links; Armenian strings linted (0 errors after fixing Տե՛ս and a calque hint)",
+  "Checked in light, dark and at 390 px (fixed: SVG collapsing to 150 px, header shrinking in a flex body, top bar overflow on phones, duplicate heading on section pages)",
+  "Review page with screenshots of every variant, questions Q1-Q9, ideas I1-I11 and decisions D1-D6: _private/variants_2026-12-05/review.html (opened with html-review)",
+]
+pending = [
+  "Hayk picks V1-V4 and answers Q1-Q9 on the review page",
+  "Then: keep chosen variants, delete Lab.astro + its <Lab /> + the inline variant script in Base.astro + losing CSS, merge the branch to main (deploys)",
+  "Good words section (Q9, the CLAUDE.md reminder) still undecided",
+  "The 5 draft collections and 5 seed link groups need Hayk's review (Machine learning from zero is the most opinionated)",
+]
+next = [
+  "Start the next lav-baner session by opening the review page's comments (review.py comments) and the branch folder",
+  "If he likes the direction: I1 (a page per entry with backlinks) is the natural next step",
+]
+files = [
+  "lav-baner-features/src/relations.ts", "src/logos.ts", "src/data/links.txt", "src/data/collections.yaml", "scripts/links.mjs",
+  "src/components/GraphView.astro", "src/components/CollectionView.astro", "src/components/ViewSwitch.astro", "src/components/Lab.astro",
+  "src/components/Home.astro", "src/components/Entry.astro", "src/layouts/Base.astro", "src/content.config.ts", "src/i18n.ts", "src/hidden.ts",
+  "src/styles/global.css", "src/pages/{sections,collections,hy/sections,hy/collections}/", "src/pages/graph.astro", "src/pages/hy/graph.astro",
+  "README.md", "DECISIONS.md (#15-#18)", "CONVENTIONS.md", "DEFERRED_TODO.md",
+  "_private/variants_2026-12-05/review.html (+ shots/, make_review.py)",
+]
+commits = ["7ea1a0d (branch feature/links-collections-graph)", "(this commit on main: session log, learning, CLAUDE.md reminder)"]
+notes = """
+Why a branch: pushing main deploys, and the morning-briefing sessions push main too (DEFERRED_TODO notes), so commits left
+unpushed on main would have gone live with the next briefing. The global rule forbids switching the checked-out branch, so
+the branch lives in a second worktree folder: C:/Users/hayk_/OneDrive/Desktop/lav-baner-features (npm ci done there).
+Remove it after merging with: git worktree remove ../lav-baner-features (from lav-baner).
+
+Playwright MCP only writes files under the repo root (lav-baner), not the session scratchpad, so screenshots went to the
+gitignored _private/variants_2026-12-05/. The two temporary servers (astro preview on :4329, http.server on :8766) were
+stopped at the end; the review page itself is served by html-review (review.py open).
+
+The graph page script, d3-force included, is 24 KB raw / 9 KB gzipped. Build: 102 pages in 8-12 s (was 66).
+With 9 links, the graph's structure comes mostly from topics; it becomes interesting once more links exist.
+"""
