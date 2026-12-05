@@ -15,6 +15,13 @@ done = [
   "Checked in light, dark and at 390 px (fixed: SVG collapsing to 150 px, header shrinking in a flex body, top bar overflow on phones, duplicate heading on section pages)",
   "Review page with screenshots of every variant, questions Q1-Q9, ideas I1-I11 and decisions D1-D6: _private/variants_2026-12-05/review.html (opened with html-review)",
   "Hayk picked V1b (logo chips), V2a (tile row), V3a (note on top), V4b (logo graph). Removed the Lab panel, the variant script and the losing CSS/markup, updated the graph intro (EN+HY, linted), recorded DECISIONS #19, merged into main and deployed",
+  "Recommended more features (I1-I16); Hayk picked I1, I12, I3+I4, I13+I5 and all were built on main the same evening:",
+  "I1 a page per entry /entries/<id>/ (+hy): 376 pages; cards got Details (i) and Share icons (cards 6 px taller on average); DECISIONS #20",
+  "I13 share button: share sheet on touch screens, copy link elsewhere (tested: 'Link copied', clipboard held the live entry URL)",
+  "I3 'added: YYYY-MM-DD' now required; backfilled from git history (77 / 46 / 19 on 19, 20, 23 Nov); 'Recently added' row of 6 on the home page; DECISIONS #21-#22",
+  "I4 RSS feeds /rss.xml and /hy/rss.xml (50 newest, @astrojs/rss 4.0.20 pinned), announced in every page head",
+  "I5 saying of the day in the home header, chosen by the visitor's date (tested with a faked tomorrow); DECISIONS #23",
+  "I12 scripts/check-links.mjs + monthly GitHub Action keeping one 'Broken links' issue; first run 151 checked, 0 broken, 6 to check by hand (all load in a real browser), 90 not checkable; DECISIONS #24",
 ]
 pending = [
   "Q1-Q7 and Q9 from the review page are unanswered; the current state stays (list in DEFERRED_TODO.md)",
@@ -23,7 +30,8 @@ pending = [
 ]
 next = [
   "Ask Hayk the open questions Q1-Q7, Q9 (DEFERRED_TODO.md) when he is next in lav-baner",
-  "If he likes the direction: I1 (a page per entry with backlinks) is the natural next step",
+  "Remaining ideas, not picked yet: I2 local graph, I6, I7, I8, I9, I10, I11, I14, I15, I16 (DEFERRED_TODO.md)",
+  "Lesson from this session: long Python edits as inline heredocs got blocked by the permission check once and mangled escapes once; write them to the scratchpad with the Write tool (as the global CLAUDE.md says)",
 ]
 files = [
   "lav-baner-features/src/relations.ts", "src/logos.ts", "src/data/links.txt", "src/data/collections.yaml", "scripts/links.mjs",
@@ -33,7 +41,7 @@ files = [
   "README.md", "DECISIONS.md (#15-#18)", "CONVENTIONS.md", "DEFERRED_TODO.md",
   "_private/variants_2026-12-05/review.html (+ shots/, make_review.py)",
 ]
-commits = ["7ea1a0d, 8e018e0 (branch feature/links-collections-graph)", "7581136 (main: session log, learning)", "053c553 (merge into main)", "(this commit: session log update, CLAUDE.md reminder removed)"]
+commits = ["7ea1a0d, 8e018e0 (branch feature/links-collections-graph, merged, branch deleted)", "7581136, 053c553 (merge), 7cc1cef, b08602e", "1ba1e9f entry pages + share + added dates", "21d7945 Recently added + RSS + saying of the day", "1a7d5c9 monthly link check", "(this commit: session log)"]
 notes = """
 Why a branch: pushing main deploys, and the morning-briefing sessions push main too (DEFERRED_TODO notes), so commits left
 unpushed on main would have gone live with the next briefing. The global rule forbids switching the checked-out branch, so
