@@ -98,6 +98,9 @@ Kharuyk, Hrant's braindump, Hell News, Burastan murabba.
 - The print shop joke («- էս - չէ էն - էն? - չէէ էդ!»), forwarded to Aik on 13 Nov; the full text is in the notes
 - «Դաշտերում դաշտերում գիտեք ով է արածում»
 - «Կով ծաղիի, իթդ յոռ բիռղդեյ»
+- YouTube Vanced: the name is "YouTube Advanced" without the "ad", for an app without ads (Aik, 20 Dec)
+- "dog whisperes" (16 Sep; Aik on 20 Dec: add it), as written
+- "nasa condom name fact + how many tampons" (16 Sep): the same story as "Nasa condom size" in `DEFERRED_TODO.md`
 - "lav e ush qan aveli ush" (better late than later)
 - "Happiness is only real when shared" (check the source)
 
@@ -106,6 +109,8 @@ Kharuyk, Hrant's braindump, Hell News, Burastan murabba.
   "standup christina mar something" above.
 - https://youtube.com/shorts/Zb6Y7GSgFp8 : "In The Middle of The Flight Joke", Bad Friends with Andrew Santino and Bobby Lee.
   Probably the "Bobby lee podcast" above.
+- FC Bayern Munich fan chants (Aik, 18 Sep): the one to the tune of "I Was Made for Lovin' You", and "1 0 danke bitte" (after a
+  goal: the score, "Danke", "Bitte"). Aik's 6-second recording is in the private folder. Goes with the football chants above.
 - https://youtube.com/shorts/W8akqaaSglQ : "Ranking The MOST HILARIOUS Fan Moments In Football" (goes with the chants)
 - https://youtube.com/shorts/M9-V81HS7sU : "The Batman effect study" (the «Բեթմեն էքսպերիմենտ» above)
 - https://youtube.com/shorts/XpVmGRmae_M : "it ran out of ways to say no"
