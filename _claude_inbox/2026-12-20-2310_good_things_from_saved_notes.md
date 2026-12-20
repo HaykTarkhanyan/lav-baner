@@ -98,6 +98,8 @@ Kharuyk, Hrant's braindump, Hell News, Burastan murabba.
 - The print shop joke («- էս - չէ էն - էն? - չէէ էդ!»), forwarded to Aik on 13 Nov; the full text is in the notes
 - «Դաշտերում դաշտերում գիտեք ով է արածում»
 - «Կով ծաղիի, իթդ յոռ բիռղդեյ»
+- «Ապեր.... ապեր.... ապերսին» (an orange pun), with «Հ, ես փոքր վախտ ռեկլամում եմ տեսել» (4 Dec)
+- TUM's AI in Medicine lab lists two dogs on its people page as "Mental Health Managers": https://aim-lab.io/people/
 - YouTube Vanced: the name is "YouTube Advanced" without the "ad", for an app without ads (Aik, 20 Dec)
 - "dog whisperes" (16 Sep; Aik on 20 Dec: add it), as written
 - "nasa condom name fact + how many tampons" (16 Sep): the same story as "Nasa condom size" in `DEFERRED_TODO.md`
@@ -113,6 +115,7 @@ Kharuyk, Hrant's braindump, Hell News, Burastan murabba.
   goal: the score, "Danke", "Bitte"). Aik's 6-second recording is in the private folder. Goes with the football chants above.
 - https://youtube.com/shorts/W8akqaaSglQ : "Ranking The MOST HILARIOUS Fan Moments In Football" (goes with the chants)
 - https://youtube.com/shorts/M9-V81HS7sU : "The Batman effect study" (the «Բեթմեն էքսպերիմենտ» above)
+- https://youtube.com/shorts/c-3inebZX8o : "The 2026 Nobel Prize Sounds Like Sci Fi" (10 Oct)
 - https://youtube.com/shorts/XpVmGRmae_M : "it ran out of ways to say no"
 - https://youtube.com/shorts/Xdwdsn2gn9E : "Wait for it"
 - https://www.youtube.com/watch?v=8oAYTxav_4U : "Slavoj Zizek Funny Moments"
