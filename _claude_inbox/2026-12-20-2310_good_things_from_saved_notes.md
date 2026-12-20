@@ -88,3 +88,41 @@ Images, Facebook and Instagram links, and the jokes that don't belong in a publi
 - "Armenian Noir: The Komitas Variations" (audio file in his notes)
 - Grisha Aghakhanyan (image)
 - «Ժիժեկ» (Slavoj Zizek), "Jordan peterson", "John contre" (not clear, ask)
+
+## Older notes, 2 September to 19 November
+
+Aik on 20 Dec: sort these the same way. Left out because they are already entries or candidates: «Ես աղա, դու աղա», Jimmy Carr,
+Kharuyk, Hrant's braindump, Hell News, Burastan murabba.
+
+**Jokes and sayings**
+- The print shop joke («- էս - չէ էն - էն? - չէէ էդ!»), forwarded to Aik on 13 Nov; the full text is in the notes
+- «Դաշտերում դաշտերում գիտեք ով է արածում»
+- «Կով ծաղիի, իթդ յոռ բիռղդեյ»
+- "lav e ush qan aveli ush" (better late than later)
+- "Happiness is only real when shared" (check the source)
+
+**Videos**
+- https://youtube.com/shorts/APOpgaDC4xQ and https://youtube.com/shorts/-3_-qYw33pU : Cristina Mariani on Kill Tony. This is the
+  "standup christina mar something" above.
+- https://youtube.com/shorts/Zb6Y7GSgFp8 : "In The Middle of The Flight Joke", Bad Friends with Andrew Santino and Bobby Lee.
+  Probably the "Bobby lee podcast" above.
+- https://youtube.com/shorts/W8akqaaSglQ : "Ranking The MOST HILARIOUS Fan Moments In Football" (goes with the chants)
+- https://youtube.com/shorts/M9-V81HS7sU : "The Batman effect study" (the «Բեթմեն էքսպերիմենտ» above)
+- https://youtube.com/shorts/XpVmGRmae_M : "it ran out of ways to say no"
+- https://youtube.com/shorts/Xdwdsn2gn9E : "Wait for it"
+- https://www.youtube.com/watch?v=8oAYTxav_4U : "Slavoj Zizek Funny Moments"
+- https://www.youtube.com/watch?v=0y6wiBzPMSI : "everybody is a total mess (and you should be one too)"
+- https://www.youtube.com/watch?v=PK2SMIOHYig : "The Answer is Not a Hut in the Woods"
+- https://www.youtube.com/watch?v=S1B1L1ducWY : Babken, «Անասուններ - էշ» (the channel is the entry `babken`; fits the donkey sayings)
+- https://karginhaghordum.am/sketch/N62KSExTcBU/ : Kargin Haghordum sketch 509
+
+**Music and dance**
+- https://www.youtube.com/watch?v=c-DjIMVnskE : "Hamlet Minassian - Armenian pop music"
+- https://www.youtube.com/watch?v=Ppn7eQSBdJQ : Punch Brothers, "Julep"
+- https://youtu.be/ph8vhLJRTZ8 : "Cherry Wine" guitar cover with tabs and chords
+- https://youtu.be/U9yKEnewTas : "6 Count Basic - Learn to Lindy Hop from the Ground Up"
+
+**Tools and channels**
+- Welch Labs' book on AI (ResNets, grokking, JEPA, double descent, the bitter lesson); the channel is the entry `welch-labs`
+- https://forebears.io : where a surname comes from and how common it is
+- https://youtube.com/@vmhov (no comment with it, ask what it is)
