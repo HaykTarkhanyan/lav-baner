@@ -189,6 +189,8 @@ const jsonLd = {
     }
   }
   window.flyThing = (id, done) => {
+    // On an entry's own page the big picture has the name already, and two of them cancel the flight.
+    if (document.querySelector(".ep-thing")) return;
     const onScreen = (el: Element) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
@@ -202,7 +204,7 @@ const jsonLd = {
   addEventListener("pageswap", (ev) => {
     const swap = ev as Event & { viewTransition?: ViewTransition; activation?: { entry?: { url?: string } } };
     const id = swap.viewTransition && swap.activation?.entry?.url?.match(/\/entries\/([^/]+)\/(?:$|[?#])/)?.[1];
-    if (id && !document.querySelector(".ep-thing")) window.flyThing!(id, swap.viewTransition!.finished);
+    if (id) window.flyThing!(id, swap.viewTransition!.finished);
   });
 
   // A word for people who open the console.

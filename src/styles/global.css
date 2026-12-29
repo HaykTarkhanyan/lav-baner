@@ -565,6 +565,16 @@ main {
   margin-top: 2.75rem;
 }
 
+/* The home page is long: sections that are still far away are not laid out until they come near.
+   That also clips them to their box, so the box gets some room for hanging quotes and jumping beads. */
+[data-collapsing] > .group {
+  margin-top: 1.75rem;
+  margin-inline: -1rem;
+  padding: 1rem 1rem 0.25rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+}
+
 .group-title {
   display: flex;
   align-items: center;

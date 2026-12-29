@@ -1,0 +1,40 @@
+title = "lav-baner: bead pictures everywhere, day and night, a live words section, share images and an SEO pass; root page for all project sites"
+date = "2026-12-29"
+time = "14:28"
+session_id = "953a8947-879e-41c2-b134-b8558d57db22"
+areas = ["src/", "src/beads/", "scripts/", ".github/workflows/deploy.yml", "public/", "docs", "repo hayktarkhanyan.github.io"]
+
+done = [
+  "Aik asked for a UI/UX review with many small caring details (his example: a donkey animation for the donkey sayings), illustrations, a serious SEO pass, a check of GitHub Pages indexing, and a kachayt task for his other pages",
+  "Raised the good words section and the inbox first. Aik: build the words section, live but empty; the inbox gets its own session; the root page may be changed; beads replace the big emojis (small chips keep theirs)",
+  "100 bead pictures as text charts (src/beads/*.txt), drawn as SVG at build time; npm run beads makes a contact sheet; DECISIONS #26",
+  "Home header: the saying of the day with its picture; every saying card stands on its line; section, topic and collection headers have scenes; footer with Ararat (snow by season, apricot tree by month), Munich, both local times and a donkey that walks between them and remembers where it stopped; #donkey has it big; 404 with the donkey in the mud and did-you-mean",
+  "Sun / moon switch with tonight's real moon phase, dice that roll (key r), stitched card lines (tricolor for Armenian), logos and pictures that fly between pages, arrow keys on entry pages, hanging quotes, print styles; DECISIONS #27",
+  "Words section live, empty, noindex until its first word; DECISIONS #28",
+  "Share image per page in both languages, no new library (376 images); DECISIONS #29",
+  "SEO: intros.yaml for 44 sections and topics in two languages, pronunciation line, More from / previous / next, breadcrumbs, sitemap dates from git blame, check-seo in every build, IndexNow after deploys; DECISIONS #30",
+  "Repo hayktarkhanyan.github.io: front page linking 10 live projects, robots.txt with all sitemaps, sitemap.xml, icon; DECISIONS #31",
+  "GitHub About box of lav-baner: description, website, topics",
+  "IndexNow: the deploy's first try got 403 (new key not verified yet), a manual run ten minutes later sent all 376 pages (200)",
+  "Speed: home page on a slow phone paints after 1.0 s instead of 2.7 s, 24% less work than the old version (measured side by side); Lighthouse accessibility, best practices and SEO are 100 on the two pages tested",
+  "kachayt task d7d415af (Side projects, inbox): the same for the other GitHub Pages sites, with the state of each and a checklist",
+]
+pending = [
+  "Aik: Google Search Console and Yandex Webmaster need his logins (steps in the kachayt task)",
+  "Aik: read the new Armenian once (list in DEFERRED_TODO.md) and look at the pictures; any of them can be redrawn or dropped",
+  "Aik: first good words with meanings",
+  "Open questions Q1-Q6 from 2026-12-05 and the start-here picks are still unanswered (DEFERRED_TODO.md)",
+]
+next = [
+  "A session for the inbox file (_claude_inbox/2026-12-20-2310_good_things_from_saved_notes.md, about 80 things)",
+  "Custom domain for lav-baner: Aik's call, steps in DEFERRED_TODO.md",
+]
+files = ["src/beads/", "src/components/{Beads,Pic,Topbar,Footer,Donkey,Die,CollectionTile}.astro", "src/pages/404.astro", "src/share.ts", "src/lastmod.mjs", "src/romanize.ts", "src/data/intros.yaml", "src/styles/beads.css", "scripts/{beads,check-seo,indexnow}.mjs"]
+commits = ["1b36e37", "760fc8d", "fdc8ac2 (hayktarkhanyan.github.io)", "(this commit: session log)"]
+notes = """
+Before and after screenshots and the browser test script: _private/polish_2026-12-29/ (gitignored). The test script runs against
+'npx astro preview --port 4330' through Playwright's run_code (filename = that script), 11 views at once in about 20 s.
+Editing astro.config.mjs while 'astro dev' starts crashes it; just start it again.
+Learnings: view transition rule belongs in the head; sharp needs one family name per font file; reading positions in a loop.
+Speed comparison script: _private/polish_2026-12-29/speed.js (needs the old version served on :4331).
+"""

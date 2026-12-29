@@ -476,7 +476,8 @@ const crumbs = topic
     return words.every((w) => wordHit(d, w));
   };
 
-  // Keep the hashtags on one line: hide from the end until the "+N more" button fits.
+  // Keep the hashtags on one line: as many as fit next to the "+N more" button. All widths are read in
+  // one go; reading after every hidden tag made the browser lay out the whole page up to 30 times.
   function fitTopics() {
     topicLinks.forEach((a) => a.classList.remove("is-over"));
     topicsNav.classList.toggle("is-open", topicsOpen);
@@ -488,14 +489,21 @@ const crumbs = topic
       return;
     }
     topicsMore.textContent = fill(topicsMore.dataset.more, { n: visible.length });
-    const firstLine = visible[0]?.offsetTop ?? 0;
-    let over = 0;
-    for (let i = visible.length - 1; i > 0 && topicsMore.offsetTop > firstLine + 4; i--) {
-      visible[i].classList.add("is-over");
-      over++;
+    const gap = parseFloat(getComputedStyle(topicsNav).columnGap) || 0;
+    const room = topicsNav.getBoundingClientRect().width;
+    const widths = visible.map((a) => a.getBoundingClientRect().width + gap);
+    const button = topicsMore.getBoundingClientRect().width;
+    const all = widths.reduce((sum, w) => sum + w, 0) - gap;
+    let fits = visible.length;
+    if (all > room) {
+      let used = button;
+      fits = 0;
+      while (fits < widths.length && used + widths[fits] <= room) used += widths[fits++];
+      fits = Math.max(1, fits);
     }
-    if (over === 0) topicsMore.hidden = true;
-    else topicsMore.textContent = fill(topicsMore.dataset.more, { n: over });
+    visible.slice(fits).forEach((a) => a.classList.add("is-over"));
+    topicsMore.hidden = fits === visible.length;
+    if (fits < visible.length) topicsMore.textContent = fill(topicsMore.dataset.more, { n: visible.length - fits });
   }
 
   function apply() {
@@ -721,6 +729,13 @@ const crumbs = topic
     apply();
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     card.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    // Sections far down get their real height only when they come near (content-visibility), which can
+    // move the target on the way. Once the scrolling is over, make sure the card is where it should be.
+    const settle = () => {
+      const r = card.getBoundingClientRect();
+      if (r.top < sectionBar.offsetHeight || r.bottom > innerHeight) card.scrollIntoView({ block: "center" });
+    };
+    addEventListener("scrollend", settle, { once: true });
     card.classList.remove("is-flash");
     void card.offsetWidth; // restart the animation
     card.classList.add("is-flash");
