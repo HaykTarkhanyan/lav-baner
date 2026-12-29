@@ -5,6 +5,8 @@
 //   add --dry-run to only print them
 // The key file sits under /lav-baner/, so it speaks for the pages below that folder only; that is what
 // keyLocation is for: https://www.indexnow.org/documentation
+// A new key answers 403 "SiteVerificationNotCompleted" for its first minutes; run it again later
+// (on 2026-12-29 ten minutes were enough).
 const SITE = "https://hayktarkhanyan.github.io/lav-baner/";
 const KEY = "a7e5226727f0a259acbc24f10df6575e";
 

@@ -141,6 +141,12 @@ export function neighboursOf(rel: Relations, item: Item): { previous?: Item; nex
   return { previous: list[(at - 1 + list.length) % list.length], next: list[(at + 1) % list.length], more };
 }
 
+// A translation in quotes, unless it brings its own.
+export const quoted = (text: string) => (/^["“]/.test(text) ? text : `“${text}”`);
+
+// A saying as it is shown: ordinals like 1-ին and 10-րդ stay on one line (U+2060 forbids the break).
+export const unbroken = (text: string) => text.replace(/(\d)-(?=\p{L})/gu, "$1\u2060-\u2060");
+
 // Newest first; entries added on the same day keep their order in items.yaml.
 export function byNewest<T extends { added: string; order: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => b.added.localeCompare(a.added) || a.order - b.order);

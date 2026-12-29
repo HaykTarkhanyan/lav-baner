@@ -23,7 +23,7 @@ import {
 } from "../taxonomy";
 import { SITE, UI, collectionPath, entryPath, pathFor, sectionPath } from "../i18n";
 import { readPickIds } from "../hidden";
-import { byNewest, displayName, getRelations } from "../relations";
+import { byNewest, displayName, getRelations, quoted, unbroken } from "../relations";
 import { sectionIntro, topicIntro } from "../intros";
 import { getPictures } from "../beads/parse";
 
@@ -105,7 +105,7 @@ const sayings = isHome
   ? shuffled(
       allItems.filter((i) => i.section === "sayings"),
       509,
-    ).map((i) => ({ id: i.id, text: i.text!, translation: lang === "en" ? i.translation : undefined, href: entryPath(lang, i.id) }))
+    ).map((i) => ({ id: i.id, text: unbroken(i.text!), translation: lang === "en" && i.translation ? quoted(i.translation) : undefined, href: entryPath(lang, i.id) }))
   : [];
 const dayNumber = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 const saying = sayings.length ? sayings[dayNumber(new Date()) % sayings.length] : undefined;
@@ -203,7 +203,7 @@ const crumbs = topic
                 </a>
               </p>
               <p class="saying-day-literal" data-saying-literal hidden={!saying.translation}>
-                {saying.translation && `“${saying.translation}”`}
+                {saying.translation}
               </p>
               <script type="application/json" data-sayings set:html={JSON.stringify(sayings)} />
             </aside>
@@ -754,7 +754,7 @@ const crumbs = topic
       art.dataset.thing = pick.id;
       art.href = pick.href;
     }
-    literal.textContent = pick.translation ? `“${pick.translation}”` : "";
+    literal.textContent = pick.translation ?? "";
     literal.hidden = !pick.translation;
   }
 

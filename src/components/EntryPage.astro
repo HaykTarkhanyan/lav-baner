@@ -14,7 +14,7 @@ import ShareButton from "./ShareButton.astro";
 import Topbar from "./Topbar.astro";
 import { UI, entryPath, formatDate, graphPath, pathFor, sectionPath } from "../i18n";
 import { LINK_KEYS, LINK_TYPES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
-import { displayName, getRelations, neighboursOf } from "../relations";
+import { displayName, getRelations, neighboursOf, quoted, unbroken } from "../relations";
 import { getPictures } from "../beads/parse";
 import { isSayable, romanize } from "../romanize";
 import { logoFor } from "../logos";
@@ -57,7 +57,7 @@ const title = isSaying
   : t.entryTitle(altName && name.length + altName.length < 55 ? `${name} (${altName})` : name);
 const description = isSaying
   ? lang === "en"
-    ? [`“${item.translation}”`, item.meaning, sounds && `${t.sayIt}: ${sounds}.`].filter(Boolean).join(" ")
+    ? [quoted(item.translation!), item.meaning, sounds && `${t.sayIt}: ${sounds}.`].filter(Boolean).join(" ")
     : `${item.text!.replace(/[։.]$/, "")}։ ${t.sectionDescription(SECTIONS.sayings.hy, rel.items.filter((i) => i.section === "sayings").length)}`
   : item.description![lang];
 const about = isSaying
@@ -108,7 +108,7 @@ const about = isSaying
         isSaying || isWord ? (
           <>
             <h1 class="ep-saying" lang="hy">
-              {item.text}
+              {unbroken(item.text!)}
             </h1>
             {sounds && (
               <p class="ep-sounds">
@@ -116,7 +116,7 @@ const about = isSaying
               </p>
             )}
             {isWord && <p class="ep-desc">{item.description![lang]}</p>}
-            {lang === "en" && item.translation && <p class="ep-literal">“{item.translation}”</p>}
+            {lang === "en" && item.translation && <p class="ep-literal">{quoted(item.translation)}</p>}
             {lang === "en" && item.meaning && (
               <p class="ep-meaning">
                 <span class="ep-label">{t.meaningLabel}:</span> {item.meaning}

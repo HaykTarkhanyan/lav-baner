@@ -5,7 +5,7 @@ import { LINK_KEYS, LINK_TYPES, SEARCH_ALIASES, SECTIONS, TOPICS, type Lang, typ
 import { UI, collectionPath, entryPath, pathFor } from "../i18n";
 import { latinize, normalize } from "../search";
 import { logoFor } from "../logos";
-import { displayName, type Coll, type Item } from "../relations";
+import { displayName, quoted, unbroken, type Coll, type Item } from "../relations";
 import { getPictures } from "../beads/parse";
 import Beads from "./Beads.astro";
 import Pic from "./Pic.astro";
@@ -85,10 +85,10 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
           </a>
         )}
         <h3 class="saying" lang="hy">
-          <a href={entryPath(lang, item.id)}>{item.text}</a>
+          <a href={entryPath(lang, item.id)}>{unbroken(item.text!)}</a>
         </h3>
         {isWord && <p class="saying-literal saying-literal--plain">{description}</p>}
-        {lang === "en" && item.translation && <p class="saying-literal">“{item.translation}”</p>}
+        {lang === "en" && item.translation && <p class="saying-literal">{quoted(item.translation)}</p>}
         {lang === "en" && item.meaning && <p class="saying-meaning">{item.meaning}</p>}
       </>
     ) : (

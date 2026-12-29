@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { getPictures, type Picture } from "./beads/parse";
 import { UI } from "./i18n";
 import { sectionIntro, topicIntro } from "./intros";
-import { displayName, getRelations } from "./relations";
+import { displayName, getRelations, quoted } from "./relations";
 import { SECTIONS, SECTION_KEYS, TOPICS, TOPIC_KEYS, type Lang } from "./taxonomy";
 
 const W = 1200;
@@ -133,7 +133,7 @@ async function buildSpecs(): Promise<Map<string, Spec>> {
       const logo = ["webp", "png", "jpg"].map((ext) => `${i.id}.${ext}`).find((f) => existsSync(join("src/assets/logos", f)));
       specs.set(`${lang}/entries-${i.id}`, {
         title: displayName(i, lang),
-        line: i.section === "sayings" ? (lang === "en" ? i.translation && `“${i.translation}”` : undefined) : i.description![lang],
+        line: i.section === "sayings" ? (lang === "en" ? i.translation && quoted(i.translation) : undefined) : i.description![lang],
         picture: i.text ? (has(i.id) ?? has(`section-${i.section}`)) : has(`section-${i.section}`),
         logo: i.text ? undefined : logo,
       });
