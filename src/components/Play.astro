@@ -1,0 +1,219 @@
+---
+// The game (/play/): a saying's picture, four sayings, ten rounds. English pages ask for the literal
+// translation and then show the Armenian; Armenian pages ask for the saying itself.
+import Base from "../layouts/Base.astro";
+import Beads from "./Beads.astro";
+import Footer from "./Footer.astro";
+import Topbar from "./Topbar.astro";
+import { UI, absoluteUrl, entryPath, playPath, sectionPath } from "../i18n";
+import { getPictures } from "../beads/parse";
+import { getRelations, quoted } from "../relations";
+import { isSayable, romanize } from "../romanize";
+import type { Lang } from "../taxonomy";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const { items } = await getRelations();
+// Long jokes don't fit on a button.
+const sayings = items
+  .filter((i) => i.section === "sayings" && getPictures().has(i.id) && i.translation && i.text!.length <= 90 && i.translation.length <= 90)
+  .map((i) => ({
+    id: i.id,
+    text: i.text!,
+    ask: lang === "en" ? quoted(i.translation!) : i.text!,
+    note: lang === "en" ? [isSayable(i.text!) ? romanize(i.text!) : "", i.meaning].filter(Boolean).join(". ") : "",
+    topics: i.topics,
+    href: entryPath(lang, i.id),
+  }));
+const ROUNDS = 10;
+if (sayings.length < ROUNDS) throw new Error(`The game needs ${ROUNDS} sayings with a picture and a translation, found ${sayings.length}`);
+
+// What the score says, in the site's own words: from this many right answers on.
+const VERDICTS: [number, string][] = [
+  [0, "eshn-inch-giti-nushy"], // what does a donkey know about almonds
+  [4, "mi-caghkov-garun"], // one flower doesn't bring spring
+  [7, "esh-kerel-poch-mnacel"], // only the tail is left
+  [10, "esh-cexic-hanel"], // the donkey is out of the mud
+];
+for (const [, id] of VERDICTS) if (!sayings.some((s) => s.id === id)) throw new Error(`Play.astro: the verdict "${id}" is not among the sayings`);
+---
+
+<Base
+  lang={lang}
+  pathOf={playPath}
+  title={t.entryTitle(t.playTitle)}
+  description={t.playText}
+  crumbs={[{ name: t.play, path: playPath(lang) }]}
+  image={`${lang}/play`}
+>
+  <header class="masthead masthead--topic wrap">
+    <Topbar lang={lang} pathOf={playPath} />
+    <h1 class="topic-title play-title">{t.play}</h1>
+    <p class="topic-intro">{t.playText}</p>
+  </header>
+  <main class="wrap play" id="main" data-play-game data-lang={lang} data-rounds={ROUNDS} data-verdicts={JSON.stringify(VERDICTS)} data-url={absoluteUrl(playPath(lang))}>
+    <noscript><p>{t.playNoScript} <a href={sectionPath(lang, "sayings")}>{t.playAll}</a></p></noscript>
+    <div class="play-table js-only" data-table hidden>
+      <ol class="play-score" data-score aria-hidden="true">
+        {Array.from({ length: ROUNDS }, () => <li />)}
+      </ol>
+      <div class="play-stage alive" data-stage></div>
+      <div class="play-options" data-options></div>
+      <div class="play-answer" data-answer aria-live="polite"></div>
+    </div>
+    <div class="play-end js-only" data-end hidden>
+      <div class="play-stage alive" data-end-stage></div>
+      <p class="play-total" data-total></p>
+      <p class="saying" lang="hy"><a data-verdict></a></p>
+      <p class="saying-literal" data-verdict-note></p>
+      <p class="lost-actions">
+        <button type="button" class="chip chip--solid" data-again>{t.playAgain}</button>
+        <button type="button" class="chip" data-copy data-copied={t.playCopied} data-failed={t.copyFailed}>{t.playCopy}</button>
+        <a class="chip" href={sectionPath(lang, "sayings")}>{t.playAll}</a>
+      </p>
+    </div>
+    {sayings.map((s) => <template data-picture={s.id}><Beads id={s.id} /></template>)}
+    <script type="application/json" data-sayings set:html={JSON.stringify(sayings).replace(/</g, "\\u003c")} />
+    <script type="application/json" data-words set:html={JSON.stringify({ yes: t.playYes, no: t.playNo, next: t.next, title: t.play, picture: t.play })} />
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  interface Saying { id: string; text: string; ask: string; note: string; topics: string[]; href: string }
+  const game = document.querySelector<HTMLElement>("[data-play-game]")!;
+  const $ = <T extends HTMLElement>(s: string) => game.querySelector<T>(s)!;
+  const sayings = JSON.parse($("[data-sayings]").textContent!) as Saying[];
+  const words = JSON.parse($("[data-words]").textContent!) as Record<string, string>;
+  const verdicts = JSON.parse(game.dataset.verdicts!) as [number, string][];
+  const rounds = Number(game.dataset.rounds);
+  const english = game.dataset.lang === "en";
+  const [table, end, stage, options, answer] = ["[data-table]", "[data-end]", "[data-stage]", "[data-options]", "[data-answer]"].map($);
+  const beads = [...$("[data-score]").children] as HTMLElement[];
+
+  const shuffle = <T,>(list: T[]): T[] => {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+  const picture = (id: string) => (game.querySelector(`template[data-picture="${id}"]`) as HTMLTemplateElement).content.cloneNode(true);
+
+  let deck: Saying[] = [];
+  let round = 0;
+  let results: boolean[] = [];
+  let answered = false;
+
+  function start() {
+    deck = shuffle(sayings).slice(0, rounds);
+    round = 0;
+    results = [];
+    beads.forEach((b) => (b.className = ""));
+    end.hidden = true;
+    table.hidden = false;
+    ask();
+  }
+
+  function ask() {
+    answered = false;
+    const right = deck[round];
+    beads.forEach((b, i) => b.classList.toggle("is-now", i === round));
+    stage.replaceChildren(picture(right.id));
+    answer.replaceChildren();
+    // Wrong answers of the same kind (a donkey next to donkeys), or the picture gives it away.
+    const kin = (s: Saying) => s.topics.filter((x) => x !== "proverb" && right.topics.includes(x)).length;
+    const wrong = shuffle(sayings.filter((s) => s !== right)).sort((a, b) => kin(b) - kin(a)).slice(0, 5);
+    options.replaceChildren(
+      ...shuffle([right, ...shuffle(wrong).slice(0, 3)]).map((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "play-option";
+        b.dataset.id = s.id;
+        b.lang = english ? "en" : "hy";
+        b.innerHTML = `<kbd>${i + 1}</kbd><span></span>`;
+        b.querySelector("span")!.textContent = s.ask;
+        b.addEventListener("click", () => choose(b, right));
+        return b;
+      }),
+    );
+  }
+
+  function choose(button: HTMLButtonElement, right: Saying) {
+    if (answered) return;
+    answered = true;
+    const ok = button.dataset.id === right.id;
+    results.push(ok);
+    beads[round].classList.remove("is-now");
+    beads[round].classList.add(ok ? "is-right" : "is-wrong");
+    for (const b of options.querySelectorAll("button")) {
+      b.disabled = true;
+      if (b.dataset.id === right.id) b.classList.add("is-right");
+      else if (b === button) b.classList.add("is-wrong");
+    }
+    const verdict = document.createElement("p");
+    verdict.textContent = `${ok ? words.yes : words.no} `;
+    const link = document.createElement("a");
+    link.href = right.href;
+    link.lang = "hy";
+    link.textContent = right.text;
+    if (english || !ok) verdict.append(link);
+    const note = document.createElement("p");
+    note.className = "play-note";
+    note.textContent = right.note;
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "chip chip--solid";
+    next.textContent = words.next;
+    next.addEventListener("click", () => {
+      round++;
+      if (round < rounds) ask();
+      else finish();
+    });
+    answer.replaceChildren(verdict, ...(right.note ? [note] : []), next);
+    next.focus({ preventScroll: true });
+    // On a phone the answer may be below the edge.
+    next.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  const score = () => results.filter(Boolean).length;
+  function finish() {
+    const [, id] = verdicts.filter(([from]) => score() >= from).at(-1)!;
+    const saying = sayings.find((s) => s.id === id)!;
+    table.hidden = true;
+    end.hidden = false;
+    $("[data-end-stage]").replaceChildren(picture(id));
+    $("[data-total]").textContent = `${score()} / ${rounds}`;
+    const link = $<HTMLAnchorElement>("[data-verdict]");
+    link.textContent = saying.text;
+    link.href = saying.href;
+    $("[data-verdict-note]").textContent = english ? saying.ask : "";
+    end.scrollIntoView({ block: "nearest" });
+  }
+
+  $("[data-again]").addEventListener("click", start);
+  $("[data-copy]").addEventListener("click", async () => {
+    const button = $("[data-copy]");
+    const label = button.textContent;
+    const row = results.map((ok) => (ok ? "●" : "○")).join("");
+    try {
+      await navigator.clipboard.writeText(`${words.title}: ${score()}/${rounds}\n${row}\n${game.dataset.url}`);
+      button.textContent = button.dataset.copied!;
+    } catch (err) {
+      console.error("Copying the result failed:", err);
+      button.textContent = button.dataset.failed!;
+    }
+    setTimeout(() => (button.textContent = label), 1600);
+  });
+  addEventListener("keydown", (ev) => {
+    if (table.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const button = options.querySelectorAll("button")[Number(ev.key) - 1];
+    if (button && !answered) button.click();
+  });
+
+  start();
+</script>

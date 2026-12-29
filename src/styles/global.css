@@ -210,12 +210,12 @@ button {
 
 /* Tricolor trail: a letter lights up in its flag color the moment the pointer touches it,
    then fades back to ink, so a sweep across the word paints red, blue, apricot. */
-.wordmark .wl {
+.wl {
   display: inline-block;
   transition: color 1.9s ease-out;
 }
-.wordmark .wl:hover,
-.wordmark .wl.lit {
+.wl:hover,
+.wl.lit {
   color: var(--c);
   transition-duration: 0s;
 }
@@ -919,10 +919,6 @@ main {
   position: relative;
 }
 .yerevan .snow {
-  /* the winter snow lies on the mountain: same grid, so it needs the mountain's top left corner */
-  position: absolute;
-  top: calc(6 * var(--u));
-  left: calc(14 * var(--u));
   visibility: hidden;
 }
 .skyline:is([data-season="winter"], [data-season="spring"]) .snow {
@@ -944,6 +940,37 @@ main {
 .skyline[data-season="autumn"] .crown--autumn {
   visibility: visible;
 }
+/* One of the year's days: next to the road, a little nearer to the city it belongs to. */
+.holiday {
+  position: absolute;
+  bottom: 0;
+  left: 47%;
+  display: none;
+}
+.holiday--wiesn {
+  left: auto;
+  right: calc(var(--gutter) + 44 * var(--u));
+}
+.holiday--flag {
+  & .c-red { stroke: var(--flag-red); }
+  & .c-blue { stroke: var(--flag-blue); }
+}
+[data-holiday="newyear"] .holiday--newyear,
+[data-holiday="trndez"] .holiday--trndez,
+[data-holiday="easter"] .holiday--easter,
+[data-holiday="april24"] .holiday--april24,
+[data-holiday="vardavar"] .holiday--vardavar,
+[data-holiday="flag"] .holiday--flag,
+[data-holiday="wiesn"] .holiday--wiesn {
+  display: block;
+}
+.donkey-hat {
+  display: none;
+}
+[data-holiday="newyear"] .donkey-hat {
+  display: block;
+}
+
 .stars {
   position: absolute;
   top: 0.4rem;
@@ -1002,6 +1029,7 @@ main {
   --u: clamp(1.4px, 0.24vw, 2.1px);
 }
 .donkey-turn {
+  position: relative;
   display: block;
 }
 .donkey.faces-left .donkey-turn {
@@ -1054,7 +1082,7 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wordmark .wl {
+  .wl {
     transition: none;
   }
 }
@@ -2062,6 +2090,237 @@ html:not(.js) .share {
   margin-bottom: 1.25rem;
 }
 
+/* ---------- stitch patterns ---------- */
+
+.stitch {
+  margin-top: 1.25rem;
+}
+.stitch summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+.stitch summary::-webkit-details-marker {
+  display: none;
+}
+.stitch summary:hover .chip {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Cloth is light, day and night. */
+.stitch-sheet {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: 6px;
+  background: #fffdfb;
+  color: #1c2546;
+}
+.stitch-grid {
+  display: block;
+  width: min(100%, calc(var(--w) * 1.15rem));
+  height: auto;
+}
+.stitch-line {
+  fill: none;
+  stroke: rgb(28 37 70 / 0.2);
+  stroke-width: 0.03;
+}
+.stitch-line--ten {
+  stroke: rgb(28 37 70 / 0.6);
+  stroke-width: 0.07;
+}
+.stitch-sheet p {
+  margin: 1rem 0 0;
+}
+.stitch-threads {
+  margin: 0.75rem 0 1rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.stitch-threads th,
+.stitch-threads td {
+  padding: 0.3rem 1.5rem 0.3rem 0;
+  border-top: 1px solid rgb(28 37 70 / 0.14);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.stitch-threads th {
+  border-top: 0;
+  font-weight: 500;
+}
+.stitch-threads td svg {
+  margin-right: 0.4rem;
+  vertical-align: -0.2em;
+}
+
+/* ---------- the game and the name page ---------- */
+
+.play-title {
+  font-size: clamp(2.5rem, 7.5vw, 5rem);
+}
+.play-link {
+  margin: 1rem 0 0;
+}
+.play-link .chip {
+  align-items: center;
+}
+.play {
+  max-width: calc(52rem + 2 * var(--gutter));
+  margin-left: max(0px, calc((100% - var(--wrap)) / 2));
+}
+.play-score {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.play-score li {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+}
+.play-score .is-now {
+  border-color: var(--ink);
+}
+.play-score .is-right {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.play-score .is-wrong {
+  border-color: var(--accent);
+}
+.play-stage {
+  display: flex;
+  align-items: flex-end;
+  height: calc(24 * var(--stage-u));
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--line-strong);
+  --stage-u: clamp(6px, 1.6vw, 9px);
+}
+.play-stage .beads {
+  --u: var(--stage-u);
+}
+.play-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.play-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  line-height: 1.35;
+}
+.play-option:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.play-option:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.play-option.is-right {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.play-option.is-wrong {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.play-option kbd {
+  font: inherit;
+  font-size: 0.8125rem;
+  opacity: 0.6;
+}
+@media (hover: none) {
+  .play-option kbd {
+    display: none;
+  }
+}
+.play-answer {
+  min-height: 8.5rem;
+  margin-top: 1rem;
+}
+.play-answer p {
+  margin: 0 0 0.4rem;
+}
+.play-answer a {
+  font-weight: 500;
+}
+.play-note {
+  color: var(--muted);
+}
+.play-answer .chip {
+  margin-top: 0.4rem;
+}
+.play-total {
+  margin: 1rem 0 0.25rem;
+  font-family: var(--font-mark);
+  font-variation-settings: "ELSH" 8;
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.name-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+.name-fields label {
+  flex: 0 1 18rem;
+}
+.name-fields span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.name-fields input {
+  width: 100%;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.25rem;
+}
+.name-fields input:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+.name-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.name-out {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  font-family: var(--font-mark);
+  font-weight: 500;
+  font-size: clamp(5rem, 19vw, 13rem);
+  font-variation-settings: "ELSH" 8;
+  line-height: 1.15;
+  white-space: pre;
+}
+.name-donkey {
+  --u: clamp(2px, 0.5vw, 5px);
+}
+
 /* ---------- 404: the donkey in the mud ---------- */
 
 .lost {
@@ -2176,5 +2435,18 @@ html:not(.js) .share {
   .ep-link::after {
     content: " " attr(href);
     font-weight: 400;
+  }
+  /* The pattern alone, as large as the sheet, with room to write on. */
+  .is-stitching :is(.masthead, .group, .coll-kicker, .ep-art, .ep-sounds, .ep-links, .ep-meta, .footer, .stitch summary, .stitch button) {
+    display: none !important;
+  }
+  .stitch-sheet {
+    padding: 0;
+    print-color-adjust: exact;
+    background: none;
+  }
+  .stitch-grid {
+    width: 100%;
+    max-height: 62vh;
   }
 }

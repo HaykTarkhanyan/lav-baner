@@ -21,7 +21,7 @@ import {
   type SectionKey,
   type TopicKey,
 } from "../taxonomy";
-import { SITE, UI, collectionPath, entryPath, pathFor, sectionPath } from "../i18n";
+import { SITE, UI, collectionPath, entryPath, namePath, pathFor, playPath, sectionPath } from "../i18n";
 import { readPickIds } from "../hidden";
 import { byNewest, displayName, getRelations, quoted, unbroken } from "../relations";
 import { sectionIntro, topicIntro } from "../intros";
@@ -52,6 +52,14 @@ const items = topic
   : section
     ? allItems.filter((i) => i.section === section)
     : allItems;
+// On a topic or section page: the collections that hold at least two of its entries, the fullest first.
+const shelves = isHome
+  ? []
+  : rel.collections
+      .map((c) => ({ c, n: c.members.filter((m) => items.includes(m)).length }))
+      .filter((x) => x.n >= 2)
+      .sort((a, b) => b.n - a.n)
+      .map((x) => x.c);
 const topicLabel = topic ? TOPICS[topic][lang] : undefined;
 const sectionLabel = section ? SECTIONS[section][lang] : undefined;
 const intro = topic ? topicIntro(topic) : section ? sectionIntro(section) : undefined;
@@ -170,6 +178,9 @@ const crumbs = topic
             {items.length > 0 && <>{t.topicCount(items.length)}. </>}
             <a href={pathFor(lang)}>{t.backHome}</a>
           </p>
+          {(section === "sayings" || topic === "proverb") && (
+            <p class="play-link"><a class="chip chip--solid" href={playPath(lang)}><Die /> <span>{t.play}</span></a></p>
+          )}
           {topic === "donkey" && <Donkey lang={lang} name="header" speed={12} />}
         </>
       ) : (
@@ -371,7 +382,8 @@ const crumbs = topic
           </h2>
           {g.items.length === 0 && (
             <p class="no-words">
-              {t.emptyWords} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
+              {t.emptyWords} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
+              {t.meanwhile} <a href={namePath(lang)}>{t.name}</a>.
             </p>
           )}
           <div class="entries">
@@ -387,6 +399,20 @@ const crumbs = topic
           {g.items.length > 0 && <button type="button" class="chip show-all" data-show-all hidden />}
         </section>
       ))
+    }
+    {
+      shelves.length > 0 && (
+        <section class="group shelf" data-home-only aria-labelledby="h-shelves">
+          <h2 class="group-title" id="h-shelves">
+            {t.inCollections}
+          </h2>
+          <div class="shelf-row">
+            {shelves.map((c) => (
+              <CollectionTile lang={lang} coll={c} />
+            ))}
+          </div>
+        </section>
+      )
     }
     <div class="empty" data-empty hidden>
       <Beads id="esh-kerel-poch-mnacel" class="empty-art" />

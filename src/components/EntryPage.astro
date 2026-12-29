@@ -11,6 +11,7 @@ import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
 import Pic from "./Pic.astro";
 import ShareButton from "./ShareButton.astro";
+import Stitch from "./Stitch.astro";
 import Topbar from "./Topbar.astro";
 import { UI, entryPath, formatDate, graphPath, pathFor, sectionPath } from "../i18n";
 import { LINK_KEYS, LINK_TYPES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
@@ -177,6 +178,7 @@ const about = isSaying
         <a href={graphPath(lang, `i:${id}`)}>{t.seeInGraph}</a>
         <ShareButton lang={lang} url={pathOf(lang)} title={name} withLabel />
       </p>
+      {picture && <Stitch lang={lang} id={id} />}
     </article>
 
     {

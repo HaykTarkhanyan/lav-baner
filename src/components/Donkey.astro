@@ -19,12 +19,15 @@ const t = UI[lang];
     <span class="donkey-turn">
       <Beads id="donkey" class="donkey-stands" />
       <Beads id="donkey-walk" class="donkey-walks" />
+      <Beads id="donkey-hat" class="beads-over donkey-hat" />
     </span>
     <span class="donkey-says" lang="hy" aria-hidden="true">ի՜-ա</span>
   </button>
 </div>
 
 <script>
+  import { holiday } from "../today";
+
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   for (const road of document.querySelectorAll<HTMLElement>("[data-road]")) {
@@ -72,7 +75,9 @@ const t = UI[lang];
       };
     };
 
-    // It sets off when the road comes into view and waits while nobody is looking.
+    // It sets off when the road comes into view and waits while nobody is looking. On 24 April, the day of
+    // remembrance, it stands still and says nothing.
+    if (holiday === "april24") continue;
     if (!calm.matches) {
       new IntersectionObserver(([row]) => {
         if (row.isIntersecting) {

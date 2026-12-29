@@ -122,6 +122,8 @@ async function buildSpecs(): Promise<Map<string, Spec>> {
   for (const lang of ["en", "hy"] as Lang[]) {
     const t = UI[lang];
     specs.set(`${lang}/home`, { title: "լավ բաներ", heading: true, line: t.intro, picture: "topic-donkey" });
+    specs.set(`${lang}/play`, { title: t.play, line: t.playText, picture: "eshn-inch-giti-nushy" });
+    specs.set(`${lang}/name`, { title: t.name, line: t.nameText, picture: "section-words" });
     specs.set(`${lang}/collections`, { title: t.collections, heading: true, line: t.collectionsIntro, picture: has("collections") });
     for (const c of rel.collections)
       specs.set(`${lang}/collections-${c.id}`, { title: c.title[lang], heading: true, line: c.summary[lang], picture: has(`collection-${c.id}`) });

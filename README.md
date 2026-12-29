@@ -87,6 +87,14 @@ npm run beads -- gety --dark       # only some, on the night background
 npm run beads -- gety --second     # the other frame
 ```
 
+Every saying's picture also becomes a printable cross-stitch pattern on its page. A new bead color needs a thread in `src/components/Stitch.astro` (the build says so).
+
+## The game, the name page and the holidays
+
+- `/play/` uses every saying that has a picture and a translation.
+- `/name/` spells names by ear; names with a settled spelling are in the list at the top of `src/armenize.ts`.
+- The footer changes on some days (`src/holidays.ts`). Add `?day=2027-02-14` to any address to see that day.
+
 ## Section and topic intros
 
 The line under each section's and topic's heading, and its title in search results, are in [`src/data/intros.yaml`](src/data/intros.yaml).

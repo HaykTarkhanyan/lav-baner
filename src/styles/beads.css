@@ -2,10 +2,11 @@
    the page. The heading font has 17 beads per em, so 1em / 17 matches a picture to the letters next to it. */
 
 :where(.beads) {
-  --u: 4.5px; /* :where, so any class can set its own */
+  /* :where, so any class can set its own size, or hide the picture */
+  --u: 4.5px;
+  display: block;
 }
 .beads {
-  display: block;
   flex: none;
   width: calc(var(--w) * var(--u));
   height: calc(var(--h) * var(--u));
@@ -37,6 +38,13 @@
   stroke-dasharray: none;
 }
 
+/* Laid over another picture of the same grid, bead on bead. */
+.beads-over {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+}
+
 /* Parts that only appear while the picture moves. */
 .m-f2,
 .m-g2,
@@ -48,7 +56,7 @@
 /* A picture moves while its card is pointed at or focused, or while a script marks it .alive
    (src/layouts/Base.astro). When that ends it goes back to its first position. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.alive, .entry:hover, .entry:focus-within, .coll-card:hover, .coll-card:focus-visible, .group-title:hover, .saying-day:hover, .peek:hover) {
+  :is(.alive, .entry:hover, .entry:focus-within, .coll-card:hover, .coll-card:focus-visible, .group-title:hover, .saying-day:hover, .peek:hover, .skyline:hover .holiday) {
     & .m {
       animation: 1.1s step-end infinite;
     }

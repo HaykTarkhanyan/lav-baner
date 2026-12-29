@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 34. A name page: Latin letters in, Armenian beads out
+
+- **Date / status:** 2026-12-29, active (Aik: "another round of nice ideas"; picked by Claude)
+- **Decision:** `/name/` spells a typed name in Armenian letters (`src/armenize.ts`: about 130 common names from a list, the rest by sound), shows it in the wordmark's beads, and saves it as a 1200 x 630 picture drawn in the browser. The Armenian can be corrected by hand, and `?n=Ani` makes a name sendable. The empty words section points to it.
+- **Why:** the bead letters are the site's face, and everyone likes their own name. Nothing is sent anywhere.
+- **Alternatives rejected:** rules only (they write «Դավիտ» for David); a transliteration package (not searched for: it would replace the 40 lines of sound rules, and the settled spellings would still need the list).
+- **What would change this:** people keep getting a name wrong; then it joins the list in `armenize.ts`.
+
+## 33. A game from the sayings' pictures
+
+- **Date / status:** 2026-12-29, active (as #34)
+- **Decision:** `/play/` shows ten pictures with four sayings each. English asks for the literal translation and then teaches the Armenian; Armenian asks for the saying itself. Wrong answers are of the same kind (donkeys among donkeys). The score is commented with one of the site's own sayings. No accounts, no high scores, nothing stored.
+- **Why:** 33 pictures that each draw a sentence word for word are a quiz already. It teaches the sayings instead of listing them.
+- **Alternatives rejected:** one puzzle a day for everyone (with 33 sayings it would repeat every month).
+- **What would change this:** fewer than ten sayings with a picture and a translation (the build stops then).
+
+## 32. Stitch patterns, and days the footer notices
+
+- **Date / status:** 2026-12-29, active (as #34)
+- **Decision:** each saying's page has its picture as a cross-stitch pattern to print: a symbol per color, the DMC thread numbers and the size. The numbers were matched to the site's colors against two published tables that agree (485 threads in both); they live in `src/components/Stitch.astro`. The footer marks New Year (to 13 January, and the donkey wears a hat), Trndez, Easter, 24 April (forget-me-nots, and the donkey stands still and silent), Vardavar, 28 May, 21 September and Oktoberfest (`src/holidays.ts`). `?day=2027-02-14` shows any day.
+- **Why:** the pictures are drawn like cross-stitch, so it would be odd not to let people stitch them. Holidays are computed (Easter checked against dateutil for 2024-2030), so nobody has to remember to switch them on.
+- **Alternatives rejected:** the blessing of the grapes in August (its date rule was not confirmed by the sources found).
+- **What would change this:** Aik wants other days; add a rule in `holidays.ts` and a picture with the same name.
+
 ## 31. The root page hayktarkhanyan.github.io carries what search engines read only there
 
 - **Date / status:** 2026-12-29, active (Aik approved: "Yes: page + SEO files")

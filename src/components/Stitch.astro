@@ -1,0 +1,122 @@
+---
+// A saying's picture as a cross-stitch pattern to print: a grid with one symbol per color (so it works
+// in black and white too) and the thread for each. Folded until someone wants it.
+import { getPictures, stillGrid } from "../beads/parse";
+import { UI } from "../i18n";
+import type { Lang } from "../taxonomy";
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+const { lang, id } = Astro.props;
+const t = UI[lang];
+
+// DMC numbers nearest to the site's colors, matched on 2026-12-29 against two published color tables that
+// agree with each other. The symbols are drawn in a cell of 1 x 1.
+const THREADS: Record<string, { dmc: string; hex: string; en: string; hy: string; symbol: string }> = {
+  ink: { dmc: "939", hex: "#1c2546", en: "navy", hy: "մուգ կապույտ", symbol: "M.5 .2a.3 .3 0 1 0 .001 0z" },
+  soft: { dmc: "414", hex: "#8d8f9d", en: "gray", hy: "մոխրագույն", symbol: "M.2 .42h.6v.16h-.6z" },
+  faint: { dmc: "168", hex: "#d3cbcd", en: "light gray", hy: "բաց մոխրագույն", symbol: "M.4 .4h.2v.2h-.2z" },
+  red: { dmc: "817", hex: "#b3001b", en: "red", hy: "կարմիր", symbol: "M.15 .3 .3 .15.5 .35.7 .15.85 .3.65 .5.85 .7.7 .85.5 .65.3 .85.15 .7.35 .5z" },
+  apricot: { dmc: "972", hex: "#f2a800", en: "apricot", hy: "ծիրանագույն", symbol: "M.5 .15.85 .8h-.7z" },
+  blue: { dmc: "797", hex: "#2a55b8", en: "blue", hy: "կապույտ", symbol: "M.5 .85.15 .2h.7z" },
+  green: { dmc: "987", hex: "#4f7a3a", en: "green", hy: "կանաչ", symbol: "M.42 .15h.16v.27h.27v.16h-.27v.27h-.16v-.27h-.27v-.16h.27z" },
+  pink: { dmc: "3733", hex: "#e27d95", en: "pink", hy: "վարդագույն", symbol: "M.5 .15.85 .5.5 .85.15 .5zM.5 .35.35 .5.5 .65.65 .5z" },
+  brown: { dmc: "632", hex: "#8a5a3c", en: "brown", hy: "շագանակագույն", symbol: "M.2 .2h.6v.6h-.6zM.35 .35v.3h.3v-.3z" },
+  black: { dmc: "310", hex: "#08080a", en: "black", hy: "սև", symbol: "M.18 .18h.64v.64h-.64z" },
+};
+
+const picture = getPictures().get(id)!;
+const cells = [...stillGrid(picture)].map(([key, color]) => {
+  const [x, y] = key.split(",").map(Number);
+  return { x, y, color };
+});
+const unknown = cells.find((c) => !THREADS[c.color]);
+if (unknown) throw new Error(`Bead picture "${id}": no thread for the color "${unknown.color}" (src/components/Stitch.astro)`);
+const left = Math.min(...cells.map((c) => c.x));
+const top = Math.min(...cells.map((c) => c.y));
+const w = Math.max(...cells.map((c) => c.x)) - left + 1;
+const h = Math.max(...cells.map((c) => c.y)) - top + 1;
+const colors = Object.keys(THREADS)
+  .map((color) => ({ color, ...THREADS[color], cells: cells.filter((c) => c.color === color) }))
+  .filter((c) => c.cells.length > 0)
+  .sort((a, b) => b.cells.length - a.cells.length);
+// Neighbouring cells of a color as one box per run.
+const boxes = (list: { x: number; y: number }[]) => {
+  const has = new Set(list.map((c) => `${c.x},${c.y}`));
+  let d = "";
+  for (const c of list) {
+    if (has.has(`${c.x - 1},${c.y}`)) continue;
+    let n = 1;
+    while (has.has(`${c.x + n},${c.y}`)) n++;
+    d += `M${c.x - left} ${c.y - top}h${n}v1h-${n}z`;
+  }
+  return d;
+};
+const lines = (step: number) =>
+  Array.from({ length: Math.floor(w / step) + 1 }, (_, i) => `M${i * step} 0v${h}`).join("") +
+  Array.from({ length: Math.floor(h / step) + 1 }, (_, i) => `M0 ${i * step}h${w}`).join("");
+const inCm = (n: number) => ((n / 14) * 2.54).toFixed(1).replace(".", lang === "hy" ? "," : ".");
+---
+
+<details class="stitch" data-stitch>
+  <summary><span class="chip">{t.stitch}</span></summary>
+  <div class="stitch-sheet">
+    <svg viewBox={`-.1 -.1 ${w + 0.2} ${h + 0.2}`} style={`--w:${w};--h:${h}`} class="stitch-grid" role="img" aria-label={t.stitch}>
+      <defs>
+        {
+          colors.map((c) => (
+            <pattern id={`s-${c.color}`} width="1" height="1" patternUnits="userSpaceOnUse">
+              <path d={c.symbol} fill={c.hex} fill-rule="evenodd" />
+            </pattern>
+          ))
+        }
+      </defs>
+      {
+        colors.map((c) => (
+          <>
+            <path d={boxes(c.cells)} fill={c.hex} opacity=".16" />
+            <path d={boxes(c.cells)} fill={`url(#s-${c.color})`} />
+          </>
+        ))
+      }
+      <path d={lines(1)} class="stitch-line"></path>
+      <path d={`${lines(10)}M0 0h${w}v${h}h-${w}z`} class="stitch-line stitch-line--ten"></path>
+    </svg>
+    <p>{t.stitchText(w, h, `${inCm(w)} x ${inCm(h)}`)}</p>
+    <table class="stitch-threads">
+      <thead>
+        <tr><th scope="col">{t.stitchColor}</th><th scope="col">{t.stitchThread}</th><th scope="col">{t.stitchCount}</th></tr>
+      </thead>
+      <tbody>
+        {
+          colors.map((c) => (
+            <tr>
+              <td>
+                <svg viewBox="0 0 1 1" width="16" height="16" aria-hidden="true">
+                  <rect width="1" height="1" fill={c.hex} opacity=".16" />
+                  <path d={c.symbol} fill={c.hex} fill-rule="evenodd" />
+                </svg>
+                {c[lang]}
+              </td>
+              <td>{c.dmc}</td>
+              <td>{c.cells.length}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <button type="button" class="chip js-only" data-print hidden>{t.stitchPrint}</button>
+  </div>
+</details>
+
+<script>
+  // Printing with the pattern open prints the pattern (the .is-stitching rules in global.css).
+  const box = document.querySelector<HTMLDetailsElement>("[data-stitch]")!;
+  const button = box.querySelector<HTMLButtonElement>("[data-print]")!;
+  button.hidden = false;
+  button.addEventListener("click", () => print());
+  addEventListener("beforeprint", () => document.body.classList.toggle("is-stitching", box.open));
+  addEventListener("afterprint", () => document.body.classList.remove("is-stitching"));
+</script>

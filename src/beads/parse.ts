@@ -167,6 +167,20 @@ export function pathsOf(layer: Layer): { color: string; d: string }[] {
   });
 }
 
+// The picture at rest as one color per cell, later layers covering earlier ones: what you would stitch.
+export function stillGrid(p: Picture): Map<string, string> {
+  const cells = new Map<string, string>();
+  for (const layer of p.layers) {
+    if (layer.motion && ["f2", "g2", "g3", "wink"].includes(layer.motion)) continue;
+    for (const b of layer.beads) {
+      const key = `${b.x},${b.y}`;
+      if (b.color === "paper") cells.delete(key); // a hole shows the cloth
+      else cells.set(key, b.color);
+    }
+  }
+  return cells;
+}
+
 let cached: { key: string; pictures: Map<string, Picture> } | undefined;
 
 // All pictures, read again only when a chart file changes (so `astro dev` shows edits).

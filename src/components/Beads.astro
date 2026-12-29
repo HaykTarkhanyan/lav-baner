@@ -1,6 +1,8 @@
 ---
 // A bead picture from src/beads/*.txt. Decoration by default; give it a `label` when it says something
 // the text around it doesn't. Its size comes from --u, the width of one bead (src/styles/beads.css).
+// --x and --y are where its beads start in its chart: class "beads-over" lays it exactly over another
+// picture drawn on the same grid (snow on the mountain, a hat on the donkey).
 import { getPictures, pathsOf } from "../beads/parse";
 
 interface Props {
@@ -16,7 +18,7 @@ if (!p) throw new Error(`No bead picture "${id}" in src/beads/*.txt`);
 <svg
   class:list={["beads", className]}
   viewBox={`${p.left - 0.5} ${p.top - 0.5} ${p.width} ${p.height}`}
-  style={`--w:${p.width};--h:${p.height}`}
+  style={`--w:${p.width};--h:${p.height};--x:${p.left};--y:${p.top}`}
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
