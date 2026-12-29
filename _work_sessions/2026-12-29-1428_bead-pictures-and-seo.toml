@@ -17,7 +17,7 @@ done = [
   "GitHub About box of lav-baner: description, website, topics",
   "IndexNow: the deploy's first try got 403 (new key not verified yet), a manual run ten minutes later sent all 376 pages (200)",
   "Speed: home page on a slow phone paints after 1.0 s instead of 2.7 s, 24% less work than the old version (measured side by side); Lighthouse accessibility, best practices and SEO are 100 on the two pages tested",
-  "Second round ('do another round of adding nice ideas'): the game /play/, the name page /name/, a printable cross-stitch pattern on every saying's page, a footer that notices holidays (New Year tree and the donkey's hat now), collections on topic and section pages; DECISIONS #32-#34",
+  "Second round ('do another round of adding nice ideas'): the game /play/, a name page /name/ (removed again the same day on Aik's word, DECISIONS #35), a printable cross-stitch pattern on every saying's page, a footer that notices holidays (New Year tree and the donkey's hat now), collections on topic and section pages; DECISIONS #32-#34",
   "kachayt task d7d415af (Side projects, inbox): the same for the other GitHub Pages sites, with the state of each and a checklist",
 ]
 pending = [

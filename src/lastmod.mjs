@@ -44,7 +44,7 @@ export function pageChanged(path, items) {
   return [contentChanged(path, items), REDESIGNED].filter(Boolean).sort().at(-1);
 }
 
-const PAGE_CODE = { play: "src/components/Play.astro", name: "src/components/NameInBeads.astro" };
+const PAGE_CODE = { play: "src/components/Play.astro" };
 function dateOf(file) {
   const at = git("log", "-1", "--format=%cI", "--", file).trim();
   return at ? new Date(at).toISOString() : undefined;
@@ -54,7 +54,7 @@ function contentChanged(path, items) {
   const dates = lastChanged();
   const [, kind, key] = path.match(/^(?:hy\/)?(?:(\w+)\/)?(?:([\w-]+)\/)?$/) ?? [];
   if (kind === "entries") return dates.get(key);
-  // Pages that are more code than entries change with their code. (Not committed yet: no date.)
+  // A page that is more code than entries changes with its code. (Not committed yet: no date.)
   if (PAGE_CODE[kind]) return dateOf(PAGE_CODE[kind]);
   if (kind === "collections") return dateOf("src/data/collections.yaml");
   const behind = kind === "sections" ? items.filter((i) => i.section === key) : kind === "topics" ? items.filter((i) => i.topics?.includes(key)) : items;

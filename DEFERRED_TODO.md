@@ -45,5 +45,5 @@
 - **Custom domain** (e.g. a `.am`, like karginhaghordum.am): the strongest SEO step left. On `hayktarkhanyan.github.io/lav-baner` Google shows the root page's name and icon next to our results. To move: `SITE` and `BASE` in `astro.config.mjs`, `src/i18n.ts`, `scripts/check-seo.mjs`, `scripts/indexnow.mjs`, `public/site.webmanifest`, and a CNAME; GitHub redirects the old addresses. Worth doing before many people link here.
 - **Search Console and Yandex Webmaster (need Aik's logins):** add `https://hayktarkhanyan.github.io/` in both and submit the sitemaps listed in its robots.txt. In the kachayt task.
 - **Armenian to read once (written by Claude, 2026-12-29, lint clean):** `src/data/intros.yaml`, the 404 page and the empty words line in `src/i18n.ts`, and the donkey's «ի՜-ա» in `src/components/Donkey.astro`.
-- **Also to read once (second round, 2026-12-29):** the Armenian of the game, the name page and the stitch pattern in `src/i18n.ts` («կար» for a cross stitch, «Ասեղնագործեք ինքներդ»), and the names in `src/armenize.ts`. How should "Aik" be spelled? By sound it now comes out as «Աիկ».
+- **Also to read once (second round, 2026-12-29):** the Armenian of the game and the stitch pattern in `src/i18n.ts` («կար» for a cross stitch, «Ասեղնագործեք ինքներդ»).
 - **Idea from Aik's notes:** rate things with 1 to 5 cheeses («պանիրային սիստեմ», in the inbox file).

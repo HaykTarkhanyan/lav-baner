@@ -2,7 +2,7 @@
 // The footer of every page but the graph: Ararat on the left, Munich on the right, a donkey on the way
 // between them, and what time it is in both. The apricot tree and the snow follow the month in Yerevan,
 // and on some days there is something else to see (src/holidays.ts).
-import { SITE, UI, namePath, pathFor, playPath } from "../i18n";
+import { SITE, UI, pathFor, playPath } from "../i18n";
 import type { Holiday } from "../holidays";
 import type { Lang } from "../taxonomy";
 import Beads from "./Beads.astro";
@@ -41,7 +41,6 @@ const season = SEASONS[new Date().getMonth()];
     </p>
     <ul class="footer-links">
       <li><a href={playPath(lang)}>{t.play}</a></li>
-      <li><a href={namePath(lang)}>{t.name}</a></li>
       <li><a href={`${pathFor(lang)}rss.xml`}>RSS</a></li>
       <li><a href={SITE.repo} rel="noopener">{t.source}</a></li>
     </ul>

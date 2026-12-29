@@ -210,12 +210,12 @@ button {
 
 /* Tricolor trail: a letter lights up in its flag color the moment the pointer touches it,
    then fades back to ink, so a sweep across the word paints red, blue, apricot. */
-.wl {
+.wordmark .wl {
   display: inline-block;
   transition: color 1.9s ease-out;
 }
-.wl:hover,
-.wl.lit {
+.wordmark .wl:hover,
+.wordmark .wl.lit {
   color: var(--c);
   transition-duration: 0s;
 }
@@ -1082,7 +1082,7 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wl {
+  .wordmark .wl {
     transition: none;
   }
 }
@@ -2155,7 +2155,7 @@ html:not(.js) .share {
   vertical-align: -0.2em;
 }
 
-/* ---------- the game and the name page ---------- */
+/* ---------- the game ---------- */
 
 .play-title {
   font-size: clamp(2.5rem, 7.5vw, 5rem);
@@ -2269,56 +2269,6 @@ html:not(.js) .share {
   font-variation-settings: "ELSH" 8;
   font-size: 4.5rem;
   line-height: 1;
-}
-
-.name-fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-}
-.name-fields label {
-  flex: 0 1 18rem;
-}
-.name-fields span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-.name-fields input {
-  width: 100%;
-  padding: 0.35rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.25rem;
-}
-.name-fields input:focus {
-  border-color: var(--ink);
-  outline: none;
-}
-.name-stage {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  margin-top: 1rem;
-  border-bottom: 1px solid var(--line-strong);
-}
-.name-out {
-  flex: 1;
-  min-width: 0;
-  overflow: visible;
-  font-family: var(--font-mark);
-  font-weight: 500;
-  font-size: clamp(5rem, 19vw, 13rem);
-  font-variation-settings: "ELSH" 8;
-  line-height: 1.15;
-  white-space: pre;
-}
-.name-donkey {
-  --u: clamp(2px, 0.5vw, 5px);
 }
 
 /* ---------- 404: the donkey in the mud ---------- */

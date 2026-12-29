@@ -21,7 +21,7 @@ import {
   type SectionKey,
   type TopicKey,
 } from "../taxonomy";
-import { SITE, UI, collectionPath, entryPath, namePath, pathFor, playPath, sectionPath } from "../i18n";
+import { SITE, UI, collectionPath, entryPath, pathFor, playPath, sectionPath } from "../i18n";
 import { readPickIds } from "../hidden";
 import { byNewest, displayName, getRelations, quoted, unbroken } from "../relations";
 import { sectionIntro, topicIntro } from "../intros";
@@ -382,8 +382,7 @@ const crumbs = topic
           </h2>
           {g.items.length === 0 && (
             <p class="no-words">
-              {t.emptyWords} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
-              {t.meanwhile} <a href={namePath(lang)}>{t.name}</a>.
+              {t.emptyWords} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
             </p>
           )}
           <div class="entries">

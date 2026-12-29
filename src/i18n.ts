@@ -37,7 +37,6 @@ export const UI = {
     emptyTitle: "Nothing matches these filters.",
     clearFilters: "Clear filters",
     emptyWords: "No words here yet. Know one that is a pleasure to say?",
-    meanwhile: "In the meantime:",
     inCollections: "In collections",
     sayIt: "Say it",
     breadcrumbs: "You are here",
@@ -63,13 +62,6 @@ export const UI = {
     playCopied: "Copied",
     playAll: "All the sayings",
     playNoScript: "The game needs JavaScript. All the pictures and sayings are here:",
-    name: "Your name in Armenian",
-    nameTitle: "Your name in Armenian letters, in beads",
-    nameText: "Type a name and see it in Armenian letters. It is spelled by ear, so correct the Armenian if you know better.",
-    nameLatin: "Name",
-    nameArmenian: "In Armenian",
-    nameSave: "Save as a picture",
-    nameExample: "Ani",
     stitch: "Stitch it yourself",
     stitchText: (w: number, h: number, cm: string) => `One bead is one cross. ${w} x ${h} crosses, about ${cm} cm on 14-count Aida.`,
     stitchColor: "Color",
@@ -173,7 +165,6 @@ export const UI = {
     emptyTitle: "Այս ֆիլտրերով ոչինչ չգտնվեց։",
     clearFilters: "Մաքրել ֆիլտրերը",
     emptyWords: "Այստեղ դեռ բառ չկա։ Գիտե՞ք մեկը, որը հաճելի է ասել։",
-    meanwhile: "Իսկ մինչ այդ՝",
     inCollections: "Հավաքածուներում",
     sayIt: "",
     breadcrumbs: "Դուք այստեղ եք",
@@ -199,13 +190,6 @@ export const UI = {
     playCopied: "Պատճենվեց",
     playAll: "Բոլոր ասացվածքները",
     playNoScript: "Խաղի համար պետք է JavaScript։ Բոլոր նկարներն ու ասացվածքներն այստեղ են՝",
-    name: "Ձեր անունն ուլունքներով",
-    nameTitle: "Ձեր անունն ուլունքներով",
-    nameText: "Գրեք անունը հայերեն կամ լատինատառ, և այն կշարվի ուլունքներով։",
-    nameLatin: "Անուն",
-    nameArmenian: "Հայերեն",
-    nameSave: "Պահել որպես նկար",
-    nameExample: "Անի",
     stitch: "Ասեղնագործեք ինքներդ",
     stitchText: (w: number, h: number, cm: string) => `Մեկ ուլունքը մեկ կար է։ ${w} x ${h} կար, մոտ ${cm} սմ՝ Aida 14 կտավի վրա։`,
     stitchColor: "Գույն",
@@ -311,9 +295,8 @@ export function entryPath(lang: Lang, id: string): string {
   return `${pathFor(lang)}entries/${id}/`;
 }
 
-// The game and the name page.
+// The game.
 export const playPath = (lang: Lang) => `${pathFor(lang)}play/`;
-export const namePath = (lang: Lang) => `${pathFor(lang)}name/`;
 
 const MONTHS = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
