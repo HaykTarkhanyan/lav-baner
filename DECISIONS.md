@@ -2,6 +2,53 @@
 
 Newest first.
 
+## 31. The root page hayktarkhanyan.github.io carries what search engines read only there
+
+- **Date / status:** 2026-12-29, active (Aik approved: "Yes: page + SEO files")
+- **Decision:** the separate repo `hayktarkhanyan.github.io` got a real front page linking the live project sites, a `robots.txt` that lists every project's sitemap, a `sitemap.xml` for projects without one, and the icon (the bead letter Ա). A new project site is added there (its README says how).
+- **Why:** robots.txt, the site name and the icon in Google results are taken from the root of the domain, never from `/lav-baner/`. Before, the root was a "Quick test" page with one link and no robots.txt (404), so nothing led a crawler here; a web search for the site on 2026-12-29 found nothing.
+- **Alternatives rejected:** a robots.txt inside this repo (ignored by search engines); a custom domain for lav-baner now (still the stronger option: own name and icon in results; Aik's call, see DEFERRED_TODO.md).
+- **What would change this:** lav-baner moves to its own domain.
+
+## 30. Search engines: own words per page, true dates, a check in every build, IndexNow
+
+- **Date / status:** 2026-12-29, active (Aik: "spend a lot of effort on improving the SEO")
+- **Decision:** `src/data/intros.yaml` holds a title and a line for every section and topic, in both languages. Sayings' pages are titled with the Armenian words plus "Armenian proverb in English" and show how to say them in Latin letters (`src/romanize.ts`). Entry pages link to three similar entries and to the previous and next one. Structured data has breadcrumbs, and lists point at our own entry pages. The sitemap has dates from `git blame` of items.yaml (`src/lastmod.mjs`). `scripts/check-seo.mjs` runs at the end of `npm run build` and fails it on missing or repeated titles and descriptions, broken inner links, wrong canonical or language links and sitemap mismatches. After a deploy, `scripts/indexnow.mjs` tells Bing, Yandex and others which pages changed.
+- **Why:** 88 section and topic pages shared one template sentence, entry pages were two lines with no links onward, the sitemap had no dates. Yandex matters in Armenia, and IndexNow needs no account.
+- **Alternatives rejected:** `added` as the sitemap date (false after an edit, and search engines stop trusting dates that lie); a marketplace IndexNow action (60 lines, no dependency); `llms.txt` (no search engine says it reads it).
+- **What would change this:** the check blocks deploys for things nobody cares about; then turn that rule into a hint.
+
+## 29. A share image per page, drawn at build time without a new library
+
+- **Date / status:** 2026-12-29, active (this was idea I8, deferred on 2026-12-05 because it "needs a library")
+- **Decision:** `src/share.ts` draws a 1200 x 630 PNG for each home, section, topic, collection and entry page in both languages (376), with the page's bead picture or logo. It uses `sharp`, which Astro already installs, and three cut-down fonts in `src/assets/fonts/share-*.ttf`. Finished images are kept in `node_modules/.astro/share`, which the deploy action caches.
+- **Why:** links to this site travel through Telegram and Facebook, where the image is most of the message. Measured: about a minute to draw all of them when the template changes, nothing otherwise (build 18 s); 11 MB in total.
+- **Alternatives rejected:** satori + resvg (two new dependencies for the same result); images without a palette (three times faster to draw, but 25 MB).
+- **What would change this:** thousands of entries, or Astro dropping sharp.
+
+## 28. The words section is live before it has words
+
+- **Date / status:** 2026-12-29, active (Aik: "build section make it live but let it be empty for now")
+- **Decision:** `words` ("Good words" / «Լավ բառեր») is a section like the others: a word needs `text` (the word) and `description`. While it is empty it shows a line asking for words, its chip has no number, and its page asks search engines not to index it. All three change by themselves with the first word.
+- **Why:** Aik's decision. An indexed empty page would count against the site.
+- **What would change this:** it stays empty for months; then hide it.
+
+## 27. Day and night follow the system, and the sun in the top bar changes them
+
+- **Date / status:** 2026-12-29, active
+- **Decision:** a bead sun (or the moon in tonight's real phase) in the top bar switches between tuff and basalt. The choice is remembered only while it differs from the system's.
+- **Why:** the site had two complete looks, and most visitors would never see the second.
+- **Alternatives rejected:** a three-way light / dark / system menu (a setting nobody needs to understand).
+- **What would change this:** nothing likely.
+
+## 26. Everything drawn on the site is stitched from beads, from text charts
+
+- **Date / status:** 2026-12-29, active (Aik asked for illustrations and small details "you notice", e.g. a donkey animation on the donkey page; he approved beads for the big emojis, the small chips in the section bar keep theirs)
+- **Decision:** pictures are charts in `src/beads/*.txt`, one character per bead, drawn as SVG at build time in the same beads as the wordmark. Each of the 33 sayings has its own; so do sections, topics and collections, the footer (Ararat, Munich, and a donkey walking between them) and the 404 page. Ink only, with a color on the one thing the picture is about. They move by whole beads, and only when asked: under the mouse, in the middle of a touch screen, or for 16 seconds in a page's header; never with "reduce motion" on. Pointing at a card stitches its line, in red, blue and apricot if the entry is Armenian.
+- **Why:** the wordmark was the one thing with character and nothing else picked it up; emojis differ per device and turned to smudges on Windows. A chart can be drawn in Notepad, like links.txt and picks.txt. A row of beads is one SVG line (round caps, dash length 0): the home page grew from 66 to 87 KB gzipped with 60 pictures on it.
+- **Alternatives rejected:** hand-drawn vector illustrations (hard to keep in one style, and nobody else could add one); an icon set (not ours); generated images (heavy, no motion, no night version); pictures that move all the time.
+- **What would change this:** Aik tires of the motion; `src/styles/beads.css` has it all in one place.
+
 ## 25. Fixes from the 2026-12-05 review: relations built once, sayings shuffled, stricter data rules
 
 - **Date / status:** 2026-12-05, active (Hayk: "Fix all R1-R10")

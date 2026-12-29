@@ -1,0 +1,22 @@
+---
+// The bead picture with this id, or the emoji when nobody has drawn one yet.
+import { getPictures } from "../beads/parse";
+import Beads from "./Beads.astro";
+
+interface Props {
+  id: string;
+  emoji: string;
+  class?: string;
+}
+const { id, emoji, class: className } = Astro.props;
+---
+
+{
+  getPictures().has(id) ? (
+    <Beads id={id} class={className} />
+  ) : (
+    <span class:list={["pic-emoji", className]} aria-hidden="true">
+      {emoji}
+    </span>
+  )
+}

@@ -1,0 +1,100 @@
+---
+// The donkey that walks along a line: in the footer between Yerevan and Munich, and in the header of
+// the #donkey page. It walks once per visit, remembers which end it stopped at, and answers when poked.
+import { UI } from "../i18n";
+import type { Lang } from "../taxonomy";
+import Beads from "./Beads.astro";
+
+interface Props {
+  lang: Lang;
+  name: string; // the road's name, so each road remembers its own end
+  speed?: number; // beads per second
+}
+const { lang, name, speed = 9 } = Astro.props;
+const t = UI[lang];
+---
+
+<div class="road js-only" data-road={name} data-speed={speed} hidden>
+  <button type="button" class="donkey" data-donkey aria-label={t.donkey} title={t.donkey}>
+    <span class="donkey-turn">
+      <Beads id="donkey" class="donkey-stands" />
+      <Beads id="donkey-walk" class="donkey-walks" />
+    </span>
+    <span class="donkey-says" lang="hy" aria-hidden="true">ի՜-ա</span>
+  </button>
+</div>
+
+<script>
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const road of document.querySelectorAll<HTMLElement>("[data-road]")) {
+    const donkey = road.querySelector<HTMLElement>("[data-donkey]")!;
+    const key = `donkey-${road.dataset.road}`;
+    road.hidden = false;
+    // Which end it stands at: "far" is the right end. Where storage is blocked it starts from the left.
+    let far = false;
+    try {
+      far = localStorage.getItem(key) === "far";
+    } catch (err) {
+      console.warn("The browser blocks storage, so the donkey forgets where it stopped.", err);
+    }
+    let walk: Animation | undefined;
+    const end = () => road.clientWidth - donkey.offsetWidth;
+    const place = () => {
+      donkey.style.transform = `translateX(${far ? end() : 0}px)`;
+      donkey.classList.toggle("faces-left", far);
+    };
+    place();
+    new ResizeObserver(() => {
+      if (!walk || walk.playState === "finished") place();
+    }).observe(road);
+
+    const start = () => {
+      const [from, to] = far ? [end(), 0] : [0, end()];
+      const bead = donkey.offsetWidth / 28; // the donkey is 28 beads long
+      const steps = Math.max(1, Math.round(Math.abs(to - from) / bead));
+      donkey.classList.toggle("faces-left", far);
+      donkey.classList.add("alive", "is-walking");
+      walk = donkey.animate(
+        { transform: [`translateX(${from}px)`, `translateX(${to}px)`] },
+        { duration: (steps / Number(road.dataset.speed)) * 1000, easing: `steps(${steps}, end)`, fill: "forwards" },
+      );
+      walk.onfinish = () => {
+        far = !far;
+        donkey.classList.remove("alive", "is-walking");
+        walk!.cancel();
+        place();
+        try {
+          localStorage.setItem(key, far ? "far" : "near");
+        } catch {
+          // Said once above: this browser blocks storage.
+        }
+      };
+    };
+
+    // It sets off when the road comes into view and waits while nobody is looking.
+    if (!calm.matches) {
+      new IntersectionObserver(([row]) => {
+        if (row.isIntersecting) {
+          if (!walk) start();
+          else if (walk.playState === "paused") walk.play();
+        } else if (walk?.playState === "running") walk.pause();
+      }).observe(road);
+    }
+
+    let quiet = 0;
+    donkey.addEventListener("click", () => {
+      if (walk?.playState === "running") walk.pause();
+      donkey.classList.remove("alive", "is-walking");
+      donkey.classList.add("is-talking");
+      clearTimeout(quiet);
+      quiet = window.setTimeout(() => {
+        donkey.classList.remove("is-talking");
+        if (walk?.playState === "paused") {
+          donkey.classList.add("alive", "is-walking");
+          walk.play();
+        }
+      }, 1400);
+    });
+  }
+</script>

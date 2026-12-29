@@ -12,4 +12,8 @@
 - **Private material:** anything derived from personal exports (Telegram, Drive) lives in the gitignored `_private/` folder, never in tracked files.
 - **Links:** `src/data/links.txt`, one group per line with a `# note` saying why. Link only real relations (same creator, a dub or translation of, same organization); shared topics alone are not a link. Edit with `npm run link / unlink`.
 - **Collections:** `src/data/collections.yaml`. Prefer a `match` rule when the collection is "everything of a kind", an `items` list when order or taste matters. Notes link entries with `[[id]]`; in Armenian, put the ending inside a label (`[[banakan|Բանականը]]`) instead of after the link.
+- **Bead pictures:** `src/beads/sayings.txt` (id = the entry's id) and `scenes.txt` (`section-<key>`, `topic-<key>`, `collection-<id>`). Ink only, plus one color on the thing the picture is about. The first frame has to work on its own, since that is what most people see. Look at it with `npm run beads -- <id>`, in `--dark` too. A saying without a picture is fine; it just shows its words.
+- **Intros:** every section and topic has a title and a line in `src/data/intros.yaml`. Quote a value that contains `: `.
+- **Moving things:** only on hover, focus or arrival, always behind `prefers-reduced-motion: no-preference`, by whole beads (`steps()`).
+- **Letters inside the pictures** are traced from a font, never drawn from memory.
 - **Design variants go on a branch, never on `main`:** pushing `main` deploys, and briefing sessions push `main` too, so unpicked variants would go live. Work in a separate worktree folder so the main checkout stays on `main`. (2026-12-05)

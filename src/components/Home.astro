@@ -1,8 +1,15 @@
 ---
 // The whole page: the home page, a topic page (/topics/<topic>/) or a section page (/sections/<section>/).
 import Base from "../layouts/Base.astro";
+import CollectionTile from "./CollectionTile.astro";
+import Die from "./Die.astro";
+import Donkey from "./Donkey.astro";
 import Entry from "./Entry.astro";
+import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
+import Beads from "./Beads.astro";
+import Pic from "./Pic.astro";
+import Topbar from "./Topbar.astro";
 import ViewSwitch from "./ViewSwitch.astro";
 import {
   SECTIONS,
@@ -10,14 +17,15 @@ import {
   SECTION_KEYS,
   TOPICS,
   TOPIC_KEYS,
-  LINK_KEYS,
   type Lang,
   type SectionKey,
   type TopicKey,
 } from "../taxonomy";
 import { SITE, UI, collectionPath, entryPath, pathFor, sectionPath } from "../i18n";
 import { readPickIds } from "../hidden";
-import { byNewest, getRelations } from "../relations";
+import { byNewest, displayName, getRelations } from "../relations";
+import { sectionIntro, topicIntro } from "../intros";
+import { getPictures } from "../beads/parse";
 
 interface Props {
   lang: Lang;
@@ -26,7 +34,6 @@ interface Props {
 }
 const { lang, topic, section } = Astro.props;
 const t = UI[lang];
-const other: Lang = lang === "en" ? "hy" : "en";
 const isHome = !topic && !section;
 const pathOf = (l: Lang) => (section ? sectionPath(l, section) : pathFor(l, topic));
 
@@ -47,6 +54,21 @@ const items = topic
     : allItems;
 const topicLabel = topic ? TOPICS[topic][lang] : undefined;
 const sectionLabel = section ? SECTIONS[section][lang] : undefined;
+const intro = topic ? topicIntro(topic) : section ? sectionIntro(section) : undefined;
+const title = intro
+  ? t.entryTitle(intro.title[lang])
+  : topicLabel
+    ? t.topicTitle(topicLabel)
+    : sectionLabel
+      ? t.sectionTitle(sectionLabel)
+      : undefined;
+const description =
+  intro?.text[lang] ??
+  (topicLabel
+    ? t.topicDescription(topicLabel, items.length)
+    : sectionLabel
+      ? t.sectionDescription(sectionLabel, items.length)
+      : undefined);
 
 // The "Start here" row, home page only. Ids are checked at build time (astro.config.mjs).
 const picks = isHome ? readPickIds().map((id) => allItems.find((i) => i.id === id)!) : [];
@@ -83,7 +105,7 @@ const sayings = isHome
   ? shuffled(
       allItems.filter((i) => i.section === "sayings"),
       509,
-    ).map((i) => ({ text: i.text!, translation: lang === "en" ? i.translation : undefined, href: entryPath(lang, i.id) }))
+    ).map((i) => ({ id: i.id, text: i.text!, translation: lang === "en" ? i.translation : undefined, href: entryPath(lang, i.id) }))
   : [];
 const dayNumber = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 const saying = sayings.length ? sayings[dayNumber(new Date()) % sayings.length] : undefined;
@@ -94,7 +116,8 @@ const groups = SECTION_KEYS.map((key) => ({
   chip: SECTION_CHIPS[key]?.[lang] ?? SECTIONS[key][lang],
   emoji: SECTIONS[key].emoji,
   items: items.filter((i) => i.section === key),
-})).filter((g) => g.items.length > 0);
+  // The words section is live before it has any words: it shows a line asking for the first ones.
+})).filter((g) => g.items.length > 0 || (g.key === "words" && (isHome || section === "words")));
 
 // Topic links, most used first (counted over the whole site), the current topic always first.
 const topicLinks = TOPIC_KEYS.map((k) => ({
@@ -111,60 +134,46 @@ const FLAG = ["var(--flag-red)", "var(--flag-blue)", "var(--flag-apricot)"];
 let letterIndex = 0;
 const wordmark = "լավ բաներ".split(" ").map((word) => [...word].map((ch) => ({ ch, color: FLAG[letterIndex++ % 3] })));
 
-const listItems = items
-  .filter((i) => i.section !== "sayings")
-  .map((i) => ({
-    name: (lang === "hy" && i.name_hy) || i.name || i.id,
-    url: LINK_KEYS.map((k) => i.links[k]).find(Boolean) as string,
-  }));
+const listItems = items.map((i) => ({ name: displayName(i, lang), path: entryPath(lang, i.id) }));
+const crumbs = topic
+  ? [{ name: `#${topicLabel}`, path: pathFor(lang, topic) }]
+  : section
+    ? [{ name: sectionLabel!, path: sectionPath(lang, section) }]
+    : [];
 ---
 
 <Base
   lang={lang}
   pathOf={pathOf}
-  title={topicLabel ? t.topicTitle(topicLabel) : sectionLabel ? t.sectionTitle(sectionLabel) : undefined}
-  description={topicLabel
-    ? t.topicDescription(topicLabel, items.length)
-    : sectionLabel
-      ? t.sectionDescription(sectionLabel, items.length)
-      : undefined}
+  title={title}
+  description={description}
   listItems={listItems}
+  crumbs={crumbs}
+  image={topic ? `${lang}/topics-${topic}` : section ? `${lang}/sections-${section}` : `${lang}/home`}
+  noindex={items.length === 0}
 >
   <a class="skip-link" href="#main">{t.skipToList}</a>
   <IconSprite used={new Set(items.flatMap((i) => Object.keys(i.links)))} />
   <header class:list={["masthead", "wrap", { "masthead--topic": !isHome }]}>
-    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
-      {
-        !isHome && (
-          <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>
-            լավ բաներ
-          </a>
-        )
-      }
-      <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>
-      <a class="lang-switch" href={pathOf(other)} hreflang={other} lang={other} data-lang-switch>{t.switchTo}</a>
-      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
-    </nav>
+    <Topbar lang={lang} pathOf={pathOf} home={isHome} />
     {
-      topic ? (
+      topic || section ? (
         <>
-          <h1 class="topic-title">#{topicLabel}</h1>
+          {topic !== "donkey" && getPictures().has(topic ? `topic-${topic}` : `section-${section}`) && (
+            <div class="scene" data-play>
+              <Beads id={topic ? `topic-${topic}` : `section-${section}`} />
+            </div>
+          )}
+          <h1 class="topic-title">{topic ? `#${topicLabel}` : sectionLabel}</h1>
+          {intro && <p class="topic-intro">{intro.text[lang]}</p>}
           <p class="topic-meta">
-            {t.topicCount(items.length)}. <a href={pathFor(lang)}>{t.backHome}</a>
+            {items.length > 0 && <>{t.topicCount(items.length)}. </>}
+            <a href={pathFor(lang)}>{t.backHome}</a>
           </p>
-        </>
-      ) : section ? (
-        <>
-          <h1 class="topic-title">
-            <span class="title-emoji" aria-hidden="true">{SECTIONS[section].emoji}</span>
-            {sectionLabel}
-          </h1>
-          <p class="topic-meta">
-            {t.topicCount(items.length)}. <a href={pathFor(lang)}>{t.backHome}</a>
-          </p>
+          {topic === "donkey" && <Donkey lang={lang} name="header" speed={12} />}
         </>
       ) : (
-        <>
+        <div class:list={["hero", { "hero--saying": saying }]}>
           <h1 class="wordmark" lang="hy" data-wordmark>
             <span class="sr-only">լավ բաներ</span>
             <span aria-hidden="true">
@@ -178,13 +187,16 @@ const listItems = items
               }
             </span>
           </h1>
-          {t.gloss && <p class="gloss">{t.gloss}</p>}
-          <p class="intro">{t.intro}</p>
+          <div class="hero-text">
+            {t.gloss && <p class="gloss">{t.gloss}</p>}
+            <p class="intro">{t.intro}</p>
+          </div>
           {saying && (
-            <aside class="saying-day" aria-label={t.sayingOfTheDay}>
-              <p class="saying-day-label">
-                <span aria-hidden="true">🫏</span> {t.sayingOfTheDay}
-              </p>
+            <aside class="saying-day" aria-label={t.sayingOfTheDay} data-play>
+              <a class="saying-day-art" href={saying.href} tabindex="-1" aria-hidden="true" data-saying-art data-thing={saying.id}>
+                {getPictures().has(saying.id) && <Beads id={saying.id} />}
+              </a>
+              <p class="saying-day-label">{t.sayingOfTheDay}</p>
               <p class="saying-day-text" lang="hy">
                 <a href={saying.href} data-saying-link>
                   {saying.text}
@@ -196,7 +208,7 @@ const listItems = items
               <script type="application/json" data-sayings set:html={JSON.stringify(sayings)} />
             </aside>
           )}
-        </>
+        </div>
       )
     }
     <nav class="topics" aria-label={t.topicsLabel} data-topics>
@@ -217,7 +229,7 @@ const listItems = items
     </nav>
   </header>
 
-  <div class="controls wrap js-only" data-controls hidden>
+  <div class:list={["controls wrap js-only", { "controls--none": items.length === 0 }]} data-controls hidden>
     <div class="origin" role="group" aria-label={t.origin.all}>
       <button type="button" data-origin="all" aria-pressed="true">{t.origin.all}</button>
       <button type="button" data-origin="armenian" aria-pressed="false">
@@ -232,7 +244,7 @@ const listItems = items
       </svg>
       <input type="search" data-search-input placeholder={t.searchPlaceholder(items.length)} autocomplete="off" />
     </label>
-    <button type="button" class="chip surprise" data-surprise><span aria-hidden="true">🎲</span> {t.surprise}</button>
+    <button type="button" class="chip surprise" data-surprise title={`${t.surprise} (R)`}><Die /> <span>{t.surprise}</span></button>
     <ViewSwitch lang={lang} current="cards" />
   </div>
 
@@ -252,11 +264,11 @@ const listItems = items
                 {t.allSections}
                 <span class="count">{allItems.length}</span>
               </a>
-              {SECTION_KEYS.filter((k) => allItems.some((i) => i.section === k)).map((k) => (
+              {SECTION_KEYS.filter((k) => k === "words" || allItems.some((i) => i.section === k)).map((k) => (
                 <a class="chip" href={sectionPath(lang, k)} aria-current={k === section ? "true" : undefined}>
                   <span aria-hidden="true">{SECTIONS[k].emoji}</span>
                   {SECTION_CHIPS[k]?.[lang] ?? SECTIONS[k][lang]}
-                  <span class="count">{allItems.filter((i) => i.section === k).length}</span>
+                  <span class="count">{allItems.filter((i) => i.section === k).length || ""}</span>
                 </a>
               ))}
             </>
@@ -269,12 +281,14 @@ const listItems = items
                 </span>
               </a>
               {groups.map((g) => (
-                <a class="chip" href={`#${g.key}`} data-section-chip={g.key}>
+                <a class="chip" href={g.items.length ? `#${g.key}` : sectionPath(lang, g.key)} data-section-chip={g.items.length ? g.key : undefined} data-home-only={g.items.length ? undefined : ""}>
                   <span aria-hidden="true">{g.emoji}</span>
                   {g.chip}
-                  <span class="count" data-count={g.key}>
-                    {g.items.length}
-                  </span>
+                  {g.items.length > 0 && (
+                    <span class="count" data-count={g.key}>
+                      {g.items.length}
+                    </span>
+                  )}
                 </a>
               ))}
             </>
@@ -297,22 +311,13 @@ const listItems = items
         <section class="group shelf" data-home-only aria-labelledby="h-collections">
           <h2 class="group-title" id="h-collections">
             <a href={collectionPath(lang)} class="group-link">
-              <span class="group-emoji" aria-hidden="true">
-                📚
-              </span>
+              <Pic id="collections" emoji="📚" class="group-pic" />
               {t.collections}
             </a>
           </h2>
           <div class="shelf-row">
             {collections.map((c) => (
-              <a class="coll-card" href={collectionPath(lang, c.id)}>
-                <span class="coll-card-emoji" aria-hidden="true">
-                  {c.emoji}
-                </span>
-                <span class="coll-card-title">{c.title[lang]}</span>
-                <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
-                <span class="coll-card-summary">{c.summary[lang]}</span>
-              </a>
+              <CollectionTile lang={lang} coll={c} />
             ))}
           </div>
         </section>
@@ -322,9 +327,7 @@ const listItems = items
       recent.length > 0 && (
         <section class="group" data-home-only aria-labelledby="h-recent">
           <h2 class="group-title" id="h-recent">
-            <span class="group-emoji" aria-hidden="true">
-              🆕
-            </span>
+            <Pic id="recent" emoji="🆕" class="group-pic" />
             {t.recentlyAdded}
           </h2>
           <div class="entries">
@@ -339,9 +342,7 @@ const listItems = items
       picks.length > 0 && (
         <section class="group group--picks" data-picks aria-labelledby="h-picks">
           <h2 class="group-title" id="h-picks">
-            <span class="group-emoji" aria-hidden="true">
-              ⭐
-            </span>
+            <Pic id="picks" emoji="⭐" class="group-pic" />
             {t.startHere}
           </h2>
           <div class="entries">
@@ -354,20 +355,13 @@ const listItems = items
     }
     {
       groups.map((g) => (
-        <section class="group" id={g.key} data-group={g.key} aria-labelledby={`h-${g.key}`}>
+        <section class="group" id={g.key} data-group={g.items.length ? g.key : undefined} data-home-only={g.items.length ? undefined : ""} aria-labelledby={`h-${g.key}`}>
           <h2 class:list={["group-title", { "sr-only": section }]} id={`h-${g.key}`}>
             {section ? (
-              <>
-                <span class="group-emoji" aria-hidden="true">
-                  {g.emoji}
-                </span>
-                {g.label}
-              </>
+              g.label
             ) : (
               <a href={sectionPath(lang, g.key)} class="group-link" title={t.openSection(g.label)}>
-                <span class="group-emoji" aria-hidden="true">
-                  {g.emoji}
-                </span>
+                <Pic id={`section-${g.key}`} emoji={g.emoji} class="group-pic" />
                 {g.label}
                 <span class="group-arrow" aria-hidden="true">
                   →
@@ -375,6 +369,11 @@ const listItems = items
               </a>
             )}
           </h2>
+          {g.items.length === 0 && (
+            <p class="no-words">
+              {t.emptyWords} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
+            </p>
+          )}
           <div class="entries">
             {g.items.map((item) => (
               <Entry
@@ -385,11 +384,12 @@ const listItems = items
               />
             ))}
           </div>
-          <button type="button" class="chip show-all" data-show-all hidden />
+          {g.items.length > 0 && <button type="button" class="chip show-all" data-show-all hidden />}
         </section>
       ))
     }
     <div class="empty" data-empty hidden>
+      <Beads id="esh-kerel-poch-mnacel" class="empty-art" />
       <p>{t.emptyTitle}</p>
       <p>
         <button type="button" class="chip" data-clear>{t.clearFilters}</button>
@@ -404,20 +404,13 @@ const listItems = items
       <div class="surprise-actions">
         <button type="button" class="chip" data-surprise-close>{t.close}</button>
         <button type="button" class="chip chip--solid" data-surprise-next autofocus>
-          <span aria-hidden="true">🎲</span> {t.another}
+          <Die /> <span>{t.another}</span>
         </button>
       </div>
     </div>
   </dialog>
 
-  <footer class="footer wrap">
-    <p>
-      {t.footer} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
-    </p>
-    <p>
-      <a href={`${pathFor(lang)}rss.xml`}>RSS</a> · <a href={SITE.repo} rel="noopener">{t.source}</a>
-    </p>
-  </footer>
+  <Footer lang={lang} />
 </Base>
 
 <script>
@@ -545,7 +538,7 @@ const listItems = items
 
     const filtered = Boolean(state.section || state.origin !== "all" || words.length);
     showing.textContent = filtered ? fill(showing.dataset.template, { shown, total: entries.length }) : "";
-    empty.hidden = shown > 0;
+    empty.hidden = shown > 0 || entries.length === 0;
     surpriseBtn.disabled = shown === 0;
     if (picks) picks.hidden = filtered;
     homeOnlyBlocks.forEach((el) => (el.hidden = filtered));
@@ -663,6 +656,15 @@ const listItems = items
   // so the page behind keeps its place.
   let lastPick: HTMLElement | null = null;
   function surprise() {
+    // The dice land on a new number every time, the same on both buttons.
+    const old = Number($("[data-die]").dataset.die);
+    const face = ((old + Math.floor(Math.random() * 5)) % 6) + 1;
+    for (const die of $$("[data-die]")) {
+      die.dataset.die = String(face);
+      die.classList.remove("is-rolling");
+      void die.getBoundingClientRect(); // restart the roll
+      die.classList.add("is-rolling");
+    }
     const pool = entries.filter((e) => !e.hidden);
     const options = pool.length > 1 ? pool.filter((e) => e !== lastPick) : pool;
     lastPick = options[Math.floor(Math.random() * options.length)];
@@ -697,12 +699,13 @@ const listItems = items
     mark.addEventListener("touchmove", onTouch, { passive: true });
   }
 
-  // "/" focuses search, like on many sites.
+  // "/" focuses search, like on many sites, and "r" rolls the dice (again, while the dialog is open).
   addEventListener("keydown", (ev) => {
-    if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey || dialog.open) return;
-    if (document.activeElement === search) return;
-    ev.preventDefault();
-    search.focus();
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || document.activeElement === search) return;
+    if (ev.key === "/" && !dialog.open) {
+      ev.preventDefault();
+      search.focus();
+    } else if (ev.code === "KeyR" && !surpriseBtn.disabled) surprise();
   });
 
   // Jump to a card (from a "See also" link, a collection note or the graph): clear filters that hide
@@ -736,13 +739,21 @@ const listItems = items
   // Saying of the day for the visitor's own date (the build chose one for its date).
   const sayingData = $("[data-sayings]");
   if (sayingData) {
-    const all = JSON.parse(sayingData.textContent) as { text: string; translation?: string; href: string }[];
+    const all = JSON.parse(sayingData.textContent) as { id: string; text: string; translation?: string; href: string }[];
     const d = new Date();
     const pick = all[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) % all.length];
     const link = $("[data-saying-link]");
     const literal = $("[data-saying-literal]");
     link.textContent = pick.text;
     link.href = pick.href;
+    // Its picture is on its card further down the page.
+    const art = $("[data-saying-art]");
+    if (art.dataset.thing !== pick.id) {
+      const drawing = $(`.entry[data-id="${pick.id}"] .saying-art .beads`);
+      art.replaceChildren(...(drawing ? [drawing.cloneNode(true)] : []));
+      art.dataset.thing = pick.id;
+      art.href = pick.href;
+    }
     literal.textContent = pick.translation ? `“${pick.translation}”` : "";
     literal.hidden = !pick.translation;
   }

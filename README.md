@@ -17,7 +17,7 @@ A regular entry:
 ```yaml
 - id: kurzgesagt                 # unique, lowercase, words joined by -
   added: 2026-12-05              # the day you add it (YYYY-MM-DD)
-  section: learn                 # learn | film | music | dance | memes | sayings | photography | food | initiatives | tools
+  section: learn                 # learn | film | music | dance | memes | sayings | words | photography | food | initiatives | tools
   armenian: false                # true if Armenian-made or in Armenian
   name: Kurzgesagt - In a Nutshell
   name_hy: Քուրցգեզագտ           # optional
@@ -43,7 +43,19 @@ A saying (proverbs, jokes, quotes) uses `text`, `translation` and `meaning` inst
   topics: [proverb, donkey]
 ```
 
-**Logo (optional):** put a square image at `src/assets/logos/<id>.webp` (or `.png` / `.jpg`), named after the entry's `id`. Films use a poster (2:3). 128 px is plenty; the build makes the small versions. Without a logo the entry shows its section's emoji.
+A good word (section `words`) uses `text` for the word and `description` for what it means:
+
+```yaml
+- id: your-word
+  added: 2026-12-29
+  section: words
+  armenian: true
+  text: Բառը
+  description: { en: What it means., hy: Ինչ է նշանակում։ }
+  topics: [language]
+```
+
+**Logo (optional):** put a square image at `src/assets/logos/<id>.webp` (or `.png` / `.jpg`), named after the entry's `id`. Films use a poster (2:3). 128 px is plenty; the build makes the small versions. Without a logo the entry shows its section's picture.
 
 Every entry gets its own page, `/entries/<id>/`, and every topic one too, `/topics/<topic>/` (both also under `/hy/`), built automatically. The newest entries show up under "Recently added" on the home page and in the RSS feeds (`/rss.xml`, `/hy/rss.xml`).
 
@@ -53,6 +65,37 @@ Rules the build checks (it fails with a message if one is broken):
 - Every entry needs `added` (the day it was added, `YYYY-MM-DD`). Regular entries also need `name`, `description.en`, `description.hy` and at least one link.
 - If a value contains `: ` (colon + space), wrap it in double quotes, or YAML reads it as a new field.
 - The order of entries in the file is the order on the page.
+
+## Bead pictures
+
+The drawings are plain text, like cross-stitch charts: one character is one bead. Sayings are in [`src/beads/sayings.txt`](src/beads/sayings.txt) (the picture's id is the entry's id), everything else is in [`src/beads/scenes.txt`](src/beads/scenes.txt) (`section-music`, `topic-math`, `collection-kargin`).
+
+```
+= gety-chtrac-hop        a picture starts with its id
+..###..                  # ink, o lighter, - faint, r red, a apricot, b blue, g green, p pink, n brown, . nothing
+.#####.
+~ hop 4,2                a moving part: its motion and where its top left bead goes
+.a.
++ donkey 10,0 flip       another picture stamped in, mirrored
+```
+
+Motions: `f1` + `f2` (two frames in turn), `g1` + `g2` + `g3` (three), `bob`, `hop`, `nod`, `sway`, `shake`, `slide`, `rise`, `fall`, `drip`, `blink`, `wink`, `beat`. A mistake fails the build with the line number.
+
+```sh
+npm run beads                      # all pictures on one sheet: _private/beads.png (~1 s)
+npm run beads -- gety --dark       # only some, on the night background
+npm run beads -- gety --second     # the other frame
+```
+
+## Section and topic intros
+
+The line under each section's and topic's heading, and its title in search results, are in [`src/data/intros.yaml`](src/data/intros.yaml).
+
+## Search engines and share images
+
+Every build ends with `npm run check-seo`, which reads all built pages and fails on a missing or repeated title or description, a broken inner link, a wrong language link or a sitemap that doesn't match. Every page gets a share image (`/og/...png`), drawn by `src/share.ts`; when that file changes, the next build redraws all of them and takes about a minute longer.
+
+After a deploy, `scripts/indexnow.mjs` tells Bing, Yandex and others which entries changed. After a redesign, run the deploy by hand with "announce_all" ticked, and move `REDESIGNED` in `src/lastmod.mjs`. Google takes part in none of this: it reads the sitemap, which is listed in the `robots.txt` of [hayktarkhanyan.github.io](https://github.com/HaykTarkhanyan/hayktarkhanyan.github.io).
 
 ## Hide or remove an entry
 
@@ -122,7 +165,7 @@ Needs Node 22.23 or newer.
 ```sh
 npm install
 npm run dev       # http://localhost:4321/lav-baner/
-npm run build     # static site in dist/, ~15 s (376 pages)
+npm run build     # static site in dist/ + the SEO check, ~20 s (379 pages); ~80 s when all share images are redrawn
 ```
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.

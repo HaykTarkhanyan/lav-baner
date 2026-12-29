@@ -4,8 +4,9 @@
 // Entries are drawn as their logos, topics and collections as pills (Hayk's pick V4b, 2026-12-05).
 import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Topbar from "./Topbar.astro";
 import ViewSwitch from "./ViewSwitch.astro";
-import { SITE, UI, collectionPath, entryPath, graphPath, itemPath, pathFor } from "../i18n";
+import { UI, collectionPath, entryPath, graphPath, itemPath, pathFor } from "../i18n";
 import { LINK_KEYS, SECTIONS, TOPICS, TOPIC_KEYS, type Lang } from "../taxonomy";
 import { displayName, getRelations } from "../relations";
 import { logoFor } from "../logos";
@@ -15,7 +16,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = UI[lang];
-const other: Lang = lang === "en" ? "hy" : "en";
 const rel = await getRelations();
 
 type GNode = {
@@ -36,7 +36,7 @@ const nodes: GNode[] = [];
 for (const i of rel.items) {
   const logo = logoFor(i.id);
   const img = logo ? (await getImage({ src: logo, width: 48, format: "webp" })).src : undefined;
-  const isSaying = i.section === "sayings";
+  const isSaying = i.section === "sayings"; // words have a description like everything else
   nodes.push({
     id: `i:${i.id}`,
     kind: "item",
@@ -79,14 +79,9 @@ const strings = {
 };
 ---
 
-<Base lang={lang} pathOf={(l: Lang) => graphPath(l)} title={t.graphTitle} description={t.graphDescription}>
+<Base lang={lang} pathOf={(l: Lang) => graphPath(l)} title={t.graphTitle} description={t.graphDescription} crumbs={[{ name: t.graphHeading, path: graphPath(lang) }]}>
   <header class="masthead masthead--topic wrap">
-    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
-      <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>
-      <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>
-      <a class="lang-switch" href={graphPath(other)} hreflang={other} lang={other} data-lang-switch>{t.switchTo}</a>
-      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
-    </nav>
+    <Topbar lang={lang} pathOf={(l: Lang) => graphPath(l)} />
   </header>
 
   <main id="main" class="graph-page">

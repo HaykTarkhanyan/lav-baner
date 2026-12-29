@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { parse } from "yaml";
+import { pageChanged } from "./src/lastmod.mjs";
 
 // Astro's file() loader only logs a YAML syntax error and keeps the previous (or no)
 // entries, so a broken items.yaml could publish stale or empty data. Parse it here
@@ -16,13 +17,8 @@ const strictItemsYaml = {
       // Same for collections.yaml (its references are checked in src/relations.ts).
       parse(readFileSync("src/data/collections.yaml", "utf-8"));
       const ids = new Set(items.map((x) => x.id));
-      const readIds = (path) =>
-        readFileSync(path, "utf-8")
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith("#"));
-      const hidden = readIds("src/data/hidden.txt");
-      const picks = readIds("src/data/picks.txt");
+      const hidden = readList("src/data/hidden.txt");
+      const picks = readList("src/data/picks.txt");
       for (const [path, list] of [["hidden.txt", hidden], ["picks.txt", picks]]) {
         const unknown = list.filter((id) => !ids.has(id));
         if (unknown.length > 0) {
@@ -37,9 +33,25 @@ const strictItemsYaml = {
   },
 };
 
+const SITE = "https://hayktarkhanyan.github.io";
+const BASE = "/lav-baner";
+
+// The visible entries, for the sitemap.
+const readList = (path) =>
+  readFileSync(path, "utf-8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"));
+let entries; // read once: the sitemap asks for every page
+const visible = () => {
+  const hidden = new Set(readList("src/data/hidden.txt"));
+  return (entries ??= parse(readFileSync("src/data/items.yaml", "utf-8")).filter((i) => !hidden.has(i.id)));
+};
+const hasWords = () => visible().some((i) => i.section === "words");
+
 export default defineConfig({
-  site: "https://hayktarkhanyan.github.io",
-  base: "/lav-baner",
+  site: SITE,
+  base: BASE,
   trailingSlash: "always",
   i18n: {
     defaultLocale: "en",
@@ -50,6 +62,9 @@ export default defineConfig({
     strictItemsYaml,
     sitemap({
       i18n: { defaultLocale: "en", locales: { en: "en", hy: "hy" } },
+      // The words section asks not to be indexed until it has a word (noindex), so it isn't listed either.
+      filter: (page) => hasWords() || !page.endsWith("/sections/words/"),
+      serialize: (item) => ({ ...item, lastmod: pageChanged(item.url.slice(`${SITE}${BASE}/`.length), visible()) }),
     }),
   ],
   fonts: [

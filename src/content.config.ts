@@ -45,6 +45,7 @@ const items = defineCollection({
       // Other names search should find it by, e.g. [3b1b].
       aliases: z.array(z.string()).default([]),
       description: z.object({ en: z.string(), hy: z.string() }).optional(),
+      // Words: the word itself in `text`, and `description` says what it means.
       // Sayings: the original text, a literal English translation, and the meaning.
       text: z.string().optional(),
       translation: z.string().optional(),
@@ -55,6 +56,11 @@ const items = defineCollection({
     .superRefine((item, ctx) => {
       if (item.section === "sayings") {
         if (!item.text) ctx.addIssue({ code: "custom", message: `${item.id}: sayings need 'text'` });
+        return;
+      }
+      if (item.section === "words") {
+        if (!item.text || !item.description)
+          ctx.addIssue({ code: "custom", message: `${item.id}: words need 'text' (the word) and 'description' with 'en' and 'hy'` });
         return;
       }
       if (!item.name) ctx.addIssue({ code: "custom", message: `${item.id}: needs 'name'` });

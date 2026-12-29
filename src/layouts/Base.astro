@@ -1,56 +1,81 @@
 ---
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import "../styles/beads.css";
 import { SITE, UI, absoluteUrl, pathFor } from "../i18n";
+import { lastChanged } from "../lastmod.mjs";
 import type { Lang } from "../taxonomy";
 
 interface Props {
   lang: Lang;
   // This page's path in each language (canonical and hreflang links). Default: the home page.
   pathOf?: (lang: Lang) => string;
-  // Page-specific title and description (topic, section, collection and graph pages).
+  // Page-specific title and description (every page but the home page).
   title?: string;
   description?: string;
-  // Items for the JSON-LD ItemList (name + main URL), so search engines see the list.
-  listItems?: { name: string; url: string }[];
-  // Set on an entry's own page: the page is a WebPage about this one thing, not a list.
-  about?: { name: string; url?: string };
+  // Entries of a list page, in order, for the JSON-LD ItemList: name + the entry's own page here.
+  listItems?: { name: string; path: string }[];
+  // Set on an entry's own page: what the page is about (a schema.org thing), its id and the day it was added.
+  about?: Record<string, unknown>;
+  entry?: { id: string; added: string };
+  // The way here from the home page (without it): shown in search results instead of the address.
+  crumbs?: { name: string; path: string }[];
+  // The share image under /og/, without ".png". Default: the site's general one.
+  image?: string;
+  imageAlt?: string;
+  // Keep this page out of search engines (404, a section with nothing in it yet).
+  noindex?: boolean;
 }
-const { lang, pathOf = (l: Lang) => pathFor(l), listItems = [], about } = Astro.props;
+const { lang, pathOf = (l: Lang) => pathFor(l), listItems, about, entry, crumbs = [], image, imageAlt, noindex = false } = Astro.props;
 const t = UI[lang];
 const title = Astro.props.title ?? t.title;
 const description = Astro.props.description ?? t.metaDescription;
 const canonical = absoluteUrl(pathOf(lang));
-const ogImage = absoluteUrl(`${SITE.base}/og.png`);
+const ogImage = absoluteUrl(image ? `${SITE.base}/og/${image}.png` : `${SITE.base}/og.png`);
 
-const jsonLd = about
-  ? {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
+const site = `${absoluteUrl(pathFor("en"))}#site`;
+const trail = [{ name: t.siteName, path: pathFor(lang) }, ...crumbs];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": site,
+      name: "Լավ բաներ",
+      alternateName: ["lav baner", "Lav Baner", "Good things"],
+      url: absoluteUrl(pathFor("en")),
+      inLanguage: ["en", "hy"],
+    },
+    {
+      "@type": about ? "WebPage" : "CollectionPage",
       name: title,
       description,
       url: canonical,
       inLanguage: lang,
-      about: { "@type": "Thing", name: about.name, ...(about.url ? { url: about.url } : {}) },
-    }
-  : {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: title,
-      description,
-      url: canonical,
-      inLanguage: lang,
-      mainEntity: {
-        "@type": "ItemList",
-        numberOfItems: listItems.length,
-        itemListElement: listItems.map((it, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name: it.name,
-          url: it.url,
-        })),
-      },
-    };
+      isPartOf: { "@id": site },
+      primaryImageOfPage: ogImage,
+      ...(entry ? { datePublished: entry.added, dateModified: lastChanged().get(entry.id) } : {}),
+      ...(about ? { about } : {}),
+      ...(listItems
+        ? {
+            mainEntity: {
+              "@type": "ItemList",
+              numberOfItems: listItems.length,
+              itemListElement: listItems.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: absoluteUrl(it.path) })),
+            },
+          }
+        : {}),
+    },
+    ...(crumbs.length
+      ? [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: trail.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: absoluteUrl(c.path) })),
+          },
+        ]
+      : []),
+  ],
+};
 ---
 
 <!doctype html>
@@ -58,27 +83,63 @@ const jsonLd = about
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <style is:inline>
+      /* Moving pictures from page to page (see global.css). In here because the browser decides on it
+         before the stylesheet has arrived: from the stylesheet, 3 of 8 page changes lost that race. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <script is:inline>
+      // Before the first paint: scripts are on, and the day or night the visitor chose (see Topbar.astro).
+      document.documentElement.classList.add("js");
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch (err) {
+        console.warn("The browser blocks storage; following the system's day/night setting.", err);
+      }
+      // Leaving an entry's page: its picture flies back to its card. Has to be registered this early.
+      addEventListener("pagereveal", (ev) => {
+        const from = ev.viewTransition && window.navigation?.activation?.from?.url;
+        const id = from && new URL(from).pathname.match(/\/entries\/([^/]+)\/$/)?.[1];
+        if (id) window.flyThing?.(id, ev.viewTransition.finished);
+      });
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={absoluteUrl(pathOf("en"))} />
-    <link rel="alternate" hreflang="hy" href={absoluteUrl(pathOf("hy"))} />
-    <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathOf("en"))} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="en" href={absoluteUrl(pathOf("en"))} />
+          <link rel="alternate" hreflang="hy" href={absoluteUrl(pathOf("hy"))} />
+          <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathOf("en"))} />
+        </>
+      )
+    }
     <link rel="icon" href={`${SITE.base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${SITE.base}/favicon-96.png`} type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href={`${SITE.base}/apple-touch-icon.png`} />
+    <link rel="manifest" href={`${SITE.base}/site.webmanifest`} />
     <link rel="sitemap" href={`${SITE.base}/sitemap-index.xml`} />
     <link rel="alternate" type="application/rss+xml" title={t.rssTitle} href={`${pathFor(lang)}rss.xml`} />
     <meta name="theme-color" content="#F7EEE9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16171B" media="(prefers-color-scheme: dark)" />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="lav baner" />
+    <meta property="og:type" content={about ? "article" : "website"} />
+    <meta property="og:site_name" content="Լավ բաներ (lav baner)" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt ?? title} />
     <meta property="og:locale" content={lang === "en" ? "en_US" : "hy_AM"} />
     <meta property="og:locale:alternate" content={lang === "en" ? "hy_AM" : "en_US"} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,9 +147,68 @@ const jsonLd = about
     <Font cssVariable="--font-body" preload={[{ weight: "400", subset: lang === "hy" ? "armenian" : "latin" }]} />
     <Font cssVariable="--font-mark" preload />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
   <body>
     <slot />
   </body>
 </html>
+
+<script>
+  // ---- Pictures come alive. Next to a mouse that is CSS (:hover); a touch screen has no hover, so there
+  // the card in the middle of the screen moves. Pictures marked data-play move for a while when they
+  // come into view, then rest.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!calm) {
+    const timers = new WeakMap<Element, number>();
+    const play = new IntersectionObserver(
+      (rows) => {
+        for (const row of rows) {
+          clearTimeout(timers.get(row.target));
+          row.target.classList.toggle("alive", row.isIntersecting);
+          if (row.isIntersecting) timers.set(row.target, window.setTimeout(() => row.target.classList.remove("alive"), 16_000));
+        }
+      },
+      { threshold: 0.3 },
+    );
+    document.querySelectorAll("[data-play]").forEach((el) => play.observe(el));
+
+    if (matchMedia("(hover: none)").matches) {
+      const middle = new IntersectionObserver((rows) => rows.forEach((r) => r.target.classList.toggle("alive", r.isIntersecting)), {
+        rootMargin: "-35% 0px -35% 0px",
+      });
+      document.querySelectorAll(".entry--saying, .coll-card, .group-title").forEach((el) => middle.observe(el));
+    }
+  }
+
+  // ---- From a card to the entry's own page and back, the logo or picture flies to its new place
+  // (cross-document view transitions; browsers without them just open the page).
+  declare global {
+    interface Window {
+      flyThing?: (id: string, done: Promise<unknown>) => void;
+    }
+  }
+  window.flyThing = (id, done) => {
+    const onScreen = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+    };
+    const thing = [...document.querySelectorAll<HTMLElement>(`[data-thing="${CSS.escape(id)}"]`)].find(onScreen);
+    if (!thing) return;
+    thing.style.setProperty("view-transition-name", "thing");
+    const land = () => thing.style.removeProperty("view-transition-name");
+    done.then(land, land); // the browser skips the flight in a hidden tab; the page opens all the same
+  };
+  addEventListener("pageswap", (ev) => {
+    const swap = ev as Event & { viewTransition?: ViewTransition; activation?: { entry?: { url?: string } } };
+    const id = swap.viewTransition && swap.activation?.entry?.url?.match(/\/entries\/([^/]+)\/(?:$|[?#])/)?.[1];
+    if (id && !document.querySelector(".ep-thing")) window.flyThing!(id, swap.viewTransition!.finished);
+  });
+
+  // A word for people who open the console.
+  console.log(
+    "%c##...##\n###..###\n.##...##\n.###..###\n..##.###\n..######\n.########\n####o####\n##########\n#######ooooo\n######ooooo\n.##.ooo\n\n%cԲարև։ The donkey says hi. Everything here is on GitHub:\nhttps://github.com/HaykTarkhanyan/lav-baner",
+    "font: 10px/1 monospace; color: #b3001b",
+    "font: 13px sans-serif",
+  );
+</script>

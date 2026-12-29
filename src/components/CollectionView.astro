@@ -4,8 +4,12 @@
 import Base from "../layouts/Base.astro";
 import Entry from "./Entry.astro";
 import IconSprite from "./IconSprite.astro";
-import { SITE, UI, collectionPath, graphPath, pathFor } from "../i18n";
-import { LINK_KEYS, type Lang } from "../taxonomy";
+import CollectionTile from "./CollectionTile.astro";
+import Footer from "./Footer.astro";
+import Pic from "./Pic.astro";
+import Topbar from "./Topbar.astro";
+import { UI, collectionPath, entryPath, graphPath, pathFor } from "../i18n";
+import type { Lang } from "../taxonomy";
 import { displayName, getRelations, renderNote } from "../relations";
 
 interface Props {
@@ -14,7 +18,6 @@ interface Props {
 }
 const { lang, id } = Astro.props;
 const t = UI[lang];
-const other: Lang = lang === "en" ? "hy" : "en";
 const rel = await getRelations();
 const coll = id ? rel.collectionById.get(id) : undefined;
 if (id && !coll) throw new Error(`No collection "${id}"`);
@@ -25,9 +28,13 @@ const here = new Set(members.map((i) => i.id));
 const note = coll?.text ? renderNote(coll.text[lang], lang, rel, here) : "";
 const others = rel.collections.filter((c) => c.id !== id);
 
-const listItems = members
-  .filter((i) => i.section !== "sayings")
-  .map((i) => ({ name: displayName(i, lang), url: LINK_KEYS.map((k) => i.links[k]).find(Boolean) as string }));
+const listItems = coll
+  ? members.map((i) => ({ name: displayName(i, lang), path: entryPath(lang, i.id) }))
+  : rel.collections.map((c) => ({ name: c.title[lang], path: collectionPath(lang, c.id) }));
+const crumbs = [
+  { name: t.collections, path: collectionPath(lang) },
+  ...(coll ? [{ name: coll.title[lang], path: collectionPath(lang, coll.id) }] : []),
+];
 ---
 
 <Base
@@ -36,30 +43,25 @@ const listItems = members
   title={coll ? `${coll.title[lang]} | ${lang === "en" ? "lav baner" : "Լավ բաներ"}` : t.collectionsTitle}
   description={coll ? coll.summary[lang] : t.collectionsDescription}
   listItems={listItems}
+  crumbs={crumbs}
+  image={coll ? `${lang}/collections-${coll.id}` : `${lang}/collections`}
 >
   <IconSprite used={new Set(members.flatMap((i) => Object.keys(i.links)))} />
   <header class="masthead masthead--topic wrap">
-    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
-      <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>
-      {coll && <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>}
-      <a class="lang-switch" href={pathOf(other)} hreflang={other} lang={other}>{t.switchTo}</a>
-      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
-    </nav>
+    <Topbar lang={lang} pathOf={pathOf} onCollections={!coll} />
   </header>
 
   {
     coll ? (
       <main class="wrap coll-page" id="main">
         <div class="coll-note">
+          <div class="scene" data-play>
+            <Pic id={`collection-${coll.id}`} emoji={coll.emoji} />
+          </div>
           <p class="coll-kicker">
-            <a href={collectionPath(lang)}>📚 {t.collection}</a>
+            <a href={collectionPath(lang)}>{t.collection}</a>
           </p>
-          <h1 class="topic-title">
-            <span class="title-emoji" aria-hidden="true">
-              {coll.emoji}
-            </span>
-            {coll.title[lang]}
-          </h1>
+          <h1 class="topic-title">{coll.title[lang]}</h1>
           <p class="topic-meta">
             {t.topicCount(members.length)}. <a href={graphPath(lang, `c:${coll.id}`)}>{t.seeInGraph}</a>
           </p>
@@ -84,14 +86,7 @@ const listItems = members
             </h2>
             <div class="shelf-row">
               {others.map((c) => (
-                <a class="coll-card" href={collectionPath(lang, c.id)}>
-                  <span class="coll-card-emoji" aria-hidden="true">
-                    {c.emoji}
-                  </span>
-                  <span class="coll-card-title">{c.title[lang]}</span>
-                  <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
-                  <span class="coll-card-summary">{c.summary[lang]}</span>
-                </a>
+                <CollectionTile lang={lang} coll={c} />
               ))}
             </div>
           </section>
@@ -99,37 +94,23 @@ const listItems = members
       </main>
     ) : (
       <main class="wrap" id="main">
-        <h1 class="topic-title">
-          <span class="title-emoji" aria-hidden="true">
-            📚
-          </span>
-          {t.collections}
-        </h1>
+        <div class="scene" data-play>
+          <Pic id="collections" emoji="📚" />
+        </div>
+        <h1 class="topic-title">{t.collections}</h1>
         <p class="topic-meta">
           {t.collectionsIntro} <a href={pathFor(lang)}>{t.backHome}</a>
         </p>
         <div class="shelf-row shelf-row--index">
           {rel.collections.map((c) => (
-            <a class="coll-card" href={collectionPath(lang, c.id)}>
-              <span class="coll-card-emoji" aria-hidden="true">
-                {c.emoji}
-              </span>
-              <span class="coll-card-title">{c.title[lang]}</span>
-              <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
-              <span class="coll-card-summary">{c.summary[lang]}</span>
-            </a>
+            <CollectionTile lang={lang} coll={c} />
           ))}
         </div>
       </main>
     )
   }
 
-  <footer class="footer wrap">
-    <p>
-      {t.footer} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
-    </p>
-    <p><a href={SITE.repo} rel="noopener">{t.source}</a></p>
-  </footer>
+  <Footer lang={lang} />
 </Base>
 
 <script>

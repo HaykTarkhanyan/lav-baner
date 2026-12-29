@@ -1,14 +1,22 @@
 ---
 // One entry's own page (/entries/<id>/): its description, links, topics, the date it was added,
-// what it is linked to, and the collections it is in.
+// what it is linked to, the collections it is in, and its neighbours in the section.
+// A saying's page is led by its bead picture, standing on a line above the words.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Beads from "./Beads.astro";
+import CollectionTile from "./CollectionTile.astro";
 import Entry from "./Entry.astro";
+import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
+import Pic from "./Pic.astro";
 import ShareButton from "./ShareButton.astro";
-import { SITE, UI, collectionPath, entryPath, formatDate, graphPath, pathFor, sectionPath } from "../i18n";
+import Topbar from "./Topbar.astro";
+import { UI, entryPath, formatDate, graphPath, pathFor, sectionPath } from "../i18n";
 import { LINK_KEYS, LINK_TYPES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
-import { displayName, getRelations } from "../relations";
+import { displayName, getRelations, neighboursOf } from "../relations";
+import { getPictures } from "../beads/parse";
+import { isSayable, romanize } from "../romanize";
 import { logoFor } from "../logos";
 
 interface Props {
@@ -17,17 +25,19 @@ interface Props {
 }
 const { lang, id } = Astro.props;
 const t = UI[lang];
-const other: Lang = lang === "en" ? "hy" : "en";
 const rel = await getRelations();
 const item = rel.byId.get(id);
 if (!item) throw new Error(`No visible entry "${id}"`);
 const pathOf = (l: Lang) => entryPath(l, id);
 
 const isSaying = item.section === "sayings";
+const isWord = item.section === "words";
 const isFilm = item.section === "film";
 const logo = logoFor(item.id);
+const picture = (isSaying || isWord) && getPictures().has(id);
 const name = displayName(item, lang);
-const altName = isSaying ? undefined : lang === "hy" ? (item.name_hy ? item.name : undefined) : item.name_hy;
+const altName = item.text ? undefined : lang === "hy" ? (item.name_hy ? item.name : undefined) : item.name_hy;
+const sounds = lang === "en" && item.text && isSayable(item.text) ? romanize(item.text) : undefined;
 const links = LINK_KEYS.filter((k) => item.links[k]).map((k) => ({
   type: k as LinkKey,
   href: item.links[k] as string,
@@ -35,99 +45,139 @@ const links = LINK_KEYS.filter((k) => item.links[k]).map((k) => ({
 }));
 const related = rel.related.get(id) ?? [];
 const inCollections = rel.collectionsOf.get(id) ?? [];
+const { previous, next, more } = neighboursOf(rel, item);
+
+// What search engines show. A saying is searched by its Armenian words, by "Armenian proverb ..." and
+// by how it sounds in Latin letters, so its title and description carry all three.
+const kind = item.topics.includes("joke") ? "Armenian joke" : item.topics.includes("proverb") ? "Armenian proverb" : "Armenian saying";
+const title = isSaying
+  ? lang === "en"
+    ? `${item.text!.length > 60 ? `“${item.translation!.slice(0, 57).trimEnd()}…”` : item.text} | ${kind} in English`
+    : t.entryTitle(item.text!.length > 60 ? `${item.text!.slice(0, 57).trimEnd()}…` : item.text!)
+  : t.entryTitle(altName && name.length + altName.length < 55 ? `${name} (${altName})` : name);
 const description = isSaying
-  ? [item.text, lang === "en" ? item.translation : undefined].filter(Boolean).join(" ")
+  ? lang === "en"
+    ? [`“${item.translation}”`, item.meaning, sounds && `${t.sayIt}: ${sounds}.`].filter(Boolean).join(" ")
+    : `${item.text!.replace(/[։.]$/, "")}։ ${t.sectionDescription(SECTIONS.sayings.hy, rel.items.filter((i) => i.section === "sayings").length)}`
   : item.description![lang];
+const about = isSaying
+  ? { "@type": "Quotation", text: item.text, inLanguage: "hy", ...(item.translation ? { description: `${item.translation} ${item.meaning ?? ""}`.trim() } : {}) }
+  : isWord
+    ? { "@type": "DefinedTerm", name: item.text, inLanguage: "hy", description: item.description![lang] }
+    : {
+        "@type": "Thing",
+        name: item.name,
+        ...(item.name_hy ? { alternateName: item.name_hy } : {}),
+        description: item.description![lang],
+        ...(links.length ? { url: links[0].href, sameAs: links.map((l) => l.href) } : {}),
+      };
 ---
 
 <Base
   lang={lang}
   pathOf={pathOf}
-  title={t.entryTitle(name)}
+  title={title}
   description={description}
-  about={{ name, url: links[0]?.href }}
+  about={about}
+  entry={{ id, added: item.added }}
+  crumbs={[
+    { name: SECTIONS[item.section][lang], path: sectionPath(lang, item.section) },
+    { name, path: pathOf(lang) },
+  ]}
+  image={`${lang}/entries-${id}`}
+  imageAlt={name}
 >
-  <IconSprite used={new Set([item, ...related].flatMap((i) => Object.keys(i.links)))} />
+  <IconSprite used={new Set([item, ...related, ...more].flatMap((i) => Object.keys(i.links)))} />
   <header class="masthead masthead--topic wrap">
-    <nav class="topbar" aria-label={lang === "en" ? "Site" : "Կայք"}>
-      <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>
-      <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>
-      <a class="lang-switch" href={pathOf(other)} hreflang={other} lang={other}>{t.switchTo}</a>
-      <a class="suggest" href={SITE.suggestForm} rel="noopener">{t.suggest}</a>
-    </nav>
+    <Topbar lang={lang} pathOf={pathOf} />
   </header>
 
-  <main class="wrap entry-page" id="main">
-    <p class="coll-kicker">
-      <a href={sectionPath(lang, item.section)}>{SECTIONS[item.section].emoji} {SECTIONS[item.section][lang]}</a>
-    </p>
-    {
-      isSaying ? (
-        <>
-          <h1 class="ep-saying" lang="hy">
-            {item.text}
-          </h1>
-          {lang === "en" && item.translation && <p class="ep-literal">“{item.translation}”</p>}
-          {lang === "en" && item.meaning && (
-            <p class="ep-meaning">
-              <span class="ep-label">{t.meaningLabel}:</span> {item.meaning}
-            </p>
-          )}
-        </>
-      ) : (
-        <>
-          <div class="ep-head">
-            {logo ? (
-              <Image src={logo} alt="" width={isFilm ? 80 : 64} densities={[1, 2]} class:list={["ep-logo", { "ep-logo--poster": isFilm }]} />
-            ) : (
-              <span class:list={["ep-logo", "ep-logo--emoji", { "ep-logo--poster": isFilm }]} aria-hidden="true">
-                {SECTIONS[item.section].emoji}
-              </span>
-            )}
-            <div>
-              <h1 class="ep-name" lang={lang === "hy" && item.name_hy ? "hy" : undefined}>
-                {item.armenian && <span class="flag" role="img" aria-label={t.armenianMark} title={t.armenianMark} />}
-                {name}
-              </h1>
-              {altName && (
-                <p class="ep-alt" lang={lang === "en" ? "hy" : undefined}>
-                  {altName}
-                </p>
-              )}
-            </div>
-          </div>
-          <p class="ep-desc">{item.description![lang]}</p>
-        </>
-      )
-    }
-    {
-      links.length > 0 && (
-        <ul class="ep-links">
-          {links.map((l, i) => (
-            <li>
-              <a class:list={["chip", "ep-link", { "chip--solid": i === 0 }]} href={l.href} rel="noopener">
-                <svg width="16" height="16" aria-hidden="true" focusable="false">
-                  <use href={`#i-${l.type}`} />
-                </svg>
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    <p class="ep-meta">
+  <main class="wrap" id="main">
+    <article class:list={["entry-page", { "entry-page--pictured": picture }]}>
       {
-        item.topics.map((k) => (
-          <a class="ep-topic" href={pathFor(lang, k)}>
-            {TOPICS[k][lang]}
-          </a>
-        ))
+        picture && (
+          <div class="ep-art ep-thing" data-play>
+            <Beads id={id} />
+          </div>
+        )
       }
-      <span class="ep-added">{t.added(formatDate(lang, item.added))}</span>
-      <a href={graphPath(lang, `i:${id}`)}>{t.seeInGraph}</a>
-      <ShareButton lang={lang} url={pathOf(lang)} title={name} withLabel />
-    </p>
+      <p class="coll-kicker">
+        <a href={sectionPath(lang, item.section)}>{SECTIONS[item.section][lang]}</a>
+      </p>
+      {
+        isSaying || isWord ? (
+          <>
+            <h1 class="ep-saying" lang="hy">
+              {item.text}
+            </h1>
+            {sounds && (
+              <p class="ep-sounds">
+                <span class="ep-label">{t.sayIt}:</span> <i lang="hy-Latn">{sounds}</i>
+              </p>
+            )}
+            {isWord && <p class="ep-desc">{item.description![lang]}</p>}
+            {lang === "en" && item.translation && <p class="ep-literal">“{item.translation}”</p>}
+            {lang === "en" && item.meaning && (
+              <p class="ep-meaning">
+                <span class="ep-label">{t.meaningLabel}:</span> {item.meaning}
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <div class="ep-head">
+              {logo ? (
+                <Image src={logo} alt="" width={isFilm ? 80 : 64} densities={[1, 2]} class:list={["ep-logo", "ep-thing", { "ep-logo--poster": isFilm }]} />
+              ) : (
+                <span class:list={["ep-logo", "ep-thing", "logo--drawn", { "ep-logo--poster": isFilm }]} aria-hidden="true">
+                  <Pic id={`section-${item.section}`} emoji={SECTIONS[item.section].emoji} />
+                </span>
+              )}
+              <div>
+                <h1 class="ep-name" lang={lang === "hy" && item.name_hy ? "hy" : undefined}>
+                  {item.armenian && <span class="flag" role="img" aria-label={t.armenianMark} title={t.armenianMark} />}
+                  {name}
+                </h1>
+                {altName && (
+                  <p class="ep-alt" lang={lang === "en" ? "hy" : undefined}>
+                    {altName}
+                  </p>
+                )}
+              </div>
+            </div>
+            <p class="ep-desc">{item.description![lang]}</p>
+          </>
+        )
+      }
+      {
+        links.length > 0 && (
+          <ul class="ep-links">
+            {links.map((l, i) => (
+              <li>
+                <a class:list={["chip", "ep-link", { "chip--solid": i === 0 }]} href={l.href} rel="noopener">
+                  <svg width="16" height="16" aria-hidden="true" focusable="false">
+                    <use href={`#i-${l.type}`} />
+                  </svg>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="ep-meta">
+        {
+          item.topics.map((k) => (
+            <a class="ep-topic" href={pathFor(lang, k)}>
+              {TOPICS[k][lang]}
+            </a>
+          ))
+        }
+        <time class="ep-added" datetime={item.added}>{t.added(formatDate(lang, item.added))}</time>
+        <a href={graphPath(lang, `i:${id}`)}>{t.seeInGraph}</a>
+        <ShareButton lang={lang} url={pathOf(lang)} title={name} withLabel />
+      </p>
+    </article>
 
     {
       related.length > 0 && (
@@ -137,7 +187,7 @@ const description = isSaying
           </h2>
           <div class="entries">
             {related.map((r) => (
-              <Entry item={r} lang={lang} anchor={false} related={rel.related.get(r.id)} inCollections={rel.collectionsOf.get(r.id)} />
+              <Entry item={r} lang={lang} anchor={false} />
             ))}
           </div>
         </section>
@@ -151,25 +201,53 @@ const description = isSaying
           </h2>
           <div class="shelf-row">
             {inCollections.map((c) => (
-              <a class="coll-card" href={collectionPath(lang, c.id)}>
-                <span class="coll-card-emoji" aria-hidden="true">
-                  {c.emoji}
-                </span>
-                <span class="coll-card-title">{c.title[lang]}</span>
-                <span class="coll-card-count">{t.topicCount(c.members.length)}</span>
-                <span class="coll-card-summary">{c.summary[lang]}</span>
-              </a>
+              <CollectionTile lang={lang} coll={c} />
             ))}
           </div>
         </section>
       )
     }
+    {
+      more.length > 0 && (
+        <section class="group" aria-labelledby="h-more">
+          <h2 class="group-title" id="h-more">
+            <a class="group-link" href={sectionPath(lang, item.section)}>
+              <Pic id={`section-${item.section}`} emoji={SECTIONS[item.section].emoji} class="group-pic" />
+              {t.moreFrom(SECTIONS[item.section][lang])}
+            </a>
+          </h2>
+          <div class="entries">
+            {more.map((r) => (
+              <Entry item={r} lang={lang} anchor={false} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      previous && next && (
+        <nav class="ep-turn" aria-label={SECTIONS[item.section][lang]} data-turn>
+          <a class="peek" href={entryPath(lang, previous.id)} rel="prev">
+            <span class="ep-turn-label">{t.previous}</span>
+            <span lang={previous.text ? "hy" : undefined}>{displayName(previous, lang)}</span>
+          </a>
+          <a class="peek" href={entryPath(lang, next.id)} rel="next">
+            <span class="ep-turn-label">{t.next}</span>
+            <span lang={next.text ? "hy" : undefined}>{displayName(next, lang)}</span>
+          </a>
+        </nav>
+      )
+    }
   </main>
-
-  <footer class="footer wrap">
-    <p>
-      {t.footer} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
-    </p>
-    <p><a href={SITE.repo} rel="noopener">{t.source}</a></p>
-  </footer>
+  <Footer lang={lang} />
 </Base>
+
+<script>
+  // The arrow keys turn the pages of a section, like a book.
+  addEventListener("keydown", (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.defaultPrevented) return;
+    if ((ev.target as Element).closest?.("input, textarea, select, [contenteditable]")) return;
+    const rel = ev.key === "ArrowLeft" ? "prev" : ev.key === "ArrowRight" ? "next" : undefined;
+    if (rel) document.querySelector<HTMLAnchorElement>(`[data-turn] a[rel="${rel}"]`)?.click();
+  });
+</script>

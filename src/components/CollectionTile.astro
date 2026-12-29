@@ -1,0 +1,22 @@
+---
+// A collection as a tile: its picture, name, size and one line. On the home page, the collections
+// index, entry pages and other collections.
+import { UI, collectionPath } from "../i18n";
+import type { Coll } from "../relations";
+import type { Lang } from "../taxonomy";
+import Pic from "./Pic.astro";
+
+interface Props {
+  lang: Lang;
+  coll: Coll;
+}
+const { lang, coll } = Astro.props;
+const t = UI[lang];
+---
+
+<a class="coll-card" href={collectionPath(lang, coll.id)}>
+  <span class="coll-card-pic"><Pic id={`collection-${coll.id}`} emoji={coll.emoji} /></span>
+  <span class="coll-card-title">{coll.title[lang]}</span>
+  <span class="coll-card-count">{t.topicCount(coll.members.length)}</span>
+  <span class="coll-card-summary">{coll.summary[lang]}</span>
+</a>

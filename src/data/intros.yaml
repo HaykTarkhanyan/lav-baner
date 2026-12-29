@@ -1,0 +1,229 @@
+# One line about each section and topic, for its page and for search engines.
+#   title: what the page is called in search results (the site's name is added). Aim for under 50 characters.
+#   text:  shown under the heading and as the description in search results. One or two plain sentences.
+# Keys come from src/taxonomy.ts. A section or topic without an intro gets a general sentence.
+# All drafted by Claude on 2026-12-29: edit freely.
+
+sections:
+  learn:
+    title: { en: "Channels, courses and sites to learn from", hy: "Ալիքներ, դասընթացներ և կայքեր սովորելու համար" }
+    text:
+      en: Math, science, AI, history and programming, explained well. Many are in Armenian.
+      hy: Մաթեմատիկա, գիտություն, ԱԲ, պատմություն և ծրագրավորում՝ լավ բացատրված։ Շատերը հայերեն են։
+  film:
+    title: { en: "Films worth watching, Armenian and not", hy: "Ֆիլմեր, որոնք արժե դիտել" }
+    text:
+      en: Armenian classics like We and Our Mountains, the cartoons of Robert Sahakyants, and a few films from elsewhere.
+      hy: Հայկական դասական ֆիլմեր, Ռոբերտ Սահակյանցի մուլտֆիլմերը և մի քանի արտասահմանյան ֆիլմ։
+  music:
+    title: { en: "Armenian music: bands, folk songs and chords", hy: "Հայկական երաժշտություն՝ խմբեր, երգեր և ակորդներ" }
+    text:
+      en: Tigran Hamasyan, folk songs, a long list of Armenian bands, and a site with chords for Armenian songs.
+      hy: Տիգրան Համասյան, ժողովրդական երգեր, հայկական խմբերի ցանկ և հայկական երգերի ակորդներով կայք։
+  dance:
+    title: { en: "Armenian dance groups in Yerevan and Europe", hy: "Հայկական պարի խմբեր Երևանում և Եվրոպայում" }
+    text:
+      en: Folk dance groups that welcome beginners, and open evenings where you learn the steps on the spot.
+      hy: Ժողովրդական պարի խմբեր, որոնք ընդունում են նաև սկսնակների, և բաց երեկոներ, որտեղ քայլերը սովորում եք հենց տեղում։
+  memes:
+    title: { en: "Armenian memes, satire and comedy", hy: "Հայկական մեմեր, երգիծանք և հումոր" }
+    text:
+      en: The Kargin sketches, Armenian satire pages, webcomics and a few comedians.
+      hy: Կարգինի սքեչերը, հայկական երգիծական էջեր, վեբկոմիքսներ և մի քանի կատակերգու։
+  sayings:
+    title: { en: "Armenian proverbs and sayings in English", hy: "Հայկական ասացվածքներ և անեկդոտներ" }
+    text:
+      en: Armenian proverbs, sayings and jokes the way people say them, with a literal translation and what they mean. Each one has its own picture.
+      hy: Հայկական ասացվածքներ և անեկդոտներ այնպես, ինչպես ասում են մարդիկ։ Ամեն մեկն իր նկարն ունի։
+  words:
+    title: { en: "Good Armenian words", hy: "Լավ հայերեն բառեր" }
+    text:
+      en: Armenian words that are a pleasure to say, and what they mean.
+      hy: Բառեր, որոնք հաճելի է ասել, և թե ինչ են նշանակում։
+  photography:
+    title: { en: "Armenian photographers and photos of Armenia", hy: "Հայ լուսանկարիչներ և Հայաստանի լուսանկարներ" }
+    text:
+      en: The portraits of Yousuf Karsh, the dance archive of Tigran Madoyan, and free photos of Armenia.
+      hy: Յուսուֆ Քարշի դիմանկարները, Տիգրան Մադոյանի պարային արխիվը և Հայաստանի անվճար լուսանկարներ։
+  food:
+    title: { en: "Armenian food worth trying", hy: "Հայկական ուտելիք, որն արժե փորձել" }
+    text:
+      en: "Good things to eat. So far, murabba: whole fruit in syrup, and even pine cones."
+      hy: Ուտելու լավ բաներ։ Առայժմ՝ հայկական մուրաբա։
+  initiatives:
+    title: { en: "Armenian initiatives, charities and communities", hy: "Հայկական նախաձեռնություններ և համայնքներ" }
+    text:
+      en: Schools, grants, charities, tech communities and hiking clubs in Armenia that you can join or support.
+      hy: Կրթական ծրագրեր, դրամաշնորհներ, բարեգործական հիմնադրամներ, ՏՏ համայնքներ և արշավային ակումբներ, որոնց կարող եք միանալ կամ աջակցել։
+  tools:
+    title: { en: "Useful and fun websites, maps and tools", hy: "Օգտակար ու զվարճալի կայքեր, քարտեզներ և գործիքներ" }
+    text:
+      en: Maps, dictionaries, fonts and small sites that do one thing well. One of them is proudly useless.
+      hy: Քարտեզներ, բառարաններ, տառատեսակներ և փոքր կայքեր, որոնք մի բան լավ են անում։ Մեկն էլ հպարտորեն անօգուտ է։
+
+topics:
+  ai:
+    title: { en: "AI channels, courses and explainers", hy: "Ալիքներ և դասընթացներ արհեստական բանականության մասին" }
+    text:
+      en: Channels and courses that show how neural networks and language models work inside.
+      hy: Ալիքներ և դասընթացներ, որոնք ցույց են տալիս, թե ինչպես են ներսից աշխատում նեյրոնային ցանցերն ու լեզվական մոդելները։
+  math:
+    title: { en: "Math channels, courses and visual explainers", hy: "Մաթեմատիկայի ալիքներ և դասընթացներ" }
+    text:
+      en: Math you can see and understand, from school level to university, much of it in Armenian.
+      hy: Հասկանալի մաթեմատիկա՝ դպրոցականից մինչև համալսարանական, մեծ մասը՝ հայերեն։
+  programming:
+    title: { en: "Programming courses and communities", hy: "Ծրագրավորման դասընթացներ և համայնքներ" }
+    text:
+      en: Places to learn programming, tools for it, and the communities around it in Armenia.
+      hy: Որտեղ սովորել ծրագրավորել, ինչ գործիքներով և ինչ համայնքներում՝ Հայաստանում։
+  science:
+    title: { en: "Science channels and sites", hy: "Գիտական ալիքներ և կայքեր" }
+    text:
+      en: Science told well, in English and in Armenian, from single cells to the size of the universe.
+      hy: Լավ պատմված գիտություն՝ անգլերեն և հայերեն, բջջից մինչև տիեզերքի չափերը։
+  history:
+    title: { en: "History channels, blogs and maps", hy: "Պատմության ալիքներ, բլոգներ և քարտեզներ" }
+    text:
+      en: World and Armenian history as videos, blogs, podcasts and maps, some of it very funny.
+      hy: Համաշխարհային և հայոց պատմություն՝ տեսանյութերով, բլոգներով, փոդքասթներով և քարտեզներով։
+  ideas:
+    title: { en: "Channels and sites about big ideas", hy: "Ալիքներ և կայքեր մեծ մտքերի մասին" }
+    text:
+      en: Things that leave you thinking for a day or two.
+      hy: Բաներ, որոնցից հետո մի երկու օր մտածում եք։
+  education:
+    title: { en: "Education programs and free lessons in Armenia", hy: "Կրթական ծրագրեր և անվճար դասեր Հայաստանում" }
+    text:
+      en: Free lessons in Armenian, and the programs that bring good teachers and labs to schools across Armenia.
+      hy: Անվճար դասեր հայերենով և ծրագրեր, որոնք լավ ուսուցիչներ ու լաբորատորիաներ են տանում Հայաստանի դպրոցներ։
+  in-armenian:
+    title: { en: "Science videos dubbed into Armenian", hy: "Հայերեն թարգմանված գիտական տեսանյութեր" }
+    text:
+      en: The best science and history videos, translated and narrated in Armenian.
+      hy: Լավագույն գիտական և պատմական տեսանյութերը՝ հայերեն թարգմանված և հնչյունավորված։
+  podcast:
+    title: { en: "Podcasts worth an hour", hy: "Փոդքասթներ, որոնք արժե լսել" }
+    text:
+      en: Long conversations worth listening to, and a tool to make your own sound good.
+      hy: Երկար զրույցներ, որոնք արժե լսել, և գործիք՝ սեփական փոդքասթը լավ հնչեցնելու համար։
+  lectures:
+    title: { en: "Lectures to watch at home", hy: "Դասախոսություններ, որոնք կարող եք դիտել տանը" }
+    text:
+      en: Full lectures by people who know how to teach, in Armenian and English.
+      hy: Ամբողջական դասախոսություններ մարդկանցից, որոնք գիտեն դասավանդել՝ հայերեն և անգլերեն։
+  course:
+    title: { en: "Free programming and AI courses", hy: "Ծրագրավորման և ԱԲ դասընթացներ" }
+    text:
+      en: Courses you can start today, from the first line of Python to language models.
+      hy: Դասընթացներ, որոնք կարող եք սկսել հենց այսօր՝ Python-ի առաջին տողից մինչև լեզվական մոդելներ։
+  community:
+    title: { en: "Armenian communities to join", hy: "Համայնքներ, որոնց կարող եք միանալ" }
+    text:
+      en: Groups of people in Armenia who dance, hike, code or fund good ideas together, and are glad to see new faces.
+      hy: Մարդիկ, որոնք միասին պարում են, արշավի գնում, ծրագրավորում կամ լավ գաղափարներ ֆինանսավորում։
+  news:
+    title: { en: "News about Armenia worth reading", hy: "Լուրեր Հայաստանի մասին, որոնք արժե կարդալ" }
+    text:
+      en: Newsrooms that explain what is going on in Armenia.
+      hy: Խմբագրություններ, որոնք բացատրում են, թե ինչ է կատարվում Հայաստանում։
+  satire:
+    title: { en: "Armenian satire", hy: "Հայկական երգիծանք" }
+    text:
+      en: Armenian news that did not happen, but could have.
+      hy: Հայկական լուրեր, որոնք չեն եղել, բայց կարող էին լինել։
+  comedy:
+    title: { en: "Comedy, Armenian and not", hy: "Հումոր՝ հայկական և ոչ միայն" }
+    text:
+      en: Sketches, stand-up, webcomics and old comedies that still work.
+      hy: Սքեչեր, սթենդափ, վեբկոմիքսներ և հին կատակերգություններ, որոնք մինչև հիմա ծիծաղեցնում են։
+  kargin:
+    title: { en: "Kargin Haghordum: sketches, archive and songs", hy: "Կարգին հաղորդում՝ սքեչեր, արխիվ և երգեր" }
+    text:
+      en: The Armenian sketch show, a searchable archive of its sketches, and the songs heard in it.
+      hy: Սքեչ-շոուն, նրա սքեչների որոնելի արխիվը և այնտեղ հնչած երգերը։
+  folk:
+    title: { en: "Armenian folk dance and song", hy: "Հայկական ժողովրդական պար և երգ" }
+    text:
+      en: Armenian folk dance groups, songs and dialects, kept alive by people who still use them.
+      hy: Ժողովրդական պարի խմբեր, երգեր և բարբառներ, որոնք ապրում են, որովհետև մարդիկ պարում, երգում և խոսում են։
+  classic:
+    title: { en: "Classic Armenian films", hy: "Դասական հայկական ֆիլմեր" }
+    text:
+      en: Armenian films and cartoons that people in Armenia quote by heart.
+      hy: Հայկական ֆիլմեր և մուլտֆիլմեր, որոնցից բոլորն անգիր մեջբերումներ են անում։
+  animation:
+    title: { en: "Animated channels, films and webcomics", hy: "Անիմացիոն ալիքներ, ֆիլմեր և վեբկոմիքսներ" }
+    text:
+      en: Drawn, animated and coded pictures that move, from Robert Sahakyants to Manim.
+      hy: Շարժվող նկարներ՝ Ռոբերտ Սահակյանցից մինչև Manim։
+  proverb:
+    title: { en: "Armenian proverbs with meaning in English", hy: "Հայկական առածներ և ասացվածքներ" }
+    text:
+      en: Armenian proverbs translated word for word, with what people mean when they say them.
+      hy: Ասացվածքներ, որոնք մինչև հիմա ասում են։
+  donkey:
+    title: { en: "Armenian donkey proverbs", hy: "Ասացվածքներ էշի մասին" }
+    text:
+      en: The donkey works hard in Armenian proverbs. It gets stuck in mud, waits for spring and knows nothing about almonds.
+      hy: Հայկական ասացվածքներում էշը շատ գործ ունի. մնում է ցեխի մեջ, սպասում է գարնանը և նշից բան չի հասկանում։
+  language:
+    title: { en: "Armenian language: dictionaries, dialects, wordplay", hy: "Հայոց լեզու՝ բառարաններ, բարբառներ, բառախաղեր" }
+    text:
+      en: Armenian dictionaries, fonts, dialects, old books, and expressions that make no sense when translated.
+      hy: Բառարաններ, տառատեսակներ, բարբառներ, գրքեր և արտահայտություններ, որոնք չեն թարգմանվում։
+  joke:
+    title: { en: "Armenian jokes in English", hy: "Հայկական անեկդոտներ" }
+    text:
+      en: Armenian jokes with a translation. Some survive it.
+      hy: Կարճ անեկդոտներ, որոնք ուզում եք պատմել ուրիշին։
+  grants:
+    title: { en: "Small grants for good ideas in Armenia", hy: "Փոքր դրամաշնորհներ լավ գաղափարների համար" }
+    text:
+      en: Small grants with no strings attached, for people in Armenia who want to make something good happen.
+      hy: Փոքր դրամաշնորհներ մարդկանց, որոնք ուզում են լավ բան անել Հայաստանում։
+  charity:
+    title: { en: "Charities in Armenia you can support", hy: "Բարեգործական հիմնադրամներ Հայաստանում" }
+    text:
+      en: Armenian funds that help children, families and people in need.
+      hy: Հայկական հիմնադրամներ, որոնք օգնում են երեխաներին, ընտանիքներին և կարիքավոր մարդկանց։
+  regions:
+    title: { en: "Programs in the regions of Armenia", hy: "Ծրագրեր Հայաստանի մարզերում" }
+    text:
+      en: Good things happening outside Yerevan, mostly in schools and villages.
+      hy: Լավ բաներ, որոնք կատարվում են Երևանից դուրս՝ հիմնականում դպրոցներում և գյուղերում։
+  culture:
+    title: { en: "Armenian culture: music, dance, photos, books", hy: "Հայկական մշակույթ՝ երաժշտություն, պար, լուսանկար, գիրք" }
+    text:
+      en: Armenian music, dance, photography and writing, old and new.
+      hy: Հայկական երաժշտություն, պար, լուսանկարչություն և գրականություն՝ հին և նոր։
+  maps:
+    title: { en: "Interesting maps", hy: "Հետաքրքիր քարտեզներ" }
+    text:
+      en: Trails and landmarks of Armenia, the people behind Yerevan's street names, and how big countries really are.
+      hy: Հայաստանի արահետներն ու հուշարձանները, Երևանի փողոցների անունները և երկրների իրական չափերը։
+  outdoors:
+    title: { en: "Hiking clubs and trails in Armenia", hy: "Արշավային ակումբներ և արահետներ Հայաստանում" }
+    text:
+      en: Clubs with group hikes across Armenia, and trail guides for going on your own.
+      hy: Ակումբներ, որոնք խմբային արշավներ են կազմակերպում, և արահետների ուղեցույցներ՝ ինքնուրույն գնալու համար։
+  yerevan:
+    title: { en: "Good things in Yerevan", hy: "Լավ բաներ Երևանում" }
+    text:
+      en: Communities that meet in Yerevan, and a map of the people its streets are named after.
+      hy: Համայնքներ, որոնք հավաքվում են Երևանում, և քարտեզ՝ փողոցների անունների պատմությամբ։
+  design:
+    title: { en: "Design tools and Armenian fonts", hy: "Դիզայնի գործիքներ և հայերեն տառատեսակներ" }
+    text:
+      en: Armenian fonts, a background remover, and how people's minds work when they use your design.
+      hy: Հայերեն տառատեսակներ, ֆոնը հեռացնող գործիք և հոգեբանություն՝ դիզայնի համար։
+  psychology:
+    title: { en: "Psychology, explained well", hy: "Հոգեբանություն՝ լավ բացատրված" }
+    text:
+      en: Why people think and act the way they do, as lectures, translated videos and things you can play with.
+      hy: Ինչու են մարդիկ մտածում և վարվում այսպես՝ դասախոսություններով, թարգմանված տեսանյութերով և խաղերով։
+  free:
+    title: { en: "Free courses, tools and sites", hy: "Անվճար դասընթացներ, գործիքներ և կայքեր" }
+    text:
+      en: They cost nothing, and as the saying goes, even vinegar is sweet when it's free.
+      hy: Ոչինչ չարժեն. իսկ, ինչպես ասում են, ձրի ուքսուսն էլ ա քաղցր։

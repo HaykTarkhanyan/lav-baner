@@ -1,0 +1,119 @@
+---
+// GitHub Pages shows this page for every address under /lav-baner/ that doesn't exist. One file serves
+// both languages: the script shows the Armenian half for addresses under /hy/.
+// The saying «Էշը ցեխից հանել», to pull the donkey out of the mud, is yours to act out.
+import Base from "../layouts/Base.astro";
+import Beads from "../components/Beads.astro";
+import Topbar from "../components/Topbar.astro";
+import Footer from "../components/Footer.astro";
+import { UI, entryPath, pathFor } from "../i18n";
+import { displayName, getRelations } from "../relations";
+import type { Lang } from "../taxonomy";
+
+const { items } = await getRelations();
+const names = items.filter((i) => i.name).map((i) => [i.id, displayName(i, "en"), displayName(i, "hy")]);
+const PULLS = 6;
+---
+
+<Base lang="en" title={UI.en.entryTitle(UI.en.notFoundTitle)} description={UI.en.notFoundText} noindex>
+  <header class="masthead masthead--topic wrap">
+    <Topbar lang="en" pathOf={(l: Lang) => pathFor(l)} />
+  </header>
+  <main class="wrap lost" id="main" data-lost data-pulls={PULLS}>
+    <div class="mud" data-mud>
+      <div class="mud-donkey"><Beads id="donkey" /></div>
+      <Beads id="esh-mud" class="mud-front" />
+    </div>
+    {
+      (["en", "hy"] as const).map((lang) => (
+        <div lang={lang} data-half={lang} data-root={entryPath(lang, "").replace(/\/+$/, "")} hidden={lang === "hy"}>
+          <h1 class="ep-name">{UI[lang].notFoundTitle}</h1>
+          <p class="ep-desc">{UI[lang].notFoundText}</p>
+          <div class="lost-maybe" data-maybe hidden>
+            <p>{UI[lang].notFoundMaybe}</p>
+            <ul class="ep-links" />
+          </div>
+          <p class="lost-actions">
+            <button type="button" class="chip chip--solid js-only" data-pull hidden>
+              {UI[lang].pull}
+            </button>
+            <a class="chip" href={pathFor(lang)}>
+              {UI[lang].backHome}
+            </a>
+          </p>
+          <p class="lost-out" data-out aria-live="polite" data-text={UI[lang].pulledOut} />
+        </div>
+      ))
+    }
+    <script type="application/json" data-names set:html={JSON.stringify(names)} />
+  </main>
+  <Footer lang="en" />
+</Base>
+
+<script>
+  const lost = document.querySelector<HTMLElement>("[data-lost]")!;
+  const names = JSON.parse(lost.querySelector("[data-names]")!.textContent!) as [string, string, string][];
+  const lang = /\/hy(\/|$)/.test(location.pathname) ? "hy" : "en";
+  document.documentElement.lang = lang;
+  for (const half of lost.querySelectorAll<HTMLElement>("[data-half]")) half.hidden = half.dataset.half !== lang;
+  const half = lost.querySelector<HTMLElement>(`[data-half="${lang}"]`)!;
+  const linkTo = ([id, en, hy]: [string, string, string]) => {
+    const a = document.createElement("a");
+    a.href = `${half.dataset.root}/${id}/`;
+    a.textContent = lang === "hy" ? hy : en;
+    return a;
+  };
+
+  // Entries whose id shares the most letter pairs with the last part of the address.
+  const pairs = (s: string) => new Set([...s].slice(1).map((ch, i) => s[i] + ch));
+  const wanted = pairs(decodeURIComponent(location.pathname).split("/").filter(Boolean).pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") ?? "");
+  const close = names
+    .map((n) => {
+      const own = pairs(n[0].replace(/-/g, ""));
+      const both = [...own].filter((p) => wanted.has(p)).length;
+      return { n, score: (2 * both) / (own.size + wanted.size || 1) };
+    })
+    .filter((x) => x.score > 0.45)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+  if (close.length) {
+    const box = half.querySelector<HTMLElement>("[data-maybe]")!;
+    for (const { n } of close) {
+      const li = document.createElement("li");
+      const a = linkTo(n);
+      a.className = "chip ep-link";
+      li.append(a);
+      box.querySelector("ul")!.append(li);
+    }
+    box.hidden = false;
+  }
+
+  // Every pull lifts the donkey a little, and it slides back a bit if you stop.
+  const mud = lost.querySelector<HTMLElement>("[data-mud]")!;
+  const pull = half.querySelector<HTMLButtonElement>("[data-pull]")!;
+  pull.hidden = false;
+  const pulls = Number(lost.dataset.pulls);
+  let pulled = 0;
+  let slip = 0;
+  const show = () => mud.style.setProperty("--out", String(pulled / pulls));
+  pull.addEventListener("click", () => {
+    if (pulled >= pulls) return;
+    pulled++;
+    show();
+    mud.classList.remove("is-pulled");
+    void mud.offsetWidth;
+    mud.classList.add("is-pulled");
+    clearInterval(slip);
+    if (pulled === pulls) {
+      mud.classList.add("is-out");
+      pull.hidden = true;
+      const out = half.querySelector<HTMLElement>("[data-out]")!;
+      out.append(`${out.dataset.text} `, linkTo(names[Math.floor(Math.random() * names.length)]));
+      return;
+    }
+    slip = window.setInterval(() => {
+      if (pulled > 0) pulled--;
+      show();
+    }, 1600);
+  });
+</script>

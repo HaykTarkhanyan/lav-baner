@@ -12,6 +12,7 @@ export const SECTIONS = {
   dance: { en: "Dance", hy: "Պար", emoji: "💃" },
   memes: { en: "Memes & satire", hy: "Մեմեր և երգիծանք", emoji: "😂" },
   sayings: { en: "Jokes & sayings", hy: "Անեկդոտներ և ասացվածքներ", emoji: "🫏" },
+  words: { en: "Good words", hy: "Լավ բառեր", emoji: "💬" },
   photography: { en: "Photography", hy: "Լուսանկարչություն", emoji: "📷" },
   food: { en: "Food", hy: "Ուտելիք", emoji: "🍯" },
   initiatives: { en: "Initiatives", hy: "Նախաձեռնություններ", emoji: "🤝" },
@@ -93,6 +94,7 @@ export const LINK_KEYS = Object.keys(LINK_TYPES) as [LinkKey, ...LinkKey[]];
 export const SECTION_CHIPS: Partial<Record<SectionKey, Label>> = {
   memes: { en: "Memes", hy: "Մեմեր" },
   sayings: { en: "Sayings", hy: "Ասացվածքներ" },
+  words: { en: "Words", hy: "Բառեր" },
   photography: { en: "Photos", hy: "Լուսանկարներ" },
   initiatives: { en: "Initiatives", hy: "Նախաձեռնություններ" },
   tools: { en: "Tools", hy: "Գործիքներ" },
@@ -104,6 +106,7 @@ export const SEARCH_ALIASES: Partial<Record<SectionKey | TopicKey, string>> = {
   music: "song songs երգ երգեր",
   dance: "dancing",
   memes: "meme funny",
+  words: "word բառ",
   photography: "photo photos ֆոտո",
   food: "jam",
   initiatives: "ngo nonprofit",

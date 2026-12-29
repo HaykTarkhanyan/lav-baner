@@ -5,7 +5,7 @@ import { readFileSync, statSync } from "node:fs";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { parse } from "yaml";
 import { readHiddenIds, readLinkGroups } from "./hidden";
-import { collectionPath, itemPath } from "./i18n";
+import { collectionPath, entryPath } from "./i18n";
 import type { Lang } from "./taxonomy";
 
 export type Item = CollectionEntry<"items">["data"];
@@ -122,6 +122,25 @@ export function displayName(item: Item, lang: Lang): string {
   return (lang === "hy" && item.name_hy) || item.name || item.text || item.id;
 }
 
+// An entry's place in its section, for its page: the ones before and after it (round and round, so there
+// is always both) and three more to look at. Those share the most topics with it, rare topics counting
+// more; ties go to the entries that follow it, so neighbouring pages don't all show the same three.
+export function neighboursOf(rel: Relations, item: Item): { previous?: Item; next?: Item; more: Item[] } {
+  const list = rel.items.filter((i) => i.section === item.section);
+  const at = list.indexOf(item);
+  if (list.length < 3) return { more: list.filter((i) => i !== item) };
+  const uses = (topic: string) => rel.items.filter((i) => (i.topics as string[]).includes(topic)).length;
+  const weight = new Map(item.topics.map((k) => [k as string, 1 / uses(k)]));
+  const shown = new Set([item, ...(rel.related.get(item.id) ?? [])]);
+  const more = list
+    .map((i, n) => ({ i, score: i.topics.reduce((sum, k) => sum + (weight.get(k) ?? 0), 0), after: (n - at + list.length) % list.length }))
+    .filter((x) => !shown.has(x.i))
+    .sort((a, b) => b.score - a.score || a.after - b.after)
+    .slice(0, 3)
+    .map((x) => x.i);
+  return { previous: list[(at - 1 + list.length) % list.length], next: list[(at + 1) % list.length], more };
+}
+
 // Newest first; entries added on the same day keep their order in items.yaml.
 export function byNewest<T extends { added: string; order: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => b.added.localeCompare(a.added) || a.order - b.order);
@@ -133,7 +152,7 @@ const escapeHtml = (s: string) =>
 // A collection note as HTML: paragraphs split on blank lines, [[id]] / [[id|label]] links to an
 // entry or collection, [text](https://...) web links. Nothing else of Markdown, on purpose: notes
 // are a few sentences, and [[id]] has to be resolved to a name in the page's language anyway.
-// `here` = entry ids shown on the same page; links to them jump to the card instead of the home page.
+// `here` = entry ids shown on the same page; links to them jump to the card instead of the entry's page.
 export function renderNote(text: string, lang: Lang, rel: Relations, here: Set<string>): string {
   return text
     .trim()
@@ -145,7 +164,7 @@ export function renderNote(text: string, lang: Lang, rel: Relations, here: Set<s
           if (coll) return `<a class="wiki" href="${collectionPath(lang, id)}">${label ?? coll.emoji + " " + escapeHtml(coll.title[lang])}</a>`;
           const item = rel.byId.get(id);
           if (!item) return label ?? id; // a hidden entry: the label (or the id) stays as plain text
-          const href = here.has(id) ? `#item-${id}` : itemPath(lang, id);
+          const href = here.has(id) ? `#item-${id}` : entryPath(lang, id);
           return `<a class="wiki" href="${href}">${label ?? escapeHtml(displayName(item, lang))}</a>`;
         })
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');

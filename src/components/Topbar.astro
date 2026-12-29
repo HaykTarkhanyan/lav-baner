@@ -1,0 +1,91 @@
+---
+// The top bar of every page: a small wordmark (not on the home page, which has the big one),
+// the collections, the day/night switch, the other language and the suggest button.
+import { SITE, UI, collectionPath, pathFor } from "../i18n";
+import { moonPaths, moonPhase, MOON_SIZE } from "../beads/moon";
+import type { Lang } from "../taxonomy";
+import Beads from "./Beads.astro";
+
+interface Props {
+  lang: Lang;
+  pathOf: (lang: Lang) => string;
+  home?: boolean;
+  onCollections?: boolean; // the collections index needs no link to itself
+}
+const { lang, pathOf, home = false, onCollections = false } = Astro.props;
+const t = UI[lang];
+const other: Lang = lang === "en" ? "hy" : "en";
+const moon = moonPaths(moonPhase(new Date()));
+---
+
+<nav class="topbar" aria-label={t.siteNav}>
+  {!home && <a class="wordmark wordmark--small" href={pathFor(lang)} lang="hy" aria-label={t.backHome}>լավ բաներ</a>}
+  <button type="button" class="sky js-only" data-sky data-night={t.toNight} data-day={t.toDay} aria-label={t.toNight} title={t.toNight} hidden>
+    <Beads id="sun" class="sky-sun" />
+    <svg class="beads sky-moon" viewBox={`-.5 -.5 ${MOON_SIZE} ${MOON_SIZE}`} style={`--w:${MOON_SIZE};--h:${MOON_SIZE}`} aria-hidden="true" focusable="false">
+      <path class="c-faint" d={moon.dark} data-moon-dark></path><path class="c-ink" d={moon.lit} data-moon-lit></path>
+    </svg>
+  </button>
+  {!onCollections && <a class="topbar-link" href={collectionPath(lang)}>{t.collections}</a>}
+  <a class="lang-switch" href={pathOf(other)} hreflang={other} lang={other} data-lang-switch>{t.switchTo}</a>
+  <a class="suggest" href={SITE.suggestForm} rel="noopener" aria-label={t.suggest}>{t.suggestShort}<span class="suggest-rest">{t.suggestRest}</span></a>
+</nav>
+
+<script>
+  // Day and night. The switch follows the system until someone uses it, and stops remembering
+  // as soon as their choice is the system's again.
+  import { moonPaths, moonPhase } from "../beads/moon";
+
+  const root = document.documentElement;
+  const sky = document.querySelector<HTMLButtonElement>("[data-sky]")!;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const isNight = () => (root.dataset.theme ? root.dataset.theme === "dark" : system.matches);
+
+  function label() {
+    const text = isNight() ? sky.dataset.day! : sky.dataset.night!;
+    sky.setAttribute("aria-label", text);
+    sky.title = text;
+    // The browser's own bars take the page's color.
+    const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = bg));
+  }
+
+  function setTheme(theme: "light" | "dark") {
+    root.dataset.theme = theme;
+    const same = (theme === "dark") === system.matches;
+    try {
+      if (same) localStorage.removeItem("theme");
+      else localStorage.setItem("theme", theme);
+    } catch (err) {
+      console.warn("The browser blocks storage, so the day/night choice lasts for this page only.", err);
+    }
+    label();
+  }
+
+  const moon = moonPaths(moonPhase(new Date()));
+  sky.querySelector("[data-moon-lit]")!.setAttribute("d", moon.lit);
+  sky.querySelector("[data-moon-dark]")!.setAttribute("d", moon.dark);
+  sky.hidden = false;
+  label();
+  system.addEventListener("change", label);
+
+  sky.addEventListener("click", () => {
+    const next = isNight() ? "light" : "dark";
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm || !document.startViewTransition) return setTheme(next);
+    // Night (or day) spreads over the page from the sun or moon that was pressed.
+    const box = sky.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("is-turning");
+    const turn = document.startViewTransition(() => setTheme(next));
+    turn.ready.then(() =>
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    );
+    turn.finished.finally(() => root.classList.remove("is-turning"));
+  });
+</script>

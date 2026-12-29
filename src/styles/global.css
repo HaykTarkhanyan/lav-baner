@@ -1,5 +1,6 @@
 /* lav baner: pink tuff by day, basalt by night.
-   Color carries one meaning only: the tricolor mark = Armenian. */
+   In the interface color carries one meaning only: the tricolor = Armenian. The bead pictures are ink
+   too, with a color only on the thing they are about. */
 
 :root {
   --bg: #f7eee9; /* Yerevan pink tuff */
@@ -12,13 +13,24 @@
   --flag-blue: #0033a0;
   --flag-apricot: #f2a800;
 
+  /* thread colors of the bead pictures (src/styles/beads.css) */
+  --bead-red: #b3001b;
+  --bead-blue: #2a55b8;
+  --bead-green: #4f7a3a;
+  --bead-pink: #e27d95;
+  --bead-brown: #8a5a3c;
+  --bead-stone: #cbc0c6;
+  --bead-snow: #fff;
+
   --wrap: 72rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);
   color-scheme: light;
 }
 
+/* Night: when the system says so, unless the visitor chose day, and whenever they chose night
+   (the sun and moon in the top bar). The two blocks have to stay the same. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #16171b; /* basalt */
     --ink: #eee7e2;
     --muted: #a4a2ad;
@@ -26,8 +38,32 @@
     --line-strong: rgb(238 231 226 / 0.28);
     --accent: #ff6b78;
     --flag-blue: #2f5fd0;
+    --bead-red: #e8505f;
+    --bead-blue: #5d86e8;
+    --bead-green: #86b06c;
+    --bead-pink: #f09bb0;
+    --bead-brown: #b98a68;
+    --bead-stone: #3a3d4a;
+    --bead-snow: #dcd8dc;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #16171b; /* basalt */
+  --ink: #eee7e2;
+  --muted: #a4a2ad;
+  --line: rgb(238 231 226 / 0.13);
+  --line-strong: rgb(238 231 226 / 0.28);
+  --accent: #ff6b78;
+  --flag-blue: #2f5fd0;
+  --bead-red: #e8505f;
+  --bead-blue: #5d86e8;
+  --bead-green: #86b06c;
+  --bead-pink: #f09bb0;
+  --bead-brown: #b98a68;
+  --bead-stone: #3a3d4a;
+  --bead-snow: #dcd8dc;
+  color-scheme: dark;
 }
 
 *,
@@ -49,6 +85,7 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   text-rendering: optimizeLegibility;
+  min-height: 100svh;
 }
 
 a {
@@ -58,6 +95,19 @@ a {
 }
 a:hover {
   color: var(--accent);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--flag-apricot) 45%, transparent);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 
 :focus-visible {
@@ -182,6 +232,7 @@ button {
   padding-bottom: 0.1em;
   font-size: 2.5rem;
   text-decoration: none;
+  white-space: nowrap;
 }
 .topic-title {
   margin: clamp(1.5rem, 5vw, 2.75rem) 0 0;
@@ -230,6 +281,10 @@ button {
 }
 
 /* Starts at the content's left edge but may run to the screen's right edge, so more chips fit. */
+.sectionbar .chip {
+  gap: 0.25rem;
+  padding-inline: 0.46rem; /* tight, so all twelve fit on one line of a 1280 px screen */
+}
 .sectionbar-inner {
   --bar-left: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
   position: relative;
@@ -337,7 +392,7 @@ button {
   display: flex;
   flex: 1;
   min-width: 0;
-  gap: 0.3rem;
+  gap: 0.2rem;
   overflow-x: auto;
   scrollbar-width: none;
   padding-block: 4px; /* keeps focus outlines from being clipped */
@@ -521,9 +576,16 @@ main {
   line-height: 1;
   font-variation-settings: "ELSH" 8;
 }
-.group-emoji {
-  font-family: var(--font-body);
+
+.group-pic {
+  --u: calc(1em / 17); /* the size of the letters' own beads */
+}
+.group-title .pic-emoji {
   font-size: 0.62em;
+}
+.no-words {
+  max-width: 44rem;
+  margin: 0;
 }
 
 .entries {
@@ -533,10 +595,61 @@ main {
 }
 
 .entry {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--line);
   padding-top: 0.9rem;
+}
+/* Pointing at a card stitches its line, bead by bead: red, blue and apricot thread for Armenian
+   entries (the tricolor), ink for the rest. */
+.entry::before,
+.saying-art::after {
+  --bead: 6px;
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 0;
+  height: 5px;
+  background: radial-gradient(circle, var(--ink) 2.1px, transparent 2.6px) 0 50% / var(--bead) var(--bead) repeat-x;
+  pointer-events: none;
+}
+.entry[data-armenian="1"]::before,
+.entry[data-armenian="1"] .saying-art::after {
+  background:
+    radial-gradient(circle, var(--flag-red) 2.1px, transparent 2.6px) 0 50% / calc(3 * var(--bead)) var(--bead) repeat-x,
+    radial-gradient(circle, var(--flag-blue) 2.1px, transparent 2.6px) var(--bead) 50% / calc(3 * var(--bead)) var(--bead) repeat-x,
+    radial-gradient(circle, var(--flag-apricot) 2.1px, transparent 2.6px) calc(2 * var(--bead)) 50% / calc(3 * var(--bead)) var(--bead) repeat-x;
+  /* each layer is a tile of three beads with its own bead in the middle: shift them side by side */
+}
+@media (hover: hover) {
+  .entry:hover::before,
+  .entry:hover .saying-art::after {
+    width: 100%;
+    transition: width 0.7s steps(48, end);
+  }
+}
+
+/* A saying's picture stands on the card's line, with the words below it. */
+.entry--pictured {
+  border-top: 0;
+  padding-top: 0;
+}
+.entry--pictured::before {
+  content: none;
+}
+.saying-art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 6.75rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.saying-art::after {
+  top: auto;
+  bottom: -3px;
 }
 .entry.is-clipped {
   display: none;
@@ -570,10 +683,21 @@ main {
   height: 72px;
   border-radius: 4px;
 }
-.logo--emoji {
+
+.logo--drawn {
   display: grid;
   place-items: center;
-  font-size: 1.35rem;
+  overflow: hidden;
+}
+.logo--drawn .beads {
+  --u: 1.5px;
+}
+.ep-logo.logo--drawn .beads {
+  --u: 2.1px;
+}
+.pic-emoji {
+  font-family: var(--font-body);
+  font-size: 1.4rem;
   line-height: 1;
 }
 
@@ -689,9 +813,21 @@ main {
   font-weight: 500;
   line-height: 1.4;
 }
+.saying a {
+  text-decoration: none;
+}
+.saying a:hover {
+  text-decoration: underline;
+}
 .saying-literal {
   margin: 0.45rem 0 0;
   color: var(--ink);
+}
+/* The opening quote hangs in the margin, so the words line up with the lines around them. */
+.saying-literal:not(.saying-literal--plain),
+.saying-day-literal,
+.ep-literal {
+  text-indent: -0.42em;
 }
 .saying-meaning {
   margin: 0.25rem 0 0;
@@ -708,6 +844,7 @@ main {
   margin: 0 0 1rem;
 }
 .empty p:last-child {
+  align-items: center;
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
@@ -740,20 +877,170 @@ main {
   margin-top: 1rem;
 }
 
-/* ---------- footer ---------- */
+/* ---------- footer: Yerevan, the road, Munich ---------- */
 
 .footer {
+  overflow: hidden;
+  /* on a page shorter than the screen this pushes the footer to the bottom edge */
+  position: sticky;
+  top: 100vh;
+}
+.skyline {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 7.5rem;
+}
+/* the ground, as wide as the screen */
+.skyline::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+.skyline .beads {
+  --u: clamp(1.7px, 0.36vw, 3.2px);
+}
+.yerevan {
+  position: relative;
+}
+.yerevan .snow {
+  /* the winter snow lies on the mountain: same grid, so it needs the mountain's top left corner */
+  position: absolute;
+  top: calc(6 * var(--u));
+  left: calc(14 * var(--u));
+  visibility: hidden;
+}
+.skyline:is([data-season="winter"], [data-season="spring"]) .snow {
+  visibility: visible;
+}
+.tree {
+  position: absolute;
+  bottom: 0;
+  left: 94%;
+}
+.crown {
+  position: absolute;
+  left: calc(-4 * var(--u));
+  bottom: calc(4 * var(--u));
+  visibility: hidden;
+}
+.skyline[data-season="spring"] .crown--spring,
+.skyline[data-season="summer"] .crown--summer,
+.skyline[data-season="autumn"] .crown--autumn {
+  visibility: visible;
+}
+.stars {
+  position: absolute;
+  top: 0.4rem;
+  left: 46%;
+  visibility: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stars {
+    visibility: visible;
+  }
+}
+:root[data-theme="dark"] .stars {
+  visibility: visible;
+}
+.footer-text {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  padding-block: 2rem 3rem;
-  border-top: 1px solid var(--line);
+  padding-block: 1.25rem 2.5rem;
   color: var(--muted);
   font-size: 0.9375rem;
 }
-.footer p {
+.footer-text p {
   margin: 0;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+.footer-links {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- the donkey and its road ---------- */
+
+.road {
+  position: absolute;
+  inset: auto var(--gutter) 0;
+  z-index: 1;
+  height: 0;
+}
+.donkey {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  will-change: transform;
+}
+.donkey .beads {
+  --u: clamp(1.4px, 0.24vw, 2.1px);
+}
+.donkey-turn {
+  display: block;
+}
+.donkey.faces-left .donkey-turn {
+  scale: -1 1;
+}
+.donkey:not(.is-walking) .donkey-walks,
+.donkey.is-walking .donkey-stands {
+  display: none;
+}
+/* walking: four steps a second */
+.donkey.alive .m-f1,
+.donkey.alive .m-f2 {
+  animation-duration: 0.5s;
+}
+.donkey.is-talking .donkey-turn {
+  animation: donkey-hop 0.35s steps(3, end) 2 alternate;
+}
+@keyframes donkey-hop {
+  to {
+    translate: 0 -6px;
+  }
+}
+.donkey-says {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+}
+.donkey.is-talking .donkey-says {
+  opacity: 1;
+}
+/* On its own page the donkey is big and has the whole header to itself. */
+.masthead .road {
+  position: relative;
+  inset: auto;
+  height: 7.5rem;
+  margin-top: 0.75rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.masthead .donkey .beads {
+  --u: clamp(3.4px, 0.6vw, 5.4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -788,12 +1075,6 @@ main {
   }
 }
 
-.title-emoji {
-  font-family: var(--font-body);
-  font-size: 0.6em;
-  margin-right: 0.2em;
-  vertical-align: 0.12em;
-}
 
 /* Section headings link to the section's own page. */
 .group-link {
@@ -951,11 +1232,9 @@ main {
   margin-top: 2rem;
 }
 .coll-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto 1fr;
-  column-gap: 0.75rem;
-  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.1rem 1.1rem;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
   text-decoration: none;
@@ -967,11 +1246,14 @@ main {
   border-color: var(--ink);
   transform: translateY(-2px);
 }
-.coll-card-emoji {
-  grid-row: span 2;
-  font-size: 1.9rem;
-  line-height: 1;
-  align-self: center;
+.coll-card-pic {
+  display: flex;
+  align-items: flex-end;
+  height: 3.75rem;
+  margin-bottom: 0.8rem;
+}
+.coll-card-pic .beads {
+  --u: 3px;
 }
 .coll-card-title {
   font-family: var(--font-mark);
@@ -984,8 +1266,7 @@ main {
   font-size: 0.8125rem;
 }
 .coll-card-summary {
-  grid-column: 1 / -1;
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--muted);
@@ -999,9 +1280,7 @@ main {
 
 .coll-kicker {
   margin: clamp(1rem, 4vw, 2rem) 0 0;
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
 }
 .coll-kicker a {
   color: var(--muted);
@@ -1519,25 +1798,34 @@ html:not(.js) .share {
   color: var(--accent);
 }
 
-/* ---------- saying of the day (home page header) ---------- */
+/* ---------- the home page header: the wordmark, then the intro next to the saying of the day ---------- */
 
+.hero-text {
+  min-width: 0;
+}
 .saying-day {
-  max-width: 40rem;
-  margin-top: 1.25rem;
-  padding-left: 0.9rem;
-  border-left: 3px solid var(--flag-apricot);
+  margin-top: 1.5rem;
 }
 .saying-day p {
   margin: 0;
 }
+.saying-day-art {
+  display: flex;
+  align-items: flex-end;
+  width: fit-content;
+  min-width: 100%;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.saying-day-art .beads {
+  --u: 4.2px;
+}
 .saying-day-label {
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .saying-day p.saying-day-text {
-  margin-top: 0.2rem;
+  margin-top: 0.1rem;
   font-size: 1.1875rem;
   font-weight: 500;
   line-height: 1.4;
@@ -1552,4 +1840,330 @@ html:not(.js) .share {
   margin-top: 0.15rem;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+@media (min-width: 52rem) {
+  .hero--saying {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    column-gap: 2.5rem;
+  }
+  .hero--saying .wordmark {
+    grid-column: 1 / -1;
+  }
+  .hero--saying .saying-day {
+    align-self: end;
+    margin-top: 1rem;
+  }
+  .hero--saying .saying-day-art .beads {
+    --u: 7px;
+  }
+}
+/* Wide enough for the picture to stand next to the wordmark instead of below it. */
+@media (min-width: 76rem) {
+  .hero--saying .saying-day {
+    margin-top: -4.5rem;
+  }
+}
+
+/* ---------- scenes: the picture of a section, topic or collection next to its title ---------- */
+
+.scene {
+  float: right;
+  display: flex;
+  align-items: flex-end;
+  margin: clamp(1.25rem, 4vw, 2.25rem) 0 0 1.5rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.scene .beads {
+  --u: clamp(3px, 0.62vw, 7px);
+}
+.scene .pic-emoji {
+  font-size: 4rem;
+}
+.topic-intro {
+  max-width: 38rem;
+  margin: 1rem 0 0;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+  line-height: 1.45;
+}
+.topic-intro + .topic-meta {
+  margin-top: 0.5rem;
+}
+.masthead .topics {
+  clear: right;
+}
+.controls--none {
+  display: none;
+}
+
+/* ---------- an entry's page: the picture, how it sounds, and the way on ---------- */
+
+.ep-art {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: clamp(0.5rem, 3vw, 1.5rem);
+  padding-right: 1rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.ep-art .beads {
+  --u: clamp(6px, 1.7vw, 10px);
+}
+.ep-art + .coll-kicker {
+  margin-top: 1.25rem;
+}
+.ep-sounds {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+.ep-turn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 2.5rem;
+  margin-top: 4rem;
+}
+.ep-turn a {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+  text-decoration: none;
+}
+.ep-turn a:last-child {
+  text-align: right;
+}
+.ep-turn a:hover {
+  border-color: var(--accent);
+}
+.ep-turn-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* ---------- top bar: day and night ---------- */
+
+.sky {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: auto;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+}
+.sky:hover {
+  background: var(--line);
+}
+.sky .beads {
+  --u: 1.7px;
+  grid-area: 1 / 1;
+}
+.sky-moon {
+  visibility: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky-moon {
+    visibility: visible;
+  }
+  :root:not([data-theme="light"]) .sky-sun {
+    visibility: hidden;
+  }
+}
+:root[data-theme="dark"] .sky-moon {
+  visibility: visible;
+}
+:root[data-theme="dark"] .sky-sun {
+  visibility: hidden;
+}
+/* Pages with the small wordmark: the sun stands with the links on the right. */
+.masthead--topic .sky {
+  margin: 0 0 0 auto;
+}
+.masthead--topic .topbar-link,
+.masthead--topic .lang-switch {
+  margin-left: 0;
+}
+@media (max-width: 34rem) {
+  .topbar {
+    gap: 0.45rem;
+  }
+  .topbar .wordmark--small {
+    font-size: 1.85rem;
+  }
+  .topbar .sky {
+    width: 2rem;
+  }
+  .topbar .suggest {
+    padding-inline: 0.65rem;
+    font-size: 0.875rem;
+  }
+  .suggest-rest {
+    display: none;
+  }
+}
+
+/* ---------- the dice of "Surprise me" ---------- */
+
+.surprise,
+.surprise-actions .chip {
+  align-items: center;
+}
+.die {
+  flex: none;
+}
+.pip {
+  opacity: 0;
+}
+.die[data-die="1"] .p1,
+.die[data-die="2"] .p2,
+.die[data-die="3"] .p3,
+.die[data-die="4"] .p4,
+.die[data-die="5"] .p5,
+.die[data-die="6"] .p6 {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .die.is-rolling {
+    animation: roll 0.45s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .surprise:hover:not(:disabled) .die {
+    animation: wobble 0.5s ease-in-out;
+  }
+}
+@keyframes roll {
+  from {
+    transform: rotate(-270deg) scale(0.7);
+  }
+}
+@keyframes wobble {
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+.empty-art {
+  --u: 5px;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- 404: the donkey in the mud ---------- */
+
+.lost {
+  padding-top: 1rem;
+}
+.mud {
+  --out: 0;
+  --u: clamp(6px, 1.7vw, 10px);
+  position: relative;
+  width: calc(32 * var(--u));
+  height: calc(23 * var(--u));
+  margin-bottom: 1.75rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-strong);
+}
+.mud .beads {
+  --u: inherit;
+}
+.mud-donkey {
+  position: absolute;
+  bottom: 0;
+  left: calc(2 * var(--u));
+  /* sunk by eight beads, up by a pull at a time */
+  transform: translateY(calc((1 - var(--out)) * 8 * var(--u)));
+  transition: transform 0.35s steps(3, end);
+}
+.mud.is-pulled .mud-donkey .beads {
+  animation: m-shake 0.12s step-end 3;
+}
+.mud-front {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transition: transform 0.6s steps(4, end);
+}
+.mud.is-out .mud-front {
+  transform: translateY(calc(2 * var(--u)));
+}
+.mud.is-out .mud-donkey .beads {
+  animation: donkey-hop 0.35s steps(3, end) 4 alternate;
+}
+.lost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+}
+.lost-maybe p {
+  margin: 1.25rem 0 0;
+}
+.lost-maybe .ep-links {
+  margin-top: 0.5rem;
+}
+.lost-out {
+  min-height: 1.6em;
+  font-weight: 500;
+}
+
+/* ---------- from page to page ---------- */
+
+/* Switched on in the head of the page (src/layouts/Base.astro). */
+/* The big wordmark of the home page shrinks into the top bar of the next page. */
+.wordmark {
+  view-transition-name: wordmark;
+}
+.ep-thing {
+  view-transition-name: thing;
+}
+::view-transition-group(*) {
+  animation-duration: 0.3s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+/* Turning day into night (Topbar.astro) draws its own circle: no cross-fade, nothing flies. */
+.is-turning,
+.is-turning * {
+  view-transition-name: none !important;
+}
+.is-turning::view-transition-old(root),
+.is-turning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.is-turning {
+  view-transition-name: root !important;
+}
+
+/* ---------- on paper ---------- */
+
+@media print {
+  :root {
+    --bg: #fff;
+    --ink: #000;
+    --muted: #444;
+  }
+  .topbar,
+  .controls,
+  .sectionbar,
+  .topics,
+  .share,
+  .entry-tool,
+  .show-all,
+  .ep-turn,
+  .skyline {
+    display: none !important;
+  }
+  .entry {
+    break-inside: avoid;
+  }
+  .ep-link::after {
+    content: " " attr(href);
+    font-weight: 400;
+  }
 }

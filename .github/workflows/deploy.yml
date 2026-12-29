@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      announce_all:
+        description: Announce every page to IndexNow (after a redesign), not only the changed ones
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +26,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the sitemap takes each page's date from the git history
       - name: Install, build and upload the site
         uses: withastro/action@v6
         with:
@@ -36,3 +43,31 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tell Bing, Yandex and the others which pages are new or changed. Google reads the sitemap instead.
+  # Its own job, so a search engine having a bad day doesn't mark the deploy as failed.
+  announce:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Send the changed pages to IndexNow
+        env:
+          BEFORE: ${{ github.event.before }} # the commit this push started from
+          ALL: ${{ inputs.announce_all }}
+        run: |
+          if [ "$ALL" = "true" ]; then
+            node scripts/indexnow.mjs --all
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # one second later: pages changed by the old commit itself were announced last time
+            node scripts/indexnow.mjs --since "$(date -u -d "@$(( $(git show -s --format=%ct "$BEFORE") + 1 ))" +%FT%TZ)"
+          else
+            echo "Started by hand: nothing to compare with. Tick 'announce_all' to send every page."
+          fi

@@ -1,0 +1,64 @@
+---
+// The footer of every page but the graph: Ararat on the left, Munich on the right, a donkey on the way
+// between them, and what time it is in both. The apricot tree and the snow follow the month in Yerevan.
+import { SITE, UI, pathFor } from "../i18n";
+import type { Lang } from "../taxonomy";
+import Beads from "./Beads.astro";
+import Donkey from "./Donkey.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const SEASONS = ["winter", "winter", "spring", "spring", "summer", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];
+const season = SEASONS[new Date().getMonth()];
+---
+
+<footer class="footer">
+  <div class="skyline wrap" data-skyline data-season={season} data-seasons={SEASONS.join(" ")}>
+    <div class="yerevan">
+      <Beads id="ararat" label={t.ararat} />
+      <Beads id="snow-low" class="snow" />
+      <div class="tree">
+        <Beads id="apricot-tree" />
+        <Beads id="tree-spring" class="crown crown--spring" />
+        <Beads id="tree-summer" class="crown crown--summer" />
+        <Beads id="tree-autumn" class="crown crown--autumn" />
+      </div>
+    </div>
+    <Beads id="stars" class="stars" />
+    <Beads id="frauenkirche" class="munich" label={t.frauenkirche} />
+    <Donkey lang={lang} name="home" />
+  </div>
+  <div class="footer-text wrap">
+    <p>
+      {t.madeIn[0]}<time class="clock" data-clock="Asia/Yerevan"></time>{t.madeIn[1]}<time class="clock" data-clock="Europe/Berlin"></time>{t.madeIn[2]}{" "}
+      {t.footerAsk} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
+    </p>
+    <ul class="footer-links">
+      <li><a href={`${pathFor(lang)}rss.xml`}>RSS</a></li>
+      <li><a href={SITE.repo} rel="noopener">{t.source}</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // The time in both cities, and the season in Yerevan (the build's month may be long ago).
+  const clocks = document.querySelectorAll<HTMLTimeElement>("[data-clock]");
+  const tick = () => {
+    for (const c of clocks) {
+      const now = new Intl.DateTimeFormat("en-GB", { timeZone: c.dataset.clock, hour: "2-digit", minute: "2-digit" }).format(new Date());
+      if (c.dateTime !== now) {
+        c.dateTime = now;
+        c.textContent = ` (${now})`;
+      }
+    }
+  };
+  tick();
+  setInterval(tick, 5_000);
+
+  const skyline = document.querySelector<HTMLElement>("[data-skyline]")!;
+  const month = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Yerevan", month: "numeric" }).format(new Date()));
+  skyline.dataset.season = skyline.dataset.seasons!.split(" ")[month - 1];
+</script>

@@ -2,10 +2,13 @@
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import { LINK_KEYS, LINK_TYPES, SEARCH_ALIASES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
-import { UI, collectionPath, entryPath, itemPath, pathFor } from "../i18n";
+import { UI, collectionPath, entryPath, pathFor } from "../i18n";
 import { latinize, normalize } from "../search";
 import { logoFor } from "../logos";
 import { displayName, type Coll, type Item } from "../relations";
+import { getPictures } from "../beads/parse";
+import Beads from "./Beads.astro";
+import Pic from "./Pic.astro";
 import ShareButton from "./ShareButton.astro";
 
 interface Props {
@@ -33,6 +36,8 @@ const links = LINK_KEYS.filter((k) => item.links[k]).map((k) => ({
 const primary = links[0];
 
 const isSaying = item.section === "sayings";
+const isWord = item.section === "words";
+const picture = (isSaying || isWord) && getPictures().has(item.id);
 // In Armenian mode the Armenian name leads; in English mode the Latin one does.
 const mainName = lang === "hy" && item.name_hy ? item.name_hy : item.name;
 const altName = lang === "hy" ? (item.name_hy ? item.name : undefined) : item.name_hy;
@@ -62,7 +67,7 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
 ---
 
 <article
-  class:list={["entry", { "entry--saying": isSaying }]}
+  class:list={["entry", { "entry--saying": isSaying || isWord, "entry--pictured": picture }]}
   id={anchor ? `item-${item.id}` : undefined}
   data-id={item.id}
   data-section={item.section}
@@ -72,11 +77,17 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
   data-latin={latinText}
 >
   {
-    isSaying ? (
+    isSaying || isWord ? (
       <>
-        <p class="saying" lang="hy">
-          {item.text}
-        </p>
+        {picture && (
+          <a class="saying-art" href={entryPath(lang, item.id)} tabindex="-1" aria-hidden="true" data-thing={item.id}>
+            <Beads id={item.id} />
+          </a>
+        )}
+        <h3 class="saying" lang="hy">
+          <a href={entryPath(lang, item.id)}>{item.text}</a>
+        </h3>
+        {isWord && <p class="saying-literal saying-literal--plain">{description}</p>}
         {lang === "en" && item.translation && <p class="saying-literal">“{item.translation}”</p>}
         {lang === "en" && item.meaning && <p class="saying-meaning">{item.meaning}</p>}
       </>
@@ -90,10 +101,11 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
               width={isFilm ? 48 : 44}
               densities={[1, 2]}
               class:list={["logo", { "logo--poster": isFilm }]}
+              data-thing={item.id}
             />
           ) : (
-            <span class:list={["logo", "logo--emoji", { "logo--poster": isFilm }]} aria-hidden="true">
-              {SECTIONS[item.section].emoji}
+            <span class:list={["logo", "logo--drawn", { "logo--poster": isFilm }]} aria-hidden="true" data-thing={item.id}>
+              <Pic id={`section-${item.section}`} emoji={SECTIONS[item.section].emoji} />
             </span>
           )}
           <div>
@@ -131,7 +143,7 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
             const rLogo = logoFor(r.id);
             return (
               <li>
-                <a class="rel-item" href={itemPath(lang, r.id)} data-item-link={r.id}>
+                <a class="rel-item" href={entryPath(lang, r.id)} data-item-link={r.id}>
                   {rLogo ? (
                     <Image src={rLogo} alt="" width={20} densities={[1, 2]} class="rel-logo" />
                   ) : (
