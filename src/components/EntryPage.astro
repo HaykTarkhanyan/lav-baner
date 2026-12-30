@@ -19,6 +19,7 @@ import { LINK_KEYS, LINK_TYPES, SECTIONS, TOPICS, type Lang, type LinkKey } from
 import { displayName, getRelations, neighboursOf, quoted, unbroken } from "../relations";
 import { ACTS } from "../actparts";
 import { getPictures } from "../beads/parse";
+import { sheetStyle } from "../paper/sheet";
 import { isSayable, romanize } from "../romanize";
 import { logoFor } from "../logos";
 
@@ -100,7 +101,7 @@ const about = isSaying
       {
         picture && (
           <>
-          <div class="ep-art ep-thing" data-play data-act={ACTS[id] ? id : undefined}>
+          <div class="ep-art ep-thing sheet" style={sheetStyle(id)} data-play data-act={ACTS[id] ? id : undefined}>
             <Beads id={id} />
           </div>
           {ACTS[id] && <Act lang={lang} id={id} />}
@@ -135,7 +136,7 @@ const about = isSaying
               {logo ? (
                 <Image src={logo} alt="" width={isFilm ? 80 : 64} densities={[1, 2]} class:list={["ep-logo", "ep-thing", { "ep-logo--poster": isFilm }]} />
               ) : (
-                <span class:list={["ep-logo", "ep-thing", "logo--drawn", { "ep-logo--poster": isFilm }]} aria-hidden="true">
+                <span style={sheetStyle(`section-${item.section}`)} class:list={["ep-logo", "ep-thing", "logo--drawn", "sheet", { "ep-logo--poster": isFilm }]} aria-hidden="true">
                   <Pic id={`section-${item.section}`} emoji={SECTIONS[item.section].emoji} />
                 </span>
               )}

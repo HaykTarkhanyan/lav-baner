@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import "../styles/global.css";
 import "../styles/beads.css";
+import "../styles/paper.css";
 import { SITE, UI, absoluteUrl, pathFor } from "../i18n";
 import { lastChanged } from "../lastmod.mjs";
 import type { Lang } from "../taxonomy";
@@ -128,8 +129,8 @@ const jsonLd = {
     <link rel="manifest" href={`${SITE.base}/site.webmanifest`} />
     <link rel="sitemap" href={`${SITE.base}/sitemap-index.xml`} />
     <link rel="alternate" type="application/rss+xml" title={t.rssTitle} href={`${pathFor(lang)}rss.xml`} />
-    <meta name="theme-color" content="#F7EEE9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#16171B" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFF3D6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#211C3A" media="(prefers-color-scheme: dark)" />
 
     <meta property="og:type" content={about ? "article" : "website"} />
     <meta property="og:site_name" content="Լավ բաներ (lav baner)" />
@@ -147,6 +148,7 @@ const jsonLd = {
 
     <Font cssVariable="--font-body" preload={[{ weight: "400", subset: lang === "hy" ? "armenian" : "latin" }]} />
     <Font cssVariable="--font-mark" preload />
+    <Font cssVariable="--font-mark-latin" preload={lang === "en"} />
 
     {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
@@ -179,6 +181,18 @@ const jsonLd = {
         rootMargin: "-35% 0px -35% 0px",
       });
       document.querySelectorAll(".entry--saying, .coll-card, .group-title").forEach((el) => middle.observe(el));
+    }
+  }
+
+  // ---- On the big pictures the light comes from the mouse: the pieces throw their shadows away from it.
+  if (!calm && matchMedia("(hover: hover)").matches) {
+    for (const sheet of document.querySelectorAll<HTMLElement>(".ep-art, .scene, .saying-day-art")) {
+      sheet.addEventListener("pointermove", (ev) => {
+        const r = sheet.getBoundingClientRect();
+        sheet.style.setProperty("--lx", (((r.left + r.width / 2 - ev.clientX) / r.width) * 1.5).toFixed(2));
+        sheet.style.setProperty("--ly", (((r.top + r.height / 2 - ev.clientY) / r.height) * 1.1 + 0.25).toFixed(2));
+      });
+      sheet.addEventListener("pointerleave", () => ["--lx", "--ly"].forEach((v) => sheet.style.removeProperty(v)));
     }
   }
 

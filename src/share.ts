@@ -1,11 +1,13 @@
 // The picture a page shows when its link is shared (1200 x 630, /og/<lang>/<page>.png): the page's name
-// and one line about it, with its bead picture standing on a line, or an entry's logo.
+// and one line about it, with its paper picture or an entry's logo on a colored sheet.
 // Drawn with sharp, which Astro brings along; the fonts are cut-down copies in src/assets/fonts.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { getPictures, type Picture } from "./beads/parse";
+import { colorsOf } from "./paper/colors";
+import { stillBird, stillPicture } from "./paper/still";
 import { UI } from "./i18n";
 import { sectionIntro, topicIntro } from "./intros";
 import { displayName, getRelations, quoted } from "./relations";
@@ -13,23 +15,21 @@ import { SECTIONS, SECTION_KEYS, TOPICS, TOPIC_KEYS, type Lang } from "./taxonom
 
 const W = 1200;
 const H = 630;
-const GROUND = 520;
-const EDGE = 72;
-const INK = "#1c2546";
-const COLOR: Record<string, string> = {
-  ink: INK, soft: "#8d8f9d", faint: "#d3cbcd", paper: "#f7eee9", red: "#b3001b", apricot: "#f2a800", blue: "#0033a0",
-  green: "#4f7a3a", pink: "#e27d95", brown: "#8a5a3c", stone: "#c3b9c0", snow: "#ffffff", black: "#08080a",
-};
+const EDGE = 64;
+const FIELD = 536; // where the green and the orange begin
+const SHEET = { x: 716, y: 60, w: 420, h: 420 };
+const INK = "#27213f";
+const BG = "#fff3d6";
 // Each cut has its own family name (set with fontTools): with one name for all, the renderer mixes them up.
 const FONTS = {
   bold: { fontfile: resolve("src/assets/fonts/share-google-sans-700.ttf"), font: "LavBanerBold" },
   text: { fontfile: resolve("src/assets/fonts/share-google-sans-500.ttf"), font: "LavBanerText" },
-  beads: { fontfile: resolve("src/assets/fonts/share-handjet-beads.ttf"), font: "LavBanerBeads" },
+  cut: { fontfile: resolve("src/assets/fonts/share-dzeragir.otf"), font: "LavBanerCut" },
 };
 
 interface Spec {
   title: string;
-  heading?: boolean; // the title in beads, like the headings of the site
+  heading?: boolean; // the title in cut letters, like the headings of the site
   line?: string;
   picture?: string;
   logo?: string; // file name in src/assets/logos
@@ -51,23 +51,17 @@ async function text(content: string, font: keyof typeof FONTS, color: string, wi
   throw new Error("text() needs at least one size");
 }
 
-function drawing(p: Picture, unit: number, right: number): string {
-  const later = new Set(["f2", "g2", "g3", "wink"]); // the picture as it stands still
-  const x0 = right - p.width * unit;
-  const y0 = GROUND - p.height * unit;
-  let svg = "";
-  for (const layer of p.layers) {
-    if (layer.motion && later.has(layer.motion)) continue;
-    for (const b of layer.beads) {
-      const x = x0 + (b.x - p.left) * unit;
-      const y = y0 + (b.y - p.top) * unit;
-      svg +=
-        b.color === "paper"
-          ? `<rect x="${x}" y="${y}" width="${unit}" height="${unit}" fill="${COLOR.paper}"/>`
-          : `<circle cx="${x + unit / 2}" cy="${y + unit / 2}" r="${unit * 0.48}" fill="${COLOR[b.color]}"/>`;
-    }
-  }
-  return svg;
+// A sheet of colored paper, cut by hand, with a floor for the picture to stand on.
+function sheet(color: string): string {
+  const { x, y, w, h } = SHEET;
+  const edge = (dx: number, dy: number) => `M${x + 1 + dx} ${y + 5 + dy}L${x + w * 0.35 + dx} ${y + dy}L${x + w * 0.7 + dx} ${y + 7 + dy}L${x + w - 2 + dx} ${y + 1 + dy}L${x + w - 5 + dx} ${y + h * 0.5 + dy}L${x + w + dx} ${y + h - 6 + dy}L${x + w * 0.6 + dx} ${y + h + dy}L${x + w * 0.25 + dx} ${y + h - 5 + dy}L${x + dx} ${y + h - 1 + dy}L${x + 4 + dx} ${y + h * 0.5 + dy}Z`;
+  return `<clipPath id="sheet"><path d="${edge(0, 0)}"/></clipPath><path d="${edge(4, 8)}" fill="#1a1030" fill-opacity=".3"/><path d="${edge(0, 0)}" fill="${color}"/><rect x="${x - 5}" y="${y + h - 62}" width="${w + 10}" height="80" fill="#6b2f12" fill-opacity=".2" clip-path="url(#sheet)"/>`;
+}
+function drawing(p: Picture, ink: string, behind: string): string {
+  const unit = Math.min(11, (SHEET.w - 70) / p.width, (SHEET.h - 110) / p.height);
+  const x = SHEET.x + (SHEET.w - p.width * unit) / 2;
+  const y = SHEET.y + SHEET.h - 34 - p.height * unit;
+  return `<g transform="translate(${x} ${y}) scale(${unit}) translate(${0.5 - p.left} ${0.5 - p.top})">${stillPicture(p, ink, behind)}</g>`;
 }
 
 type Text = Awaited<ReturnType<typeof text>>;
@@ -80,37 +74,41 @@ const placed = ({ data, info: { width, height, channels } }: Text, top: number):
 
 async function draw(spec: Spec): Promise<Buffer> {
   const picture = spec.picture ? getPictures().get(spec.picture) : undefined;
-  const unit = !picture ? 0 : spec.logo ? 6 : Math.min(11, 380 / picture.width, 300 / picture.height);
-  const wide = picture || spec.logo ? 640 : W - 2 * EDGE;
-  const title = spec.heading
-    ? await text(spec.title, "beads", INK, wide, 260, [150, 128, 108, 90, 74])
-    : await text(spec.title, "bold", INK, wide, 240, [84, 72, 60, 50, 42, 34]);
-  const line = spec.line ? await text(spec.line, "text", "#5d6178", wide, 410 - title.info.height, [38, 34, 31, 28, 25]) : undefined;
-  const mark = spec.title === "լավ բաներ" ? undefined : await text("լավ բաներ", "beads", INK, 400, 90, [60]);
+  const colors = picture && colorsOf(picture);
+  const wide = picture || spec.logo ? SHEET.x - EDGE - 44 : W - 2 * EDGE;
+  // The cut letters are Armenian only.
+  const cut = spec.heading && !/[a-z]/i.test(spec.title.replace("#", ""));
+  const title = cut
+    ? await text(spec.title.replace("#", ""), "cut", "#bf2f2c", wide, 250, [120, 104, 90, 78, 66, 56, 48])
+    : await text(spec.title, "bold", spec.heading ? "#bf2f2c" : INK, wide, 240, [spec.heading ? 110 : 84, 72, 60, 50, 42, 34]);
+  const line = spec.line ? await text(spec.line, "text", "#5c5069", wide, 400 - title.info.height, [38, 34, 31, 28, 25]) : undefined;
+  const mark = await text("ավ բաներ", "cut", "#fff3d6", 400, 60, [40]);
 
-  let art = picture ? drawing(picture, unit, W - EDGE) : "";
-  art += `<path d="M${EDGE} ${GROUND + 6}H${W - EDGE}" stroke="${COLOR.ink}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10.007"/>`;
+  let art = `<path d="M0 ${FIELD}C240 ${FIELD - 16} 460 ${FIELD + 12} 700 ${FIELD - 2}S1060 ${FIELD - 12} 1200 ${FIELD + 4}V${H}H0Z" fill="#4f9152"/><path d="M0 ${FIELD + 20}C260 ${FIELD + 10} 500 ${FIELD + 30} 760 ${FIELD + 18}S1080 ${FIELD + 10} 1200 ${FIELD + 24}V${H}H0Z" fill="#e8703a"/>`;
+  art += `<g transform="translate(${EDGE} ${H - 72}) scale(.4) translate(6 8)">${stillBird}</g>`;
+  if (colors) art += sheet(colors.sheet);
+  if (picture && !spec.logo) art += drawing(picture, colors!.onSheet, colors!.sheet);
   const layers: sharp.OverlayOptions[] = [
     { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${art}</svg>`) },
-    placed(title, EDGE),
+    placed(title, EDGE + 4),
+    { ...placed(mark, H - 22 - mark.info.height), left: EDGE + 56 },
   ];
-  if (mark) layers.push(placed(mark, GROUND + 30));
-  if (line) layers.push(placed(line, EDGE + title.info.height + 32));
+  if (line) layers.push(placed(line, EDGE + title.info.height + 30));
   if (spec.logo) {
-    const size = 220;
-    const corners = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="48"/></svg>`);
+    const size = 240;
+    const corners = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="40"/></svg>`);
     const logo = await sharp(join("src/assets/logos", spec.logo))
       .resize(size, size, { fit: "contain", background: "#ffffff00" })
       .composite([{ input: corners, blend: "dest-in" }])
       .png()
       .toBuffer();
-    layers.push({ input: logo, left: W - EDGE - size, top: EDGE });
+    layers.push({ input: logo, left: Math.round(SHEET.x + (SHEET.w - size) / 2), top: Math.round(SHEET.y + (SHEET.h - size) / 2 - 24) });
   }
-  return sharp({ create: { width: W, height: H, channels: 3, background: COLOR.paper } })
+  return sharp({ create: { width: W, height: H, channels: 3, background: BG } })
     .composite(layers)
     // A palette is slow to compute (a minute for all pictures when this file changes) but four times
     // smaller, and finished pictures are kept, so an ordinary build doesn't notice.
-    .png({ palette: true, colours: 96, compressionLevel: 9 })
+    .png({ palette: true, colours: 128, compressionLevel: 9 })
     .toBuffer();
 }
 
@@ -145,7 +143,7 @@ async function buildSpecs(): Promise<Map<string, Spec>> {
 
 // Finished pictures are kept between builds, named after everything that went into them.
 const KEPT = "node_modules/.astro/share";
-const recipe = createHash("sha1").update(readFileSync("src/share.ts")).digest("hex");
+const recipe = ["share", "paper/cut", "paper/colors", "paper/puppet", "paper/bird", "paper/still"].reduce((h, f) => h.update(readFileSync(`src/${f}.ts`)), createHash("sha1")).digest("hex");
 async function drawOrReuse(spec: Spec): Promise<Buffer> {
   const hash = createHash("sha1").update(recipe).update(JSON.stringify([spec, spec.picture && getPictures().get(spec.picture)]));
   if (spec.logo) hash.update(readFileSync(join("src/assets/logos", spec.logo)));

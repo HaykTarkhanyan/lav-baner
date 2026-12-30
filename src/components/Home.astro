@@ -5,10 +5,11 @@ import CollectionTile from "./CollectionTile.astro";
 import Die from "./Die.astro";
 import Donkey from "./Donkey.astro";
 import Entry from "./Entry.astro";
+import Flake from "./Flake.astro";
 import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
-import Loom from "./Loom.astro";
 import Beads from "./Beads.astro";
+import Bird from "./Bird.astro";
 import Pic from "./Pic.astro";
 import Topbar from "./Topbar.astro";
 import ViewSwitch from "./ViewSwitch.astro";
@@ -27,6 +28,7 @@ import { readPickIds } from "../hidden";
 import { byNewest, displayName, getRelations, quoted, unbroken } from "../relations";
 import { sectionIntro, topicIntro } from "../intros";
 import { getPictures } from "../beads/parse";
+import { sheetStyle } from "../paper/sheet";
 
 interface Props {
   lang: Lang;
@@ -139,9 +141,9 @@ const topicLinks = TOPIC_KEYS.map((k) => ({
 
 // Wordmark letters, colored red / blue / apricot in turn, counting letters only (not the space):
 // լ red, ա blue, վ apricot, բ red, ...
-const FLAG = ["var(--flag-red)", "var(--flag-blue)", "var(--flag-apricot)"];
+const FLAG = ["var(--bead-blue)", "var(--bead-red)", "var(--bead-green)", "var(--flag-apricot)", "var(--bead-teal)", "var(--bead-stone)", "var(--bead-red)", "var(--bead-blue)"];
 let letterIndex = 0;
-const wordmark = "լավ բաներ".split(" ").map((word) => [...word].map((ch) => ({ ch, color: FLAG[letterIndex++ % 3] })));
+const wordmark = "լավ բաներ".split(" ").map((word) => [...word].map((ch) => ({ ch, color: FLAG[letterIndex++ % FLAG.length] })));
 
 const listItems = items.map((i) => ({ name: displayName(i, lang), path: entryPath(lang, i.id) }));
 const crumbs = topic
@@ -169,7 +171,7 @@ const crumbs = topic
       topic || section ? (
         <>
           {topic !== "donkey" && getPictures().has(topic ? `topic-${topic}` : `section-${section}`) && (
-            <div class="scene" data-play>
+            <div class="scene sheet" style={sheetStyle(topic ? `topic-${topic}` : `section-${section}`)} data-play>
               <Beads id={topic ? `topic-${topic}` : `section-${section}`} />
             </div>
           )}
@@ -182,7 +184,6 @@ const crumbs = topic
           {(section === "sayings" || topic === "proverb") && (
             <p class="play-link"><a class="chip chip--solid" href={playPath(lang)}><Die /> <span>{t.play}</span></a></p>
           )}
-          {section === "music" && <Loom lang={lang} />}
           {topic === "donkey" && <Donkey lang={lang} name="header" speed={12} />}
         </>
       ) : (
@@ -194,7 +195,7 @@ const crumbs = topic
                 wordmark.map((word, w) => (
                   <>
                     {w > 0 && " "}
-                    {word.map((l) => <span class="wl" style={`--c: ${l.color}`}>{l.ch}</span>)}
+                    {word.map((l, i) => (w === 0 && i === 0 ? <Bird /> : <span class="wl" style={`--c: ${l.color}; --i: ${w * 3 + i}`}>{l.ch}</span>))}
                   </>
                 ))
               }
@@ -206,7 +207,8 @@ const crumbs = topic
           </div>
           {saying && (
             <aside class="saying-day" aria-label={t.sayingOfTheDay} data-play>
-              <a class="saying-day-art" href={saying.href} tabindex="-1" aria-hidden="true" data-saying-art data-thing={saying.id}>
+              <Flake lang={lang} />
+              <a class="saying-day-art sheet" style={sheetStyle(saying.id)} href={saying.href} tabindex="-1" aria-hidden="true" data-saying-art data-thing={saying.id}>
                 {getPictures().has(saying.id) && <Beads id={saying.id} />}
               </a>
               <p class="saying-day-label">{t.sayingOfTheDay}</p>
@@ -397,7 +399,22 @@ const crumbs = topic
               />
             ))}
           </div>
-          {g.items.length > 0 && <button type="button" class="chip show-all" data-show-all hidden />}
+          {g.items.length > 0 && (
+            <button type="button" class="show-all" data-show-all hidden>
+              <svg class="scissors" viewBox="0 0 46 30" aria-hidden="true" focusable="false">
+                {["a", "b"].map((side) => (
+                  <g class={`blade blade--${side}`}>
+                    <g transform={side === "b" ? "matrix(1 0 0 -1 0 30)" : undefined}>
+                      <path class="blade-steel" d="M18 12.500L43 7C45 10 43 12 40 13L20 18Z" />
+                      <path class="blade-ring" d="M21 15.500C13 16 7 17.500 6 22.500a4.600 4.600 0 1 0 9.200 .400C15.500 19.500 18 17.500 21 17" />
+                    </g>
+                  </g>
+                ))}
+                <circle class="blade-pin" cx="21" cy="15" r="1.700" />
+              </svg>
+              <span data-label></span>
+            </button>
+          )}
         </section>
       ))
     }
@@ -552,7 +569,8 @@ const crumbs = topic
       const btn = $("[data-show-all]", g);
       btn.hidden = !canClip;
       btn.setAttribute("aria-expanded", String(isOpen));
-      btn.textContent = isOpen ? main.dataset.showFewerLabel : fill(main.dataset.showAllLabel, { n: visible.length });
+      btn.classList.toggle("is-cut", isOpen);
+      $("[data-label]", btn).textContent = isOpen ? main.dataset.showFewerLabel : fill(main.dataset.showAllLabel, { n: visible.length });
     }
 
     // Section counts ignore the section filter itself. Sections with no results disappear.
@@ -653,9 +671,17 @@ const crumbs = topic
     }),
   );
   groups.forEach((g) =>
-    $("[data-show-all]", g).addEventListener("click", () => {
+    $("[data-show-all]", g).addEventListener("click", async () => {
       const key = g.dataset.group;
       const wasOpen = openedGroups.has(key);
+      const btn = $("[data-show-all]", g);
+      if (btn.classList.contains("is-cutting")) return;
+      if (!wasOpen && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        btn.classList.add("is-cutting"); // the scissors go along the line, then the rest falls out
+        await new Promise((done) => setTimeout(done, 650));
+        btn.classList.remove("is-cutting");
+        g.classList.add("is-fresh");
+      }
       if (wasOpen) openedGroups.delete(key);
       else openedGroups.add(key);
       apply();
@@ -717,21 +743,19 @@ const crumbs = topic
     if (ev.target === dialog) dialog.close();
   });
 
-  // Wordmark paint trail on touch screens (mouse uses CSS :hover). touchmove is passive,
-  // so swiping across the wordmark still scrolls the page.
+  // The letters of the name are paper: press one and it turns over, and its other side has another color.
   const mark = $("[data-wordmark]");
   if (mark) {
-    const light = (x: number, y: number) => {
-      const el = document.elementFromPoint(x, y);
-      if (!el || !el.classList.contains("wl")) return;
-      el.classList.add("lit");
-      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("lit")));
-    };
-    const onTouch = (ev: TouchEvent) => {
-      for (const touch of ev.touches) light(touch.clientX, touch.clientY);
-    };
-    mark.addEventListener("touchstart", onTouch, { passive: true });
-    mark.addEventListener("touchmove", onTouch, { passive: true });
+    const letters = $$(".wl", mark);
+    const papers = letters.map((l) => l.style.getPropertyValue("--c"));
+    mark.addEventListener("click", (ev: Event) => {
+      const letter = (ev.target as Element).closest?.(".wl") as HTMLElement | null;
+      if (!letter) return;
+      const next = papers[(papers.indexOf(letter.style.getPropertyValue("--c")) + 1 + Math.floor(Math.random() * 3)) % papers.length];
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return letter.style.setProperty("--c", next);
+      letter.animate({ transform: ["perspective(400px) rotateY(0)", "perspective(400px) rotateY(180deg)"] }, { duration: 420, easing: "ease-in-out" });
+      setTimeout(() => letter.style.setProperty("--c", next), 210); // edge-on
+    });
   }
 
   // "/" focuses search, like on many sites, and "r" rolls the dice (again, while the dialog is open).
@@ -794,6 +818,7 @@ const crumbs = topic
       const drawing = $(`.entry[data-id="${pick.id}"] .saying-art .beads`);
       art.replaceChildren(...(drawing ? [drawing.cloneNode(true)] : []));
       art.dataset.thing = pick.id;
+      art.style.cssText = drawing?.closest(".saying-art").style.cssText ?? "";
       art.href = pick.href;
     }
     literal.textContent = pick.translation ?? "";

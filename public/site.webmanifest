@@ -6,8 +6,8 @@
   "start_url": "/lav-baner/",
   "scope": "/lav-baner/",
   "display": "minimal-ui",
-  "background_color": "#f7eee9",
-  "theme_color": "#f7eee9",
+  "background_color": "#fff3d6",
+  "theme_color": "#fff3d6",
   "icons": [
     {
       "src": "/lav-baner/icon-192.png",

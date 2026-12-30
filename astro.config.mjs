@@ -80,17 +80,24 @@ export default defineConfig({
       fallbacks: ["system-ui", "sans-serif"],
     },
     {
-      // Wordmark + section headings. Handjet, cut down with fontTools to wght 500,
-      // ELGR 1 and the ELSH axis 8-16 (beads -> hearts), Basic Latin + Armenian only.
-      name: "Handjet",
+      // Wordmark and headings: Dzeragir (fonter.am), Armenian capitals that look cut with scissors. Cut down
+      // with fontTools to Armenian, digits and punctuation.
+      name: "Dzeragir",
       cssVariable: "--font-mark",
       provider: fontProviders.local(),
-      options: {
-        variants: [
-          { src: ["./src/assets/fonts/handjet-wordmark.woff2"], weight: 500, style: "normal" },
-        ],
-      },
-      fallbacks: ["monospace"],
+      options: { variants: [{ src: ["./src/assets/fonts/dzeragir.woff2"], weight: 500, style: "normal" }] },
+      fallbacks: [],
+      optimizedFallbacks: false,
+    },
+    {
+      // It has no Latin letters; these keep it company in English headings.
+      name: "Fredoka",
+      cssVariable: "--font-mark-latin",
+      provider: fontProviders.google(),
+      weights: [600],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["system-ui", "sans-serif"],
     },
   ],
 });

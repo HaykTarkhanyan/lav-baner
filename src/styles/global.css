@@ -199,7 +199,7 @@ button {
 /* The one loud thing: the wordmark, stitched from beads. */
 .wordmark {
   margin: clamp(1.5rem, 6vw, 3.5rem) 0 0;
-  font-family: var(--font-mark);
+  font-family: var(--font-mark), var(--font-mark-latin);
   font-weight: 500;
   font-size: clamp(4.75rem, 19vw, 12.5rem);
   line-height: 0.8;
@@ -237,7 +237,7 @@ button {
 }
 .topic-title {
   margin: clamp(1.5rem, 5vw, 2.75rem) 0 0;
-  font-family: var(--font-mark);
+  font-family: var(--font-mark), var(--font-mark-latin);
   font-weight: 500;
   font-size: clamp(3.25rem, 11vw, 6.5rem);
   line-height: 0.9;
@@ -594,7 +594,7 @@ main {
   align-items: center;
   gap: 0.6rem;
   margin: 0 0 1.25rem;
-  font-family: var(--font-mark);
+  font-family: var(--font-mark), var(--font-mark-latin);
   font-weight: 500;
   font-size: clamp(2.25rem, 6vw, 3.25rem);
   line-height: 1;
@@ -1423,7 +1423,7 @@ main {
   --u: 3px;
 }
 .coll-card-title {
-  font-family: var(--font-mark);
+  font-family: var(--font-mark), var(--font-mark-latin);
   font-variation-settings: "ELSH" 8;
   font-size: 1.65rem;
   line-height: 1;
@@ -2307,7 +2307,7 @@ html:not(.js) .share {
   vertical-align: -0.2em;
 }
 
-/* ---------- the machines: a network that learns, a music box (Net.astro, Loom.astro) ---------- */
+/* ---------- the machine: a network that learns (Net.astro) ---------- */
 
 .machine {
   margin-top: 1rem;
@@ -2436,49 +2436,6 @@ html:not(.js) .share {
   font-weight: 700;
 }
 
-.loom-cloth {
-  display: block;
-  width: min(100%, 48rem);
-  border-block: 1px solid var(--line-strong);
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-}
-.loom-holes {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 20%, var(--bg));
-  stroke-width: 0.2;
-  stroke-linecap: round;
-  stroke-dasharray: 0 1;
-}
-.loom-cloth circle {
-  fill: var(--ink);
-}
-.loom-cloth .is-on {
-  fill: var(--bead-red);
-}
-.loom-now {
-  fill: var(--line);
-}
-.loom-cursor {
-  display: none;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 0.12;
-}
-.loom-cloth:focus-visible .loom-cursor {
-  display: inline;
-}
-.loom [data-gift] {
-  margin-bottom: 1rem;
-  font-weight: 700;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .loom-cloth .is-on {
-    transform: translateY(-0.3px);
-  }
-}
-
 /* ---------- the game ---------- */
 
 .play-title {
@@ -2589,7 +2546,7 @@ html:not(.js) .share {
 }
 .play-total {
   margin: 1rem 0 0.25rem;
-  font-family: var(--font-mark);
+  font-family: var(--font-mark), var(--font-mark-latin);
   font-variation-settings: "ELSH" 8;
   font-size: 4.5rem;
   line-height: 1;
@@ -2665,7 +2622,7 @@ html:not(.js) .share {
   left: calc(100% + 0.75rem);
   bottom: 0.5rem;
   margin: 0;
-  font-family: var(--font-mark);
+  font-family: var(--font-mark), var(--font-mark-latin);
   font-variation-settings: "ELSH" 8;
   font-size: clamp(1.75rem, 5vw, 3.25rem);
   line-height: 1;

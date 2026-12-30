@@ -1,9 +1,12 @@
 ---
-// A bead picture from src/beads/*.txt. Decoration by default; give it a `label` when it says something
-// the text around it doesn't. Its size comes from --u, the width of one bead (src/styles/beads.css).
-// --x and --y are where its beads start in its chart: class "beads-over" lays it exactly over another
-// picture drawn on the same grid (snow on the mountain, a hat on the donkey).
-import { getPictures, pathsOf } from "../beads/parse";
+// A picture from src/beads/*.txt, cut out of paper (src/paper/cut.ts). Decoration by default; give it a
+// `label` when it says something the text around it doesn't. Its size comes from --u, the width of one bead of
+// its chart (src/styles/beads.css). --x and --y are where its beads start in its chart: class "beads-over"
+// lays it exactly over another picture drawn on the same grid (snow on the mountain, a hat on the donkey).
+import { getPictures } from "../beads/parse";
+import { colorsOf } from "../paper/colors";
+import { piecesOf } from "../paper/cut";
+import { SUNK, puppetAt } from "../paper/puppet";
 
 interface Props {
   id: string;
@@ -13,24 +16,41 @@ interface Props {
 const { id, class: className, label } = Astro.props;
 const p = getPictures().get(id);
 if (!p) throw new Error(`No bead picture "${id}" in src/beads/*.txt`);
+const { onSheet, onPage } = colorsOf(p);
+const whole = id === "donkey" || id === "donkey-walk";
+const sunk = SUNK[id];
 ---
 
 <svg
-  class:list={["beads", className]}
+  class:list={["beads", className, { "beads--walks": id === "donkey-walk" }]}
   viewBox={`${p.left - 0.5} ${p.top - 0.5} ${p.width} ${p.height}`}
-  style={`--w:${p.width};--h:${p.height};--x:${p.left};--y:${p.top}`}
+  style={`--w:${p.width};--h:${p.height};--x:${p.left};--y:${p.top};--ps:${onSheet};--pp:${onPage}`}
   role={label ? "img" : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : "true"}
   focusable="false"
 >
+  {whole && <Fragment set:html={puppetAt(0, 0)} />}
   {
-    p.layers.map((l) => (
-      <g class={l.motion ? `m m-${l.motion}${l.late ? " late" : ""}` : undefined}>
-        {pathsOf(l).map(({ color, d }) => (
-          <path class={`c-${color}`} d={d} />
-        ))}
-      </g>
-    ))
+    !whole &&
+      p.layers.map((l, i) => (
+        <g class={l.motion ? `m m-${l.motion}${l.late ? " late" : ""}` : undefined}>
+          {sunk?.layer === i ? (
+            <>
+              <clipPath id={`sunk-${id}`}><rect x="-5" y="-30" width="80" height={30 + sunk.ground} /></clipPath>
+              <g clip-path={`url(#sunk-${id})`}><Fragment set:html={puppetAt(0, 0)} /></g>
+            </>
+          ) : l.stamp ? (
+            <Fragment set:html={puppetAt(l.stamp.x, l.stamp.y, l.stamp.flip)} />
+          ) : (
+            piecesOf(l).map(({ color, d }) => (
+              <>
+                {color !== "paper" && <path class="sh" d={d} />}
+                <path class={`c-${color}`} d={d} />
+              </>
+            ))
+          )}
+        </g>
+      ))
   }
 </svg>

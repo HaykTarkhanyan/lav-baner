@@ -39,6 +39,7 @@ export type Motion = (typeof MOTIONS)[number];
 export interface Layer {
   motion?: Motion;
   late?: boolean; // starts half a cycle later, so twins don't move in step
+  stamp?: { source: string; x: number; y: number; flip: boolean }; // a donkey: drawn by hand instead (src/paper)
   beads: { x: number; y: number; color: string }[];
 }
 export interface Picture {
@@ -124,12 +125,13 @@ export function parseCharts(files: { path: string; text: string }[]): Map<string
         beads = beads.map((b) => ({ x: (part.flip ? right - b.x : b.x) + part.x, y: b.y + part.y, color: b.color }));
       }
       if (beads.length === 0) continue;
+      const stamp = part.kind === "stamp" && part.source === "donkey" ? { source: part.source, x: part.x, y: part.y, flip: part.flip } : undefined;
       const last = layers[layers.length - 1];
       // Still parts next to each other are one layer; later beads cover earlier ones.
-      if (last && !last.motion && !part.motion) {
+      if (last && !last.motion && !part.motion && !stamp && !last.stamp) {
         const taken = new Set(beads.map((b) => `${b.x},${b.y}`));
         last.beads = [...last.beads.filter((b) => !taken.has(`${b.x},${b.y}`)), ...beads];
-      } else layers.push({ motion: part.motion, late: part.late || undefined, beads });
+      } else layers.push({ motion: part.motion, late: part.late || undefined, stamp, beads });
     }
     const all = layers.flatMap((l) => l.beads);
     if (all.length === 0) throw new Error(`Bead picture "${id}" has no beads`);

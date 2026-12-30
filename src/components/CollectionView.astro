@@ -7,6 +7,7 @@ import IconSprite from "./IconSprite.astro";
 import CollectionTile from "./CollectionTile.astro";
 import Footer from "./Footer.astro";
 import Net from "./Net.astro";
+import { sheetStyle } from "../paper/sheet";
 import Pic from "./Pic.astro";
 import Topbar from "./Topbar.astro";
 import { UI, collectionPath, entryPath, graphPath, pathFor, titleFit } from "../i18n";
@@ -56,7 +57,7 @@ const crumbs = [
     coll ? (
       <main class="wrap coll-page" id="main">
         <div class="coll-note">
-          <div class="scene" data-play>
+          <div class="scene sheet" style={sheetStyle(`collection-${coll.id}`)} data-play>
             <Pic id={`collection-${coll.id}`} emoji={coll.emoji} />
           </div>
           <p class="coll-kicker">
@@ -96,7 +97,7 @@ const crumbs = [
       </main>
     ) : (
       <main class="wrap" id="main">
-        <div class="scene" data-play>
+        <div class="scene sheet" style={sheetStyle("collections")} data-play>
           <Pic id="collections" emoji="📚" />
         </div>
         <h1 {...titleFit(t.collections)}>{t.collections}</h1>

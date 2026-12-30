@@ -89,6 +89,19 @@ export const UI = {
       asleep: "Right now it is asleep.",
       wings: "They say the master who built Tatev asked for wings, “ta tev”, and flew away.",
     },
+    flake: {
+      open: "Cut a snowflake",
+      how: "This sheet is folded into twelve. Cut pieces out of it, then unfold it.",
+      unfold: "Unfold it",
+      again: "Fold it back",
+      fresh: "New sheet",
+      chance: "Let chance cut",
+      hang: "Hang it up",
+      send: "Copy its link",
+      hung: "Now it hangs from the name on the home page. Only you can see it.",
+      blocked: "It hangs from the name now, until you close the page.",
+      gift: "Somebody cut this snowflake for you.",
+    },
     net: {
       open: "Teach this network",
       text: "A real neural network of 17 numbers, random at the start. It has to say 1 when exactly one of its two inputs is 1.",
@@ -101,19 +114,6 @@ export const UI = {
       stuck: "It got stuck. That happens with an unlucky start: let it forget and try again.",
       forget: "Forget everything",
       legend: "Blue is a positive number, red a negative one. The thicker the thread, the stronger the link.",
-    },
-    loom: {
-      open: "Play Ararat",
-      text: "Every bead is a note: time runs from left to right, high notes are at the top. Press to add a bead or take one off.",
-      gift: "Somebody stitched this tune for you. Press Play.",
-      keys: "Music box. The arrow keys move, Enter adds a bead or takes one off.",
-      play: "Play",
-      stop: "Stop",
-      ararat: "Ararat",
-      donkey: "The donkey",
-      carpet: "A carpet",
-      empty: "Empty",
-      copy: "Copy the link to this tune",
     },
     graphSend: "Send the donkey here",
     graphStands: "The donkey is here.",
@@ -285,6 +285,19 @@ export const UI = {
       asleep: "Հիմա քնած է։",
       wings: "Ասում են՝ Տաթևը կառուցած վարպետը խնդրել է՝ «տա՛ թև», ու թռել-գնացել է։",
     },
+    flake: {
+      open: "Կտրեք ձեր փաթիլը",
+      how: "Այս թերթը ծալված է տասներկու տակ։ Կտորներ կտրեք դրանից, հետո բացեք։",
+      unfold: "Բացել",
+      again: "Նորից ծալել",
+      fresh: "Նոր թերթ",
+      chance: "Թող բախտը կտրի",
+      hang: "Կախել",
+      send: "Պատճենել հղումը",
+      hung: "Հիմա կախված է գլխավոր էջի անունից։ Միայն դուք եք այն տեսնում։",
+      blocked: "Հիմա կախված է անունից, մինչև էջը փակեք։",
+      gift: "Այս փաթիլը ձեզ համար են կտրել։",
+    },
     net: {
       open: "Սովորեցրեք այս ցանցին",
       text: "Իսկական նեյրոնային ցանց է՝ 17 թիվ, որոնք սկզբում պատահական են։ Պետք է ասի 1, երբ երկու մուտքերից ճիշտ մեկն է 1։",
@@ -297,19 +310,6 @@ export const UI = {
       stuck: "Խրվեց։ Անհաջող սկզբի դեպքում պատահում է. ջնջեք սովորածը և նորից փորձեք։",
       forget: "Մոռանալ ամեն ինչ",
       legend: "Կապույտը դրական թիվ է, կարմիրը՝ բացասական։ Որքան հաստ է թելը, այնքան ուժեղ է կապը։",
-    },
-    loom: {
-      open: "Նվագել Արարատը",
-      text: "Ամեն ուլունքը մի նոտա է. ժամանակը գնում է ձախից աջ, բարձր նոտաները վերևում են։ Սեղմեք՝ ուլունք ավելացնելու կամ հանելու համար։",
-      gift: "Այս մեղեդին ձեզ համար են կարել։ Սեղմեք «Նվագել»։",
-      keys: "Երաժշտական տուփ։ Սլաքներով տեղաշարժվեք, Enter-ով ավելացրեք կամ հանեք ուլունք։",
-      play: "Նվագել",
-      stop: "Կանգնեցնել",
-      ararat: "Արարատ",
-      donkey: "Էշ",
-      carpet: "Գորգ",
-      empty: "Դատարկել",
-      copy: "Պատճենել մեղեդու հղումը",
     },
     graphSend: "Ուղարկել էշին այստեղ",
     graphStands: "Էշն այստեղ է։",
@@ -440,7 +440,7 @@ export function entryPath(lang: Lang, id: string): string {
 // For a page's big title: how long its longest word is, so the CSS can fit it on a phone in one piece.
 export function titleFit(title: string): { class: string; style: string } {
   const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
-  return { class: longest > 7 ? "topic-title topic-title--long" : "topic-title", style: `--longest:${longest}` };
+  return { class: longest > 5 ? "topic-title topic-title--long" : "topic-title", style: `--longest:${longest}` };
 }
 export const playPath = (lang: Lang) => `${pathFor(lang)}play/`;
 

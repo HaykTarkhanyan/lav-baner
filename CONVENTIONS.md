@@ -13,10 +13,12 @@
 - **Links:** `src/data/links.txt`, one group per line with a `# note` saying why. Link only real relations (same creator, a dub or translation of, same organization); shared topics alone are not a link. Edit with `npm run link / unlink`.
 - **Collections:** `src/data/collections.yaml`. Prefer a `match` rule when the collection is "everything of a kind", an `items` list when order or taste matters. Notes link entries with `[[id]]`; in Armenian, put the ending inside a label (`[[banakan|Բանականը]]`) instead of after the link.
 - **Bead pictures:** `src/beads/sayings.txt` (id = the entry's id) and `scenes.txt` (`section-<key>`, `topic-<key>`, `collection-<id>`). Ink only, plus one color on the thing the picture is about. The first frame has to work on its own, since that is what most people see. Look at it with `npm run beads -- <id>`, in `--dark` too. A saying without a picture is fine; it just shows its words.
+- **Cut paper:** pictures are still drawn as charts; `src/paper/cut.ts` turns them into paper by itself. Colors come from `src/paper/colors.ts` (a sheet and an ink per picture, never the color the picture is about). Everything that is only about the look lives in `src/styles/paper.css`. After changing the bird, run `node scripts/icons.mjs`.
+- **Headings are set in Dzeragir** (Armenian only) with Fredoka for Latin. Check «ու» in every new Armenian font (`_learnings/`).
 - **Intros:** every section and topic has a title and a line in `src/data/intros.yaml`. Quote a value that contains `: `.
-- **Moving things:** only on hover, focus or arrival, always behind `prefers-reduced-motion: no-preference`, by whole beads (`steps()`).
+- **Moving things:** only on hover, focus or arrival, always behind `prefers-reduced-motion: no-preference`. Parts of a picture move by whole beads of its chart (`steps()`); sheets, letters and scenery move like paper.
 - **Scenes and surprises:** the joke is made of the saying, not of an effect. One good place each. Nothing covers text unless somebody pressed something, and what comes by itself comes once a visit. Look at stills of a scene before keeping it.
-- **Sound** only on the music page, and only after somebody pressed something.
+- **No sound, anywhere on the site** (Aik, 2026-12-31). Not after a press either.
 - **While working, look at pages with `npx astro dev`** and do the full build once at the end: it draws 381 pages. The build does not check types, so open every changed page in a browser before pushing.
 - **Letters inside the pictures** are traced from a font, never drawn from memory.
 - **Design variants go on a branch, never on `main`:** pushing `main` deploys, and briefing sessions push `main` too, so unpicked variants would go live. Work in a separate worktree folder so the main checkout stays on `main`. (2026-12-05)

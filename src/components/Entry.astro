@@ -8,6 +8,7 @@ import { logoFor } from "../logos";
 import { displayName, quoted, unbroken, type Coll, type Item } from "../relations";
 import { getPictures } from "../beads/parse";
 import Beads from "./Beads.astro";
+import { sheetStyle } from "../paper/sheet";
 import Pic from "./Pic.astro";
 import ShareButton from "./ShareButton.astro";
 
@@ -80,7 +81,7 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
     isSaying || isWord ? (
       <>
         {picture && (
-          <a class="saying-art" href={entryPath(lang, item.id)} tabindex="-1" aria-hidden="true" data-thing={item.id}>
+          <a class="saying-art sheet" style={sheetStyle(item.id)} href={entryPath(lang, item.id)} tabindex="-1" aria-hidden="true" data-thing={item.id}>
             <Beads id={item.id} />
           </a>
         )}
@@ -104,7 +105,7 @@ const latinText = latinize([item.name_hy, item.text].filter(Boolean).join(" "));
               data-thing={item.id}
             />
           ) : (
-            <span class:list={["logo", "logo--drawn", { "logo--poster": isFilm }]} aria-hidden="true" data-thing={item.id}>
+            <span style={sheetStyle(`section-${item.section}`)} class:list={["logo", "logo--drawn", "sheet", { "logo--poster": isFilm }]} aria-hidden="true" data-thing={item.id}>
               <Pic id={`section-${item.section}`} emoji={SECTIONS[item.section].emoji} />
             </span>
           )}

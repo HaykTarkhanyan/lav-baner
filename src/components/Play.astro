@@ -7,6 +7,7 @@ import Footer from "./Footer.astro";
 import Topbar from "./Topbar.astro";
 import { UI, absoluteUrl, entryPath, playPath, sectionPath } from "../i18n";
 import { getPictures } from "../beads/parse";
+import { sheetStyle } from "../paper/sheet";
 import { getRelations, quoted } from "../relations";
 import { isSayable, romanize } from "../romanize";
 import type { Lang } from "../taxonomy";
@@ -75,7 +76,7 @@ for (const [, id] of VERDICTS) if (!sayings.some((s) => s.id === id)) throw new 
         <a class="chip" href={sectionPath(lang, "sayings")}>{t.playAll}</a>
       </p>
     </div>
-    {sayings.map((s) => <template data-picture={s.id}><Beads id={s.id} /></template>)}
+    {sayings.map((s) => <template data-picture={s.id}><div class="play-sheet sheet" style={sheetStyle(s.id)}><Beads id={s.id} /></div></template>)}
     <script type="application/json" data-sayings set:html={JSON.stringify(sayings).replace(/</g, "\\u003c")} />
     <script type="application/json" data-words set:html={JSON.stringify({ yes: t.playYes, no: t.playNo, next: t.next, title: t.play, picture: t.play })} />
   </main>
