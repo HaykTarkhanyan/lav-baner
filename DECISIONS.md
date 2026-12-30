@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 41. A cut-paper look, on trial on the branch `cut-paper`
+
+- **Date / status:** 2026-12-31, trial (Aik about the five styles: "I like cut paper, it's quite colorful and nice, and also the line is nicely animated, some manuscript things are also nice")
+- **Decision:** the whole site in cut paper. A program cuts the existing bead charts into pieces of paper (`src/paper/cut.ts`), so every picture, movement and scene keeps working and new ones are still drawn as charts. The donkey is a hand-drawn puppet with jointed legs (`src/paper/puppet.ts`). From the one-line style: a red thread that lays itself under the titles, and behind the donkey on its walk. From the manuscripts: the Լ of the name is a bird, and a saying's own page has a border of lozenges. The look is one stylesheet, `src/styles/paper.css`.
+- **Why:** redrawing 167 charts by hand would take many rounds; cutting them takes a second, and the few that deserve it can be drawn by hand later.
+- **What it costs:** the home page is 119 KB instead of 90 KB (zipped). The headings' font has no Latin letters, so English headings use a second one (Fredoka).
+- **Not done in the trial:** share images, the icon and the logo in search results still show beads; the wall of the game has no colored sheet.
+- **What would change this:** Aik keeps the dots; then the branch goes.
+
 ## 40. The donkey walks to Tatev; nothing on the site is about Munich any more
 
 - **Date / status:** 2026-12-31, active (Aik: "remove munich stuff"; Tatev is Claude's pick)

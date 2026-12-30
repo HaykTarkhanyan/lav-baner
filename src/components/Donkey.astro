@@ -68,7 +68,15 @@ const t = UI[lang];
       at = spot(still ? way.part : last);
     }
 
+    // It leaves a red thread behind it, all the way from Yerevan.
+    const lay = (x: number, ms: number) => {
+      if (!way) return;
+      const yard = road.closest<HTMLElement>("[data-skyline]")!;
+      yard.style.setProperty("--laying", `${ms}ms`);
+      yard.style.setProperty("--walked", ((x + donkey.offsetWidth / 2) / road.clientWidth).toFixed(4));
+    };
     const place = () => {
+      lay(at, 0);
       donkey.style.transform = `translateX(${way ? at : far ? end() : 0}px)`;
       donkey.classList.toggle("faces-left", far);
     };
@@ -99,9 +107,11 @@ const t = UI[lang];
       const steps = Math.max(1, Math.round(Math.abs(to - from) / bead));
       donkey.classList.toggle("faces-left", far);
       donkey.classList.add("alive", "is-walking");
+      const ms = (steps / Number(road.dataset.speed)) * 1000;
+      lay(to, ms);
       walk = donkey.animate(
         { transform: [`translateX(${from}px)`, `translateX(${to}px)`] },
-        { duration: (steps / Number(road.dataset.speed)) * 1000, easing: `steps(${steps}, end)`, fill: "forwards" },
+        { duration: ms, easing: `steps(${steps}, end)`, fill: "forwards" },
       );
       walk.onfinish = () => {
         donkey.classList.remove("alive", "is-walking");

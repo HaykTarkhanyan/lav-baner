@@ -1,0 +1,434 @@
+/* The cut-paper look. Loaded after global.css and beads.css, and only says what is different: the colors, the
+   pieces instead of beads, the colored sheets behind pictures, the red thread, and the bird. */
+
+:root {
+  --bg: #fff3d6;
+  --ink: #27213f;
+  --muted: #6c5f78;
+  --line: rgb(39 33 63 / 0.14);
+  --line-strong: rgb(39 33 63 / 0.3);
+  --accent: #bf2f2c;
+  --flag-red: #cf3a35;
+  --flag-blue: #3f63b5;
+  --flag-apricot: #f5a623;
+  --bead-red: #cf3a35;
+  --bead-blue: #3f63b5;
+  --bead-green: #4f9152;
+  --bead-pink: #f0a08a;
+  --bead-brown: #7a4a2b;
+  --bead-stone: #7d86cc;
+  --bead-snow: #fffdf5;
+  --bead-teal: #2f9296;
+  --thread: #cf3a35;
+  --ground: #e8703a;
+  --shade: rgb(26 16 48 / 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #211c3a;
+    --ink: #fff3d6;
+    --muted: #b9adcb;
+    --line: rgb(255 243 214 / 0.16);
+    --line-strong: rgb(255 243 214 / 0.34);
+    --accent: #ff9a7a;
+    --flag-blue: #6a8be0;
+    --bead-red: #e2574c;
+    --bead-blue: #5b80d6;
+    --bead-green: #67ac69;
+    --bead-pink: #f0a08a;
+    --bead-brown: #a8714a;
+    --bead-stone: #7d86cc;
+    --bead-snow: #fffdf5;
+    --thread: #ff7a66;
+    --ground: #c9572a;
+    --shade: rgb(8 4 20 / 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #211c3a;
+  --ink: #fff3d6;
+  --muted: #b9adcb;
+  --line: rgb(255 243 214 / 0.16);
+  --line-strong: rgb(255 243 214 / 0.34);
+  --accent: #ff9a7a;
+  --flag-blue: #6a8be0;
+  --bead-red: #e2574c;
+  --bead-blue: #5b80d6;
+  --bead-green: #67ac69;
+  --bead-pink: #f0a08a;
+  --bead-brown: #a8714a;
+  --bead-stone: #7d86cc;
+  --bead-snow: #fffdf5;
+  --thread: #ff7a66;
+  --ground: #c9572a;
+  --shade: rgb(8 4 20 / 0.5);
+}
+
+/* ---------- pieces instead of beads ---------- */
+
+.beads:not(.sky-moon) {
+  --piece: var(--pp);
+  --behind: var(--bg);
+  & path {
+    stroke: none;
+    fill: var(--c);
+    fill-rule: evenodd;
+  }
+  & .sh {
+    fill: var(--shade);
+    transform: translate(0.16px, 0.32px);
+  }
+  & .c-ink { --c: var(--piece); }
+  & .c-soft { --c: color-mix(in srgb, var(--piece) 55%, #fffdf5); }
+  & .c-faint { --c: color-mix(in srgb, var(--piece) 22%, #fffdf5); }
+  & .c-ink-light { --c: color-mix(in srgb, var(--piece) 86%, #fff); }
+  & .c-ink-dark { --c: color-mix(in srgb, var(--piece) 74%, #150f33); }
+  & .c-paper { --c: var(--behind); stroke: none; }
+}
+:is(.beads, .bird) {
+  & .c-red { --c: var(--bead-red); }
+  & .c-apricot { --c: #f5bd3c; }
+  & .c-blue { --c: var(--bead-blue); }
+  & .c-green { --c: var(--bead-green); }
+  & .c-pink { --c: var(--bead-pink); }
+  & .c-brown { --c: var(--bead-brown); }
+  & .c-stone { --c: var(--bead-stone); }
+  & .c-snow { --c: var(--bead-snow); }
+  & .c-black { --c: #27213f; fill: var(--c); }
+}
+.beads:not(.sky-moon) .c-blue { --c: var(--bead-teal); }
+.puppet .sh {
+  transform: translate(1.2px, 2.4px);
+}
+.puppet circle {
+  fill: #27213f;
+}
+.rocket .beads .c-apricot { --c: var(--fire); }
+
+/* the puppet walks on its pins */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.alive .beads--walks, .sheet:hover) .pin,
+  .is-walking .pin {
+    animation: pin 0.42s ease-in-out infinite alternate;
+  }
+  :is(.alive .beads--walks, .sheet:hover) :is(.pin-front, .pin-back-far),
+  .is-walking :is(.pin-front, .pin-back-far) {
+    animation-direction: alternate-reverse;
+  }
+  @keyframes pin {
+    from { transform: rotate(-13deg); }
+    to { transform: rotate(13deg); }
+  }
+}
+
+/* ---------- sheets: a picture is glued on a piece of colored paper ---------- */
+
+.sheet {
+  position: relative;
+  isolation: isolate;
+  & .beads:not(.sky-moon) {
+    --piece: var(--ps);
+    --behind: var(--sheet);
+  }
+}
+.sheet::before,
+.sheet.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  background: linear-gradient(to top, color-mix(in srgb, var(--sheet) 80%, #6b2f12) var(--floor, 0.9rem), var(--sheet) calc(var(--floor, 0.9rem) + 0.5px));
+  clip-path: polygon(0.3% 1.2%, 34% 0, 71% 1.6%, 99.6% 0.2%, 99.1% 46%, 100% 98.6%, 62% 100%, 27% 98.7%, 0 99.8%, 0.7% 52%);
+}
+.sheet.sheet::after,
+.entry[data-armenian="1"] .sheet.sheet::after {
+  z-index: -2;
+  background: var(--shade);
+  translate: 1.5px 3px;
+}
+.entry:hover .sheet.sheet::after {
+  width: auto;
+}
+.saying-art.sheet {
+  justify-content: center;
+  height: 8.25rem;
+  padding-bottom: 0.55rem;
+  border: 0;
+}
+.saying-day-art.sheet {
+  justify-content: center;
+  padding: 1.6rem 1.5rem 0.6rem;
+  border: 0;
+  --floor: 1.1rem;
+}
+.scene.sheet {
+  padding: 1.1rem 1.4rem 0.6rem;
+  border: 0;
+}
+.ep-art.sheet {
+  padding: 2.75rem 3rem 1.6rem;
+  border: 0;
+  --floor: 2.4rem;
+}
+.coll-card-pic.sheet {
+  justify-content: center;
+  height: 5.5rem;
+  margin: -1.1rem -1.1rem 0.9rem;
+  padding-bottom: 0.45rem;
+  --floor: 0.75rem;
+}
+.logo--drawn.sheet {
+  border-radius: 4px;
+  background: none;
+  overflow: visible;
+  --floor: 0px;
+}
+.sheet:is(.saying-art, .coll-card-pic, .saying-day-art)::before {
+  transition: rotate 0.25s;
+}
+:is(.entry, .coll-card, .saying-day):hover .sheet::before {
+  rotate: -0.7deg;
+}
+
+/* From the manuscripts: a saying's own page has a border of lozenges around its picture. */
+.ep-art.sheet::before {
+  border: 15px solid var(--bead-blue);
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45' height='45'%3E%3Crect width='45' height='45' fill='%232f4f9f'/%3E%3Cg stroke='%23fff6e2' stroke-width='.8'%3E%3Cg fill='%23f5bd3c'%3E%3Cpath d='M22.5 2l6 5.5-6 5.5-6-5.5zM22.5 32l6 5.5-6 5.5-6-5.5z'/%3E%3C/g%3E%3Cg fill='%23e2574c'%3E%3Cpath d='M7.500 16.500l5.500 6-5.500 6-5.500-6zM37.500 16.500l5.500 6-5.500 6-5.500-6z'/%3E%3C/g%3E%3Cg fill='%23f5bd3c'%3E%3Crect x='2' y='2' width='11' height='11'/%3E%3Crect x='32' y='2' width='11' height='11'/%3E%3Crect x='2' y='32' width='11' height='11'/%3E%3Crect x='32' y='32' width='11' height='11'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23fff6e2'%3E%3Ccircle cx='22.500' cy='7.500' r='1.300'/%3E%3Ccircle cx='22.500' cy='37.500' r='1.300'/%3E%3Ccircle cx='7.500' cy='22.500' r='1.300'/%3E%3Ccircle cx='37.500' cy='22.500' r='1.300'/%3E%3C/g%3E%3Cg fill='%23b8292f'%3E%3Ccircle cx='7.500' cy='7.500' r='2.600'/%3E%3Ccircle cx='37.500' cy='7.500' r='2.600'/%3E%3Ccircle cx='7.500' cy='37.500' r='2.600'/%3E%3Ccircle cx='37.500' cy='37.500' r='2.600'/%3E%3C/g%3E%3C/svg%3E") 15 / 15px round;
+  background-clip: padding-box;
+  clip-path: none;
+}
+.ep-art.sheet::after {
+  clip-path: none;
+}
+
+/* ---------- the name: a bird, then letters cut out one by one ---------- */
+
+.wordmark,
+.topic-title,
+.group-title {
+  font-weight: 600;
+}
+.wordmark {
+  font-size: min(10rem, 15.2vw);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  word-spacing: -0.28em;
+  white-space: nowrap;
+  padding-bottom: 0.06em;
+}
+.wordmark .wl {
+  color: var(--c);
+  filter: drop-shadow(1.5px 3px 0 var(--shade));
+  transition: rotate 0.25s, translate 0.25s;
+}
+.wordmark .wl:nth-child(odd) { rotate: -3deg; }
+.wordmark .wl:nth-child(3n) { rotate: 4deg; }
+.wordmark .wl:hover { rotate: 0deg; translate: 0 -0.05em; color: var(--c); }
+.bird {
+  display: inline-block;
+  height: 1.02em;
+  margin-right: -0.06em;
+  vertical-align: -0.17em;
+  overflow: visible;
+  & path { fill: var(--c); }
+  & .sh { --c: var(--shade); transform: translate(2px, 4px); }
+  & circle { fill: var(--c); }
+  & :is(.bird-legs, .bird-crest) { fill: none; stroke: var(--bead-red); stroke-width: 2.8; stroke-linecap: round; }
+}
+.bird-head {
+  transform-box: fill-box;
+  transform-origin: 70% 85%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bird-head { transition: transform 0.35s ease-in-out; }
+  .wordmark:hover .bird-head { transform: rotate(17deg); }
+}
+.wordmark.wordmark--small {
+  display: inline-flex;
+  align-items: flex-end;
+  font-size: 1.75rem;
+  & .bird { height: 1.5em; margin-right: 0; }
+  & i { font-style: normal; color: var(--bead-red); }
+  & i:nth-of-type(3n + 1) { color: var(--bead-blue); }
+  & i:nth-of-type(3n + 2) { color: var(--bead-green); }
+}
+@media (max-width: 34rem) {
+  .wordmark.wordmark--small { font-size: 1.3rem; }
+  .masthead--topic .topbar { gap: 0.8rem; }
+}
+.topic-title {
+  font-size: clamp(2.5rem, 7.4vw, 4.75rem);
+  line-height: 1;
+  color: var(--accent);
+}
+@media (max-width: 40rem) {
+  .topic-title--long {
+    font-size: min(2.6rem, calc((100vw - 2 * var(--gutter)) / (var(--longest) * 0.78)));
+  }
+}
+.group-title {
+  position: relative;
+  flex-wrap: wrap;
+  padding-bottom: 0.85rem;
+  font-size: clamp(1.6rem, 4.4vw, 2.5rem);
+  color: var(--accent);
+}
+.group-pic {
+  --u: calc(1.55em / 17);
+}
+
+/* ---------- the red thread ---------- */
+
+.group-title::after,
+.thread {
+  content: "";
+  position: absolute;
+  height: 9px;
+  background: var(--thread);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9'%3E%3Cpath d='M0 4.500C10 1 20 1 30 4.500S50 8 60 4.500 80 1.500 90 4.500 110 8 120 4.500' fill='none' stroke='%23000' stroke-width='2.200'/%3E%3C/svg%3E") 0 50% / 120px 9px repeat-x;
+}
+.group-title::after {
+  left: 0;
+  bottom: 0;
+  width: min(100%, 34rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .group-title::after {
+      animation: lay linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 32%;
+    }
+  }
+  @keyframes lay {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+}
+/* pointing at a card lays a thread along its line */
+.entry::before,
+.entry[data-armenian="1"]::before {
+  top: -5px;
+  height: 9px;
+  background: var(--thread);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9'%3E%3Cpath d='M0 4.500C10 1 20 1 30 4.500S50 8 60 4.500 80 1.500 90 4.500 110 8 120 4.500' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 50% / 120px 9px repeat-x;
+}
+@media (hover: hover) {
+  .entry:hover::before {
+    transition: width 0.8s ease-in-out;
+  }
+}
+
+/* ---------- controls: strips of paper instead of pills ---------- */
+
+.chip,
+.suggest,
+.origin,
+.origin button,
+.topic,
+.topic-more,
+.play-option {
+  border-radius: 5px;
+}
+.suggest {
+  border: 0;
+  background: var(--bead-red);
+  color: #fffdf5;
+  box-shadow: 1.5px 3px 0 var(--shade);
+  rotate: -1deg;
+}
+.suggest:hover {
+  background: #a92825;
+  color: #fffdf5;
+}
+.chip--solid,
+.chip[aria-current="true"] {
+  background: var(--bead-blue);
+  border-color: var(--bead-blue);
+  color: #fffdf5;
+}
+.coll-card-title {
+  font-size: 1.1875rem;
+  line-height: 1.15;
+}
+.hero--saying .saying-day {
+  margin-top: 0.75rem;
+}
+.coll-card {
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 60%, #fffdf5);
+  box-shadow: 1.5px 3px 0 var(--shade);
+}
+:root[data-theme="dark"] .coll-card {
+  background: color-mix(in srgb, var(--bg) 88%, #fff);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .coll-card {
+    background: color-mix(in srgb, var(--bg) 88%, #fff);
+  }
+}
+
+/* ---------- the footer: hills, a field, and the thread the donkey leaves behind ---------- */
+
+.skyline {
+  isolation: isolate;
+}
+.skyline::after {
+  display: none;
+}
+.hills {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 3.1rem;
+  translate: -50% 0;
+  & path { fill: #f2a544; }
+}
+:root[data-theme="dark"] .hills path { fill: #8a4f7d; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hills path { fill: #8a4f7d; }
+}
+.footer {
+  background: linear-gradient(transparent 7.6rem, var(--ground) 7.6rem);
+}
+.field {
+  display: block;
+  width: 100%;
+  height: 1.1rem;
+  background: var(--ground);
+  & path { fill: var(--bead-green); }
+}
+.footer-text {
+  padding-block: 1.1rem 1.75rem;
+  color: #27213f;
+  & a:hover { color: #fffdf5; }
+}
+.thread {
+  z-index: 0;
+  left: var(--from);
+  bottom: -8px;
+  width: calc(var(--walked, 0) * (var(--to) - var(--from)));
+  height: 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .thread {
+    transition: width var(--laying, 0ms) linear;
+  }
+}
+.way {
+  opacity: 1;
+  & .beads {
+    --u: clamp(1.8px, 0.26vw, 2.6px);
+  }
+}
+.donkey .beads {
+  --u: clamp(1.7px, 0.3vw, 2.6px);
+}
+.donkey-load {
+  translate: calc(3.4 * var(--u)) calc(-2.4 * var(--u));
+}

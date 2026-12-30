@@ -9,6 +9,7 @@ import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
 import Loom from "./Loom.astro";
 import Beads from "./Beads.astro";
+import Bird from "./Bird.astro";
 import Pic from "./Pic.astro";
 import Topbar from "./Topbar.astro";
 import ViewSwitch from "./ViewSwitch.astro";
@@ -27,6 +28,7 @@ import { readPickIds } from "../hidden";
 import { byNewest, displayName, getRelations, quoted, unbroken } from "../relations";
 import { sectionIntro, topicIntro } from "../intros";
 import { getPictures } from "../beads/parse";
+import { sheetStyle } from "../paper/sheet";
 
 interface Props {
   lang: Lang;
@@ -139,9 +141,9 @@ const topicLinks = TOPIC_KEYS.map((k) => ({
 
 // Wordmark letters, colored red / blue / apricot in turn, counting letters only (not the space):
 // լ red, ա blue, վ apricot, բ red, ...
-const FLAG = ["var(--flag-red)", "var(--flag-blue)", "var(--flag-apricot)"];
+const FLAG = ["var(--bead-blue)", "var(--bead-red)", "var(--bead-green)", "var(--flag-apricot)", "var(--bead-teal)", "var(--bead-stone)", "var(--bead-red)", "var(--bead-blue)"];
 let letterIndex = 0;
-const wordmark = "լավ բաներ".split(" ").map((word) => [...word].map((ch) => ({ ch, color: FLAG[letterIndex++ % 3] })));
+const wordmark = "լավ բաներ".split(" ").map((word) => [...word].map((ch) => ({ ch, color: FLAG[letterIndex++ % FLAG.length] })));
 
 const listItems = items.map((i) => ({ name: displayName(i, lang), path: entryPath(lang, i.id) }));
 const crumbs = topic
@@ -169,7 +171,7 @@ const crumbs = topic
       topic || section ? (
         <>
           {topic !== "donkey" && getPictures().has(topic ? `topic-${topic}` : `section-${section}`) && (
-            <div class="scene" data-play>
+            <div class="scene sheet" style={sheetStyle(topic ? `topic-${topic}` : `section-${section}`)} data-play>
               <Beads id={topic ? `topic-${topic}` : `section-${section}`} />
             </div>
           )}
@@ -194,7 +196,7 @@ const crumbs = topic
                 wordmark.map((word, w) => (
                   <>
                     {w > 0 && " "}
-                    {word.map((l) => <span class="wl" style={`--c: ${l.color}`}>{l.ch}</span>)}
+                    {word.map((l, i) => (w === 0 && i === 0 ? <Bird /> : <span class="wl" style={`--c: ${l.color}`}>{l.ch}</span>))}
                   </>
                 ))
               }
@@ -206,7 +208,7 @@ const crumbs = topic
           </div>
           {saying && (
             <aside class="saying-day" aria-label={t.sayingOfTheDay} data-play>
-              <a class="saying-day-art" href={saying.href} tabindex="-1" aria-hidden="true" data-saying-art data-thing={saying.id}>
+              <a class="saying-day-art sheet" style={sheetStyle(saying.id)} href={saying.href} tabindex="-1" aria-hidden="true" data-saying-art data-thing={saying.id}>
                 {getPictures().has(saying.id) && <Beads id={saying.id} />}
               </a>
               <p class="saying-day-label">{t.sayingOfTheDay}</p>
@@ -794,6 +796,7 @@ const crumbs = topic
       const drawing = $(`.entry[data-id="${pick.id}"] .saying-art .beads`);
       art.replaceChildren(...(drawing ? [drawing.cloneNode(true)] : []));
       art.dataset.thing = pick.id;
+      art.style.cssText = drawing?.closest(".saying-art").style.cssText ?? "";
       art.href = pick.href;
     }
     literal.textContent = pick.translation ?? "";

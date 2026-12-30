@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import "../styles/global.css";
 import "../styles/beads.css";
+import "../styles/paper.css";
 import { SITE, UI, absoluteUrl, pathFor } from "../i18n";
 import { lastChanged } from "../lastmod.mjs";
 import type { Lang } from "../taxonomy";
@@ -147,6 +148,7 @@ const jsonLd = {
 
     <Font cssVariable="--font-body" preload={[{ weight: "400", subset: lang === "hy" ? "armenian" : "latin" }]} />
     <Font cssVariable="--font-mark" preload />
+    <Font cssVariable="--font-mark-latin" preload={lang === "en"} />
 
     {!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>

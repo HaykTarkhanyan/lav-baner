@@ -4,6 +4,7 @@
 import { UI, collectionPath } from "../i18n";
 import type { Coll } from "../relations";
 import type { Lang } from "../taxonomy";
+import { sheetStyle } from "../paper/sheet";
 import Pic from "./Pic.astro";
 
 interface Props {
@@ -15,7 +16,7 @@ const t = UI[lang];
 ---
 
 <a class="coll-card" href={collectionPath(lang, coll.id)}>
-  <span class="coll-card-pic"><Pic id={`collection-${coll.id}`} emoji={coll.emoji} /></span>
+  <span class="coll-card-pic sheet" style={sheetStyle(`collection-${coll.id}`)}><Pic id={`collection-${coll.id}`} emoji={coll.emoji} /></span>
   <span class="coll-card-title">{coll.title[lang]}</span>
   <span class="coll-card-count">{t.topicCount(coll.members.length)}</span>
   <span class="coll-card-summary">{coll.summary[lang]}</span>
