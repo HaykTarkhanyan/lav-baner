@@ -1,20 +1,32 @@
-title = "lav-baner: five styles without dots, Armenian as the default, the donkey walks to Tatev, a cut-paper trial"
+title = "lav-baner: Armenian as the default, the donkey walks to Tatev, the whole site in cut paper, no sound"
 date = "2026-12-31"
 time = "00:45"
 session_id = "953a8947-879e-41c2-b134-b8558d57db22"
-areas = ["_private/style_lab/", "src/pages/", "src/{journey,skyline,holidays,i18n}.ts", "src/beads/", "branch cut-paper"]
+areas = ["src/paper/", "src/styles/paper.css", "src/pages/", "src/{journey,skyline,holidays,i18n,share}.ts", "src/beads/", "src/components/", "docs", "_private/style_lab/"]
 
 done = [
-  "Aik: 'maybe we try something different from dot art as experiment' -> five styles on one local page",
-  "Aik: 'remove munich stuff' -> Tatev, Sevan, Selim, Zorats Karer, Aragats; the legend of the wings",
-  "Aik: 'make Armenian the default language' -> Armenian at the root, English under /en/, 190 old addresses lead on",
-  "Aik liked cut paper, the animated line and some manuscript things -> the whole site as a trial on the branch cut-paper",
-  "Aik: 'yes; and put some more creativity into it' -> pop-up footer, scissors, torn night sheet, paper snowflakes, colored tabs, share pictures and icon in paper; merged into main",
+  "Aik: 'maybe we try something different from dot art as experiment' -> five styles on one local page (_private/style_lab/index.html)",
+  "Aik: 'remove munich stuff' -> the footer runs from Ararat to Tatev, past Aragats, Sevan, Selim and Zorats Karer; the legend of the wings (DECISIONS #40)",
+  "Aik: 'make Armenian the default language' -> Armenian at the root, English under /en/, 190 old /hy/ addresses lead on (#39)",
+  "Aik liked cut paper, the animated line and some manuscript things -> the whole site in cut paper, cut from the bead charts by a program; hand-drawn puppet donkey, red thread, bird letter, lozenge frames (#41)",
+  "Aik: 'yes; and put some more creativity into it' -> pop-up footer, scissors on 'Show all', torn night sheet, paper snowflakes in winter, letters that turn over, section tabs on one row, share pictures and icon in paper (#42)",
+  "Aik: 'don't do sound stuff anywhere at all' -> the music box is gone, no sound is a rule now (#43, CONVENTIONS)",
+  "Phone titles fitted to the wider letters: 300 checks on our own pages, none breaks inside a word",
+  "Live and checked: deploy of 5e8ea20 succeeded, pages answer, no audio code in the scripts of the home and music pages",
 ]
-pending = ["Aik: read the snowflake's Armenian", "Aik: read the new Armenian line about Tatev (DEFERRED_TODO.md)"]
-next = ["Hand-drawn versions of the pictures that deserve it (DEFERRED_TODO.md)"]
-files = ["src/journey.ts", "src/skyline.ts", "src/pages/hy/[...path].astro", "src/beads/scenes.txt", "src/beads/footer.txt"]
-commits = ["6ee3fcb", "f150e61", "branch cut-paper"]
+pending = [
+  "Aik: read the new Armenian: the snowflake (flake), Tatev's legend (way.wings), the network and the graph's donkey (DEFERRED_TODO.md)",
+  "The root page hayktarkhanyan.github.io still has the bead letter as its icon",
+]
+next = [
+  "Hand-drawn versions of the pictures that deserve one: red cow, Tatev, Ararat, the man who pulls",
+  "New Year fireworks over the footer at 00:00 Yerevan time in the night to 1 January",
+]
+files = ["src/paper/{cut,colors,puppet,bird,still,sheet}.ts", "src/styles/paper.css", "src/components/{Beads,Bird,Flake}.astro", "src/machines/flake.ts", "src/share.ts", "scripts/icons.mjs", "src/journey.ts", "src/skyline.ts", "src/pages/hy/[...path].astro"]
+commits = ["79b843d", "6ee3fcb", "f150e61", "88d0b00", "58c8727", "3a84e53", "5e8ea20"]
 notes = """
-Tests: _private/style_lab/paper2.js and paper3.js, _private/polish_2026-12-31/*.js (gitignored).
+The trial was built on the branch cut-paper in a separate folder; it is merged and the folder is removed, the branch still exists.
+Tests: _private/style_lab/{paper2,paper3,sheet,r_*}.js and _private/polish_2026-12-31/*.js (gitignored). They expect 'npx astro preview' on port 4341 (style_lab) or 4330.
+The PC was at 100 % CPU for much of the night: a build took between 1 and 9 minutes. Cutting every picture once instead of on every page was part of the fix.
+At the end another session took over the shared Playwright browser; the last pictures came from a separate headless Chrome.
 """
