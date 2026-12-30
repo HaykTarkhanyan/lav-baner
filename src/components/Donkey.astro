@@ -10,16 +10,19 @@ interface Props {
   lang: Lang;
   name: string; // the road's name, so each road remembers its own end
   speed?: number; // beads per second
+  carries?: string; // load-<this> in src/beads/footer.txt
+  journey?: boolean; // the footer's: stands where it really is today between Yerevan and Munich
 }
-const { lang, name, speed = 9 } = Astro.props;
+const { lang, name, speed = 9, carries, journey = false } = Astro.props;
 const t = UI[lang];
 ---
 
-<div class="road js-only" data-road={name} data-speed={speed} hidden>
+<div class:list={["road js-only", { "road--journey": journey }]} data-road={name} data-speed={speed} data-journey={journey ? "" : undefined} hidden>
   <button type="button" class="donkey" data-donkey aria-label={t.donkey} title={t.donkey}>
     <span class="donkey-turn">
       <Beads id="donkey" class="donkey-stands" />
       <Beads id="donkey-walk" class="donkey-walks" />
+      {carries && <Beads id={`load-${carries}`} class="beads-over donkey-load" />}
       <Beads id="donkey-hat" class="beads-over donkey-hat" />
       <Beads id="donkey-sleeps" class="donkey-sleeps" />
     </span>
@@ -28,6 +31,7 @@ const t = UI[lang];
 </div>
 
 <script>
+  import { whereabouts } from "../journey";
   import { holiday } from "../today";
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,17 +50,51 @@ const t = UI[lang];
     }
     let walk: Animation | undefined;
     const end = () => road.clientWidth - donkey.offsetWidth;
+
+    // The footer's donkey is on a real walk (src/journey.ts). It stands at today's place and strolls about
+    // there; somebody who comes back after a while sees it walk the way it has done since.
+    const way = road.hasAttribute("data-journey") ? whereabouts() : undefined;
+    const spot = (part: number) => part * road.clientWidth - donkey.offsetWidth / 2; // its middle is where it is
+    let at = 0; // px from the left end of the road
+    const still = calm.matches || holiday === "april24" || Boolean(way?.asleep); // doesn't walk now
+    if (way) {
+      far = way.heading === "yerevan";
+      let last = far ? 1 : 0; // the part of the way where this visitor saw it last; new visitors: where it set out
+      try {
+        last = Number(localStorage.getItem("donkey-part") ?? last);
+      } catch {
+        // Said once above.
+      }
+      at = spot(still ? way.part : last);
+    }
+
     const place = () => {
-      donkey.style.transform = `translateX(${far ? end() : 0}px)`;
+      donkey.style.transform = `translateX(${way ? at : far ? end() : 0}px)`;
       donkey.classList.toggle("faces-left", far);
     };
     place();
+    let width = road.clientWidth;
     new ResizeObserver(() => {
-      if (!walk || walk.playState === "finished") place();
+      if (walk?.playState === "running" || walk?.playState === "paused") return;
+      if (way && road.clientWidth !== width) at = spot(way.part);
+      width = road.clientWidth;
+      place();
     }).observe(road);
 
     const start = () => {
-      const [from, to] = far ? [end(), 0] : [0, end()];
+      let [from, to] = far ? [end(), 0] : [0, end()];
+      if (way) {
+        const home = spot(way.part);
+        try {
+          localStorage.setItem("donkey-part", String(way.part)); // somebody is looking
+        } catch {
+          // Said once above.
+        }
+        const catchingUp = Math.abs(home - at) > 40;
+        from = at;
+        to = catchingUp ? home : Math.min(spot(1), Math.max(spot(0), home + (Math.random() - 0.5) * 60));
+        far = to < from;
+      }
       const bead = donkey.offsetWidth / 28; // the donkey is 28 beads long
       const steps = Math.max(1, Math.round(Math.abs(to - from) / bead));
       donkey.classList.toggle("faces-left", far);
@@ -66,9 +104,15 @@ const t = UI[lang];
         { duration: (steps / Number(road.dataset.speed)) * 1000, easing: `steps(${steps}, end)`, fill: "forwards" },
       );
       walk.onfinish = () => {
-        far = !far;
         donkey.classList.remove("alive", "is-walking");
         walk!.cancel();
+        if (way) {
+          at = to;
+          place();
+          rest();
+          return;
+        }
+        far = !far;
         place();
         try {
           localStorage.setItem(key, far ? "far" : "near");
@@ -78,11 +122,27 @@ const t = UI[lang];
       };
     };
 
+    // Between two strolls it looks around for a few seconds.
+    let stroll = 0;
+    let inView = false;
+    const rest = () => {
+      clearTimeout(stroll);
+      stroll = window.setTimeout(() => {
+        if (inView && !document.hidden && !donkey.classList.contains("is-asleep") && !donkey.classList.contains("is-talking")) start();
+        else rest();
+      }, 3500 + Math.random() * 6000);
+    };
+    // Where it is night, it sleeps.
+    const night = Boolean(way?.asleep) && holiday !== "april24";
+    if (night) donkey.classList.add("is-asleep", ...(calm.matches ? [] : ["alive"]));
+
     // It sets off when the road comes into view and waits while nobody is looking. On 24 April, the day of
     // remembrance, it stands still and says nothing.
     if (holiday === "april24") continue;
     if (!calm.matches) {
       new IntersectionObserver(([row]) => {
+        inView = row.isIntersecting;
+        if (night) return;
         if (row.isIntersecting) {
           if (!walk) start();
           else if (walk.playState === "paused") walk.play();
@@ -105,7 +165,7 @@ const t = UI[lang];
         donkey.classList.add("is-asleep", "alive");
       }, SLEEPY);
     };
-    if (!calm.matches) {
+    if (!calm.matches && !night) {
       for (const sign of ["pointermove", "pointerdown", "keydown", "scroll"]) addEventListener(sign, awake, { passive: true });
       awake();
     }
@@ -113,12 +173,13 @@ const t = UI[lang];
     let quiet = 0;
     donkey.addEventListener("click", () => {
       if (walk?.playState === "running") walk.pause();
-      donkey.classList.remove("alive", "is-walking");
+      donkey.classList.remove("alive", "is-walking", "is-asleep");
       donkey.classList.add("is-talking");
       clearTimeout(quiet);
       quiet = window.setTimeout(() => {
         donkey.classList.remove("is-talking");
-        if (walk?.playState === "paused") {
+        if (night) donkey.classList.add("is-asleep", ...(calm.matches ? [] : ["alive"])); // and back to sleep
+        else if (walk?.playState === "paused") {
           donkey.classList.add("alive", "is-walking");
           walk.play();
         }

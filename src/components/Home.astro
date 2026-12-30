@@ -435,7 +435,7 @@ const crumbs = topic
     </div>
   </dialog>
 
-  <Footer lang={lang} />
+  <Footer lang={lang} carries={topic === "donkey" ? "donkey" : section ?? (topic ? [...groups].sort((a, b) => b.items.length - a.items.length)[0].key : "home")} />
 </Base>
 
 <script>

@@ -8,7 +8,7 @@
 //   ; a comment
 import { readFileSync, statSync } from "node:fs";
 
-export const CHART_FILES = ["src/beads/sayings.txt", "src/beads/scenes.txt", "src/beads/acts.txt"];
+export const CHART_FILES = ["src/beads/sayings.txt", "src/beads/scenes.txt", "src/beads/acts.txt", "src/beads/footer.txt"];
 
 // One character per bead. "." and space are empty.
 export const COLORS: Record<string, string> = {

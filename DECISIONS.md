@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 37. The footer's donkey is on a real walk, and both cities tell their legend
+
+- **Date / status:** 2026-12-30, active (Aik: "do some more stuff and have fun with footers"; the ideas are Claude's)
+- **Decision:** the donkey in the footer no longer crosses the page in 40 seconds. It walks from Yerevan to Munich in real time (`src/journey.ts`): 25 km a day since 2026-12-29, 3,406 km over Tbilisi, the Black Sea coast, Istanbul, Sofia, Belgrade, Budapest and Vienna, a week of rest, and back. A line under the skyline says where it is. It strolls around its place, sleeps when it is night there, and somebody who comes back after weeks sees it walk the way it has done since. On its back it has what the page is about (`load-<section>` in `src/beads/footer.txt`). Pressing Ararat brings Noah's ark and a dove that settles on the donkey; pressing the Frauenkirche brings the devil, who stamps his foot. About one day in six the Alps can be seen from Munich. The church's windows are lit when it is evening there. In the first hour of the new year there are fireworks over the city where it is that hour, Yerevan first, Munich three hours later.
+- **Why:** "true beats funny". A donkey that gets somewhere is a reason to look at the footer again next week; one that crosses the page is seen once. The footprint is a real legend (munich.travel, Wikipedia), the ark is Ararat's.
+- **How honest it is:** the distances are straight lines from town to town, about a tenth short of the roads. 25 km a day is an ordinary day for a donkey (a rough figure, not from a source).
+- **Alternatives rejected:** the direct way through Turkey from Yerevan (the border is closed, so it goes through Georgia); real weather in both cities (a third-party request on every page view).
+- **What would change this:** Aik wants the old quick walk back; it is still on the #donkey page.
+
 ## 36. Sayings that act themselves out, a tree to give away, and a shy donkey
 
 - **Date / status:** 2026-12-30, active (Aik, through another session: "experiment and have fun", no questions; everything here was picked by Claude, so any of it may go)

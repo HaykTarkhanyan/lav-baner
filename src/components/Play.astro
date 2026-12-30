@@ -79,7 +79,7 @@ for (const [, id] of VERDICTS) if (!sayings.some((s) => s.id === id)) throw new 
     <script type="application/json" data-sayings set:html={JSON.stringify(sayings).replace(/</g, "\\u003c")} />
     <script type="application/json" data-words set:html={JSON.stringify({ yes: t.playYes, no: t.playNo, next: t.next, title: t.play, picture: t.play })} />
   </main>
-  <Footer lang={lang} />
+  <Footer lang={lang} carries="play" />
 </Base>
 
 <script>

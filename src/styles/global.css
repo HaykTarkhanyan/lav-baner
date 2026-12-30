@@ -926,11 +926,14 @@ main {
 .haze {
   visibility: hidden;
 }
+.has-alps .munich .city {
+  z-index: 1;
+}
 .is-hazy .haze {
   visibility: visible;
   opacity: 0.55;
 }
-.is-hazy .yerevan > .beads:not(.haze) {
+.is-hazy .yerevan .city > .beads:not(.haze) {
   opacity: 0.28;
 }
 .skyline:is([data-season="winter"], [data-season="spring"]) .snow {
@@ -995,6 +998,122 @@ main {
 .donkey.is-startled .donkey-turn {
   animation: donkey-hop 0.12s steps(3, end) 2 alternate;
 }
+/* ---- the walk: the road between the two cities, and the places on it */
+.skyline {
+  --from: 32%; /* where the way starts and ends, in the width of the skyline */
+  --to: 86%;
+}
+.road.road--journey {
+  left: var(--from);
+  right: calc(100% - var(--to));
+}
+.way {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--from) + var(--part) * (var(--to) - var(--from)));
+  translate: -50% 0;
+  opacity: 0.6;
+}
+.way .beads {
+  --u: clamp(1.4px, 0.2vw, 2px);
+}
+.way-line {
+  flex-basis: 100%;
+  order: 3;
+}
+.donkey.is-asleep .donkey-load {
+  display: none;
+}
+@media (max-width: 40rem) {
+  /* No room for cities on a phone: only the road and who is on it. */
+  .skyline {
+    --from: 44%;
+    --to: 84%;
+  }
+  .way {
+    display: none;
+  }
+}
+/* the two cities are buttons, but only their pictures show it */
+.city {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.munich {
+  position: relative;
+  z-index: 1; /* the devil comes out from behind it */
+}
+.alps {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  visibility: hidden;
+}
+.has-alps .alps {
+  visibility: visible;
+}
+.lights {
+  visibility: hidden;
+}
+.has-lights .lights {
+  visibility: visible;
+}
+.is-shaken {
+  transform: translateY(2px);
+}
+.on-sky {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.dove {
+  top: 0;
+  left: 0;
+}
+.dove--home {
+  top: -12px;
+  left: 72%;
+}
+.donkey.faces-left .dove--home {
+  left: 2%;
+}
+.donkey.is-asleep .dove--home {
+  top: 4px;
+}
+.ark {
+  animation: sprout 0.8s steps(6, end);
+}
+/* It comes out from behind the church: --out beads to the left of the door. */
+.devil {
+  --out: 0;
+  right: calc(var(--gutter) + (22 + var(--out)) * var(--bead));
+  bottom: 0;
+  z-index: 0;
+}
+.skyline,
+.on-sky {
+  --bead: clamp(1.7px, 0.36vw, 3.2px); /* the size of the skyline's beads */
+}
+.devil.is-up {
+  bottom: calc(3 * var(--bead));
+}
+.footprint {
+  right: calc(var(--gutter) + 41 * var(--bead));
+  bottom: calc(-4.5 * var(--bead)); /* between the ground and the text */
+}
+.rocket {
+  translate: -50% 50%;
+}
+.rocket .c-apricot {
+  stroke: var(--fire);
+}
+.can-press {
+  cursor: pointer;
+}
+
 /* the visitor's walnut tree, on the way out of Yerevan */
 .own-tree {
   position: absolute;

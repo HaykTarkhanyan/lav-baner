@@ -1,0 +1,21 @@
+title = "lav-baner: the footer's donkey walks from Yerevan to Munich in real time; legends of both cities"
+date = "2026-12-30"
+time = "21:58"
+session_id = "953a8947-879e-41c2-b134-b8558d57db22"
+areas = ["src/journey.ts", "src/skyline.ts", "src/beads/footer.txt", "src/components/{Footer,Donkey}.astro", "docs"]
+
+done = [
+  "Aik: 'do some more stuff and have fun with footers'",
+  "The long walk: 25 km a day, 40 places through 8 countries, a line that says where the donkey is, asleep when it is night there; checked for 11 dates up to October 2027",
+  "It carries what the page is about: 15 loads (on the #donkey page, another donkey)",
+  "Press Ararat: the ark, and a dove that lands on the donkey. Press the Frauenkirche: the devil and his footprint",
+  "Small pale cities along the way, the Alps on clear days, lit church windows in the evening, New Year fireworks at both midnights",
+]
+pending = ["Aik: read the Armenian of the walk (DEFERRED_TODO.md)"]
+next = ["Look at the footer at midnight: 00:00 in Yerevan, 03:00 there when it is midnight in Munich"]
+files = ["src/journey.ts", "src/skyline.ts", "src/today.ts", "src/beads/footer.txt", "src/components/Footer.astro", "src/components/Donkey.astro"]
+commits = ["(this commit)"]
+notes = """
+The PC was at 100 % CPU from other sessions that evening: a build that takes 20 s took minutes, so browser checks ran in pairs.
+Test script: _private/polish_2026-12-30/footer.js (gitignored), against 'npx astro preview --port 4330'.
+"""

@@ -1,6 +1,6 @@
 ---
 // The footer of every page but the graph: Ararat on the left, Munich on the right, a donkey on the way
-// between them (some days without Ararat: haze), and what time it is in both. The apricot tree and the snow follow the month in Yerevan,
+// on foot between them (src/journey.ts), and what time it is in both. Press the mountain or the church. The apricot tree and the snow follow the month in Yerevan,
 // and on some days there is something else to see (src/holidays.ts).
 import { SITE, UI, pathFor, playPath } from "../i18n";
 import type { Holiday } from "../holidays";
@@ -11,19 +11,25 @@ import Shy from "./Shy.astro";
 
 interface Props {
   lang: Lang;
+  carries?: string; // what the donkey has on its back here: load-<this> in src/beads/footer.txt
 }
-const { lang } = Astro.props;
+const { lang, carries = "home" } = Astro.props;
 const t = UI[lang];
+// Places drawn along the way, by their kilometre (src/journey.ts, which only the browser can load).
+const WAY = 3406;
+const WAY_PLACES: [string, number][] = [["way-tbilisi", 203], ["way-sea", 740], ["way-istanbul", 1614], ["way-budapest", 2805], ["way-vienna", 3023]];
 const SEASONS = ["winter", "winter", "spring", "spring", "summer", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];
 const season = SEASONS[new Date().getMonth()];
 ---
 
 <footer class="footer">
   <div class="skyline wrap" data-skyline data-season={season} data-seasons={SEASONS.join(" ")}>
-    <div class="yerevan" data-hazy={t.araratHazy}>
-      <Beads id="ararat" label={t.ararat} />
-      <Beads id="snow-low" class="beads-over snow" />
-      <Beads id="haze" class="beads-over haze" />
+    <div class="yerevan">
+      <button type="button" class="city" data-ararat aria-label={t.ararat}>
+        <Beads id="ararat" />
+        <Beads id="snow-low" class="beads-over snow" />
+        <Beads id="haze" class="beads-over haze" />
+      </button>
       <div class="tree">
         <Beads id="apricot-tree" />
         <Beads id="tree-spring" class="crown crown--spring" />
@@ -36,14 +42,24 @@ const season = SEASONS[new Date().getMonth()];
       {[0, 1, 2, 3, 4].map((n) => <template data-stage={n}><Beads id={`walnut-${n}`} label={t.walnutTree} /></template>)}
     </span>
     <Beads id="stars" class="stars" />
-    <Beads id="frauenkirche" class="munich" label={t.frauenkirche} />
-    <Donkey lang={lang} name="home" />
+    {WAY_PLACES.map(([id, km]) => <span class="way" style={`--part:${(km / WAY).toFixed(3)}`}><Beads id={id} /></span>)}
+    <div class="munich">
+      <Beads id="alps" class="alps" />
+      <button type="button" class="city" data-munich aria-label={t.frauenkirche}>
+        <Beads id="frauenkirche" />
+        <Beads id="munich-lights" class="beads-over lights" />
+      </button>
+    </div>
+    <Donkey lang={lang} name="home" carries={carries} journey />
+    {["ark", "dove", "devil", "footprint", "spark", "burst-small", "burst", "burst-late"].map((p) => <template data-part={p}><Beads id={p} /></template>)}
+    <script type="application/json" data-texts set:html={JSON.stringify({ ...t.way, hazy: t.araratHazy }).replace(/</g, "\\u003c")} />
   </div>
   <div class="footer-text wrap">
     <p>
       {t.madeIn[0]}<time class="clock" data-clock="Asia/Yerevan"></time>{t.madeIn[1]}<time class="clock" data-clock="Europe/Berlin"></time>{t.madeIn[2]}{" "}
       {t.footerAsk} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
     </p>
+    <p class="way-line" data-way-line hidden></p>
     <Shy lang={lang} />
     <ul class="footer-links">
       <li><a href={playPath(lang)}>{t.play}</a></li>
@@ -54,17 +70,18 @@ const season = SEASONS[new Date().getMonth()];
 </footer>
 
 <script>
-  import { today } from "../today";
+  import { now, today } from "../today";
+  import { skyline as wake } from "../skyline";
   import { planted, stageOf } from "../walnut";
 
   // The time in both cities, and the season in Yerevan (the build's month may be long ago).
   const clocks = document.querySelectorAll<HTMLTimeElement>("[data-clock]");
   const tick = () => {
     for (const c of clocks) {
-      const now = new Intl.DateTimeFormat("en-GB", { timeZone: c.dataset.clock, hour: "2-digit", minute: "2-digit" }).format(new Date());
-      if (c.dateTime !== now) {
-        c.dateTime = now;
-        c.textContent = ` (${now})`;
+      const time = new Intl.DateTimeFormat("en-GB", { timeZone: c.dataset.clock, hour: "2-digit", minute: "2-digit" }).format(now());
+      if (c.dateTime !== time) {
+        c.dateTime = time;
+        c.textContent = ` (${time})`;
       }
     }
   };
@@ -72,16 +89,6 @@ const season = SEASONS[new Date().getMonth()];
   setInterval(tick, 5_000);
 
   const skyline = document.querySelector<HTMLElement>("[data-skyline]")!;
-  // From Yerevan the mountain is not there every day. About one day in five, the same for everyone.
-  let luck = Date.parse(today) / 86_400_000; // the number of the day, well shaken
-  luck = Math.imul(luck ^ (luck >>> 7), 2_654_435_761);
-  luck = Math.imul(luck ^ (luck >>> 15), 2_246_822_519) >>> 0;
-  if (luck % 5 === 0) {
-    skyline.classList.add("is-hazy");
-    const view = skyline.querySelector<HTMLElement>("[data-hazy]")!;
-    view.title = view.dataset.hazy!;
-  }
-
   // The tree this visitor planted on the page of the walnut saying.
   const day = planted();
   if (day) {
@@ -91,4 +98,5 @@ const season = SEASONS[new Date().getMonth()];
   }
 
   skyline.dataset.season = skyline.dataset.seasons!.split(" ")[Number(today.slice(5, 7)) - 1];
+  wake(skyline);
 </script>

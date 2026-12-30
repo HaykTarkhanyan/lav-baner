@@ -98,7 +98,11 @@ Every saying's picture also becomes a printable cross-stitch pattern on its page
 
 Some sayings act themselves out when their picture is pressed. Each has a scene in `src/acts.ts`, a line in `src/actparts.ts` (which extra bead parts and texts it needs), its parts in `src/beads/acts.txt` and its texts under `acts` in `src/i18n.ts`.
 
-To look at the things that come by themselves: `?shy` brings the shy donkey at once, `?nap` puts the walking donkey to sleep after a second and a half, and `?day=2027-01-25&from=2026-12-30` on the page of the walnut saying is a tree somebody gave you.
+To look at the things that come by themselves: `?shy` brings the shy donkey at once, `?nap` puts the walking donkey to sleep after a second and a half, `?day=2027-01-01T00:05` is the first minutes of the new year in Yerevan, and `?day=2027-01-25&from=2026-12-30` on the page of the walnut saying is a tree somebody gave you.
+
+## The donkey's walk
+
+The donkey in the footer is on its way from Yerevan to Munich, 25 km a day since 29 December 2026. The places, distances and time zones are in `src/journey.ts`, the texts under `way` in `src/i18n.ts`, and what happens over the skyline in `src/skyline.ts`. A new section needs a `load-<section>` in `src/beads/footer.txt`, or the build stops: that is what the donkey carries on its pages.
 
 ## Section and topic intros
 
