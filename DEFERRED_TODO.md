@@ -50,8 +50,7 @@
 - **To read once (the footer, 2026-12-31, lint clean):** the donkey's walk, `way` in `src/i18n.ts`, above all «Ասում են՝ Տաթևը կառուցած վարպետը խնդրել է՝ «տա՛ թև», ու թռել-գնացել է։».
 - **To read once (the machines, 2026-12-30, lint clean):** `net` and the `graph...` donkey lines in `src/i18n.ts`. Least sure of: «Սովորեցրեք այս ցանցին», «Էշի ճանապարհը մինչև այստեղ՝ {n} կապ».
 - **To read once (cut paper, 2026-12-31, lint clean):** `flake` in `src/i18n.ts`. Least sure of: «ծալված է տասներկու տակ», «Թող բախտը կտրի», «Այս փաթիլը ձեզ համար են կտրել».
-- **Pictures that deserve a hand-drawn version,** like the donkey has (`src/paper/puppet.ts`): the red cow, Tatev, Ararat, the man who pulls. The rest is cut from the charts by the program.
-- **The root page hayktarkhanyan.github.io still has the bead letter Ա as its icon;** search engines show that one next to our results.
+- **More pictures by hand,** when somebody feels like it: the lying donkey of «Էշ մի սատկի», the man in «Էշ ա, բայց դե մեր էշն ա», the king, the dog (`src/paper/hand.ts`). Cow, man, Ararat and Tatev are done.
 - **Idea: the dance page's line grows,** one more dancer per press. Not built: on a phone there is room for only one or two.
 - **Sayings that could still get a scene,** once Aik has said what they mean: `urishi-harsi-tutuzov`, `mati-u-matanu-arank`, `tan-el-che`.
 - **Idea from Aik's notes:** rate things with 1 to 5 cheeses («պանիրային սիստեմ», in the inbox file).

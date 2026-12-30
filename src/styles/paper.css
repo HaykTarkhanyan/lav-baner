@@ -78,6 +78,7 @@
     fill: var(--shade);
     transform: translate(calc(var(--lx, 0.16) * 1px), calc(var(--ly, 0.32) * 1px));
   }
+  & .whole { fill-rule: nonzero; }
   & .c-ink { --c: var(--piece); }
   & .c-soft { --c: color-mix(in srgb, var(--piece) 55%, #fffdf5); }
   & .c-faint { --c: color-mix(in srgb, var(--piece) 22%, #fffdf5); }
@@ -94,6 +95,11 @@
   & .c-brown { --c: var(--bead-brown); }
   & .c-stone { --c: var(--bead-stone); }
   & .c-snow { --c: var(--bead-snow); }
+  & .c-skin { --c: #e9a878; }
+  & .c-red-dark { --c: color-mix(in srgb, var(--bead-red) 76%, #150f33); }
+  & .c-green-dark { --c: color-mix(in srgb, var(--bead-green) 76%, #150f33); }
+  & .c-stone-dark { --c: color-mix(in srgb, var(--bead-stone) 76%, #150f33); }
+  & .c-stone-light { --c: color-mix(in srgb, var(--bead-stone) 72%, #fff); }
   & .c-black { --c: #27213f; fill: var(--c); }
 }
 .beads:not(.sky-moon) .c-blue { --c: var(--bead-teal); }

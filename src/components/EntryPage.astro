@@ -102,7 +102,7 @@ const about = isSaying
         picture && (
           <>
           <div class="ep-art ep-thing sheet" style={sheetStyle(id)} data-play data-act={ACTS[id] ? id : undefined}>
-            <Beads id={id} />
+            <Beads id={id} cells={Boolean(ACTS[id])} />
           </div>
           {ACTS[id] && <Act lang={lang} id={id} />}
           </>

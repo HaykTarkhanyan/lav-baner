@@ -33,11 +33,20 @@ const DONKEY = "#3f63b5"; // the donkey is the donkey everywhere
 // Things with a color of their own.
 const OWN: Record<string, string> = {
   tatev: "#b0452f", "way-aragats": "#8f93cf", "way-sevan": "#a8573c", "way-selim": "#9a6a48", "way-karahunj": "#7f7a9c",
-  sun: "#f29a2e", "section-sayings": DONKEY, "load-donkey": "#cf4a35", dove: "#8f9cc9",
+  haze: "#8f93cf", sun: "#f29a2e", "section-sayings": DONKEY, "load-donkey": "#cf4a35", dove: "#8f9cc9",
+};
+
+// Pictures where chance picked something silly: pink snow, a red walnut tree.
+const PAIRS: Record<string, [string, string]> = {
+  "mi-caghkov-garun": ["#7cc0bf", "#3f63b5"],
+  "popok-tnkoghy": ["#f5d58a", "#2f6b4a"],
+  "shnic-maz-pokel": ["#bfe0e2", "#8a5530"],
 };
 
 export function colorsOf(p: Picture) {
   const used = usedBy(p);
+  const own = PAIRS[p.id];
+  if (own) return { sheet: own[0], onSheet: own[1], onPage: own[1] };
   const sheet = pick(SHEETS, p.id, used);
   const page = pick(INKS, p.id, used).ink;
   const isDonkey = /donkey|^esh|^mer-eshn|^shy/.test(p.id);

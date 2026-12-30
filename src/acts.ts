@@ -6,6 +6,7 @@
 // and buttons under the picture. For visitors who asked for less motion every wait is over at once, so a
 // scene jumps to its end.
 import { addDays, daysBetween, longDate, today, weekday } from "./today";
+import { cutCells } from "./paper/cut";
 import { given, isRipe, plant, planted, ripeOn, stageOf } from "./walnut";
 
 export type Strings = Record<string, string>;
@@ -17,12 +18,24 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, calm ?
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
 
-// The beads of a path, and back (src/beads/parse.ts writes a run of n beads as "Mx yh<n-1>.01").
-const cellsOf = (path: Element): Cell[] =>
-  [...path.getAttribute("d")!.matchAll(/M(-?\d+) (-?\d+)h(\d*)\.01/g)].flatMap(([, x, y, n]) =>
-    Array.from({ length: Number(n || 0) + 1 }, (_, i) => ({ x: Number(x) + i, y: Number(y) })),
-  );
-const beads = (cells: Cell[]) => cells.map((c) => `M${c.x} ${c.y}h.01`).join("");
+// The beads a piece was cut from (Beads.astro writes them down on pages with a scene), and back to paper.
+const cellsOf = (path: SVGPathElement): Cell[] => {
+  if (!path.dataset.cells) throw new Error("This piece does not know its beads: <Beads cells> is missing");
+  return path.dataset.cells.split(" ").map((c) => ({ x: Number(c.split(",")[0]), y: Number(c.split(",")[1]) }));
+};
+const beads = cutCells;
+// Shows only what is left of `x`, like a sheet pulled over the picture.
+let windows = 0;
+function uncover(on: Element[], from: number) {
+  const clip = document.createElementNS(NS, "clipPath");
+  clip.id = `window-${windows++}`;
+  const rect = document.createElementNS(NS, "rect");
+  for (const [k, v] of Object.entries({ x: -20, y: -40, height: 120, width: Math.max(0, from + 20) })) rect.setAttribute(k, String(v));
+  clip.append(rect);
+  on[0].closest("svg")!.append(clip);
+  on.forEach((el) => el.setAttribute("clip-path", `url(#${clip.id})`));
+  return { to: (x: number) => rect.setAttribute("width", String(Math.max(0, x + 20))), remove: () => clip.remove() };
+}
 const pathIn = (parent: Element, color: string, cells: Cell[]) => {
   const p = document.createElementNS(NS, "path");
   p.setAttribute("class", `c-${color}`);
@@ -126,26 +139,33 @@ function split(el: HTMLElement): HTMLElement[] {
 const SCENES: Record<string, (s: Stage) => void> = {
   // «Կարմիր կովը կաշին չի փոխում»: paint it. It doesn't take.
   "karmir-kovy"(s) {
-    const reds = [...s.svg.querySelectorAll(".c-red")];
+    const reds = [...s.svg.querySelectorAll<SVGPathElement>(".c-red, .c-red-dark")];
     const coats = ["green", "blue", "apricot", "pink"];
     let n = 0;
     s.onPress(async () => {
       s.still();
       const coat = coats[n++ % coats.length];
-      const parts = reds.map((p) => ({ p, cells: cellsOf(p), over: pathIn(p.parentElement!, coat, []) }));
-      const width = Math.max(...parts.flatMap((x) => x.cells.map((c) => c.x)));
-      const paint = (from: number, to: number) => parts.forEach((x) => x.over.setAttribute("d", beads(x.cells.filter((c) => c.x >= from && c.x <= to))));
-      for (let x = 0; x <= width; x += 2) {
-        paint(0, x);
-        await wait(28);
+      // A second skin over every red piece, uncovered from the tail to the head.
+      const skins = reds.map((red) => {
+        const skin = red.cloneNode() as SVGPathElement;
+        skin.setAttribute("class", `c-${coat}${red.classList.contains("whole") ? " whole" : ""}`);
+        if (red.classList.contains("c-red-dark")) skin.style.filter = "brightness(0.78)";
+        red.after(skin);
+        return skin;
+      });
+      const paint = uncover(skins, -2);
+      for (let x = -2; x <= 32; x++) {
+        paint.to(x);
+        await wait(24);
       }
-      await wait(750);
-      // The color runs off, from the head to the tail.
-      for (let x = width; x >= 0; x--) {
-        paint(0, x);
+      await wait(900);
+      // The color runs off again, from the head to the tail.
+      for (let x = 32; x >= -2; x--) {
+        paint.to(x);
         await wait(20);
       }
-      parts.forEach((x) => x.over.remove());
+      skins.forEach((x) => x.remove());
+      paint.remove();
       s.loose();
     });
   },
@@ -317,24 +337,34 @@ const SCENES: Record<string, (s: Stage) => void> = {
       }
       await wait(1100);
       const mustache = stages[2];
-      const path = mustache.querySelector("path")!;
-      let left = cellsOf(path);
       const razor = s.part("king-razor");
       const falling = document.createElementNS(NS, "g");
       s.svg.append(falling);
-      let drops: Cell[] = [];
-      const bits = pathIn(falling, "ink", []);
-      // The razor goes from right to left; what it has passed falls down.
-      for (let x = 2; x >= -13 || drops.length; x--) {
+      const box = mustache.getBBox();
+      const left = uncover([mustache], 60);
+      let scraps: { el: SVGPathElement; x: number; y: number; turn: number }[] = [];
+      // The razor goes from right to left; what it has passed falls down in scraps.
+      for (let x = 2; x >= -13 || scraps.length; x--) {
         move(razor, Math.max(x, -13), 0);
         show(razor, x >= -13);
-        const cut = left.filter((c) => c.x >= x + 15);
-        left = left.filter((c) => c.x < x + 15);
-        path.setAttribute("d", beads(left));
-        drops = [...drops.map((c) => ({ x: c.x, y: c.y + 2 })), ...cut].filter((c) => c.y < 24);
-        bits.setAttribute("d", beads(drops));
+        if (x >= -13) left.to(x + 14.5);
+        if (x >= -13 && x + 15 >= box.x && x + 15 <= box.x + box.width) {
+          const el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "c-ink");
+          el.setAttribute("d", "M-.7 -.3L.5 -.6L.8 .4L-.2 .7Z");
+          falling.append(el);
+          scraps.push({ el, x: x + 15, y: box.y + box.height * Math.random(), turn: Math.random() * 90 });
+        }
+        for (const p of scraps) {
+          p.y += 1.1;
+          p.turn += 25;
+          p.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(p.turn)})`);
+        }
+        scraps.filter((p) => p.y >= 24).forEach((p) => p.el.remove());
+        scraps = scraps.filter((p) => p.y < 24);
         await wait(55);
       }
+      left.remove();
       [razor, falling, ...stages].forEach((g) => g.remove());
       s.loose();
     });
@@ -357,8 +387,10 @@ const SCENES: Record<string, (s: Stage) => void> = {
   // «Մի ծաղկով գարուն չի գա»: so plant more of them.
   "mi-caghkov-garun"(s) {
     const NEED = 9; // the one in the picture and eight more
-    const snow = [...s.svg.querySelectorAll(":scope > g:not([class]) .c-faint")];
+    const snow = [...s.svg.querySelectorAll<SVGPathElement>(":scope > g:not([class]) .c-faint")];
     const all = snow.map((p) => cellsOf(p));
+    const whole = snow.map((p) => p.getAttribute("d")!);
+    const lay = (p: SVGPathElement, d: string) => [p, p.previousElementSibling!].forEach((x) => x.setAttribute("d", d)); // and its shadow
     const order = all.flat().sort((a, b) => ((a.x * 7 + a.y * 13) % 29) - ((b.x * 7 + b.y * 13) % 29));
     const spots = [2, 21, 6, 25, 9, 18, 0, 23];
     const added: Element[] = [];
@@ -367,7 +399,7 @@ const SCENES: Record<string, (s: Stage) => void> = {
       s.still();
       if (flowers === NEED) {
         added.splice(0).forEach((g) => g.remove());
-        snow.forEach((p, i) => p.setAttribute("d", beads(all[i])));
+        snow.forEach((p, i) => lay(p, whole[i]));
         s.own("fall").forEach((g) => show(g));
         flowers = 1;
         s.line("");
@@ -384,7 +416,7 @@ const SCENES: Record<string, (s: Stage) => void> = {
       }
       flowers++;
       const gone = new Set(order.slice(0, Math.round((order.length * (flowers - 1)) / (NEED - 1))));
-      snow.forEach((p, i) => p.setAttribute("d", beads(all[i].filter((c) => !gone.has(c)))));
+      snow.forEach((p, i) => lay(p, beads(all[i].filter((c) => !gone.has(c)))));
       s.own("fall").forEach((f, i) => show(f, i >= Math.floor((flowers * 3) / NEED)));
       if (flowers === NEED) {
         const sun = s.part("flower-sun");
@@ -429,9 +461,9 @@ const SCENES: Record<string, (s: Stage) => void> = {
         strip.setAttribute("class", "beads act-tape");
         strip.setAttribute("viewBox", `-.5 -.5 ${long + 1} 4`);
         strip.setAttribute("aria-hidden", "true");
-        strip.style.cssText = `--w:${long + 1};--h:4;left:${x}px;top:${y}px;rotate:${lean}deg`;
+        strip.style.cssText = `--bead-teal:#3f63b5;--w:${long + 1};--h:4;left:${x}px;top:${y}px;rotate:${lean}deg`;
         // Torn ends: every second row starts a bead later.
-        pathIn(strip, "soft", Array.from({ length: 4 * long }, (_, i) => ({ x: (i % long) + (Math.floor(i / long) % 2), y: Math.floor(i / long) })));
+        pathIn(strip, "blue", Array.from({ length: 4 * long }, (_, i) => ({ x: (i % long) + (Math.floor(i / long) % 2), y: Math.floor(i / long) })));
         strips.push(strip);
         h1.append(strip);
       }

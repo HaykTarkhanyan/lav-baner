@@ -121,6 +121,9 @@ const draw = (loops: Pt[][], tolerance: number) =>
     .map((l) => `M${l.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join("L")}Z`)
     .join("");
 
+// Some beads as one piece of paper, for scenes that change a picture while it is looked at (src/acts.ts).
+export const cutCells = (cells: { x: number; y: number }[]) => (cells.length ? draw(outline(cells.map((c): Pt => [c.x, c.y])), 0.15) : "");
+
 export interface Piece {
   color: string;
   d: string;

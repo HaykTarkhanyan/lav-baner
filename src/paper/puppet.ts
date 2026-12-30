@@ -26,8 +26,8 @@ export const PUPPET =
   leg("back", false) + leg("front", false) + cut(MUZZLE, "c-snow") + `<path class="c-black" d="${CROSS}"/><path class="c-black" d="${MANE}"/>` +
   cut(EAR_NEAR, "c-ink-light") + `<path class="c-pink" d="${EAR_IN}"/><circle class="c-black" cx="160" cy="46" r="3.6"/>`;
 
-// Donkeys that are only half there in their chart: which part, and where the ground hides the rest.
-export const SUNK: Record<string, { layer: number; ground: number }> = { "esh-cexic-hanel": { layer: 0, ground: 16.5 } };
+// In the mud only the upper half is there: the ground is this many beads down.
+export const SUNK = 16.5;
 
 // From its own units to beads, with its first bead at (x, y) of the chart.
 export const puppetAt = (x: number, y: number, flip = false) =>

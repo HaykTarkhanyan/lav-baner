@@ -143,7 +143,7 @@ async function buildSpecs(): Promise<Map<string, Spec>> {
 
 // Finished pictures are kept between builds, named after everything that went into them.
 const KEPT = "node_modules/.astro/share";
-const recipe = ["share", "paper/cut", "paper/colors", "paper/puppet", "paper/bird", "paper/still"].reduce((h, f) => h.update(readFileSync(`src/${f}.ts`)), createHash("sha1")).digest("hex");
+const recipe = ["share", "paper/cut", "paper/colors", "paper/puppet", "paper/hand", "paper/bird", "paper/still"].reduce((h, f) => h.update(readFileSync(`src/${f}.ts`)), createHash("sha1")).digest("hex");
 async function drawOrReuse(spec: Spec): Promise<Buffer> {
   const hash = createHash("sha1").update(recipe).update(JSON.stringify([spec, spec.picture && getPictures().get(spec.picture)]));
   if (spec.logo) hash.update(readFileSync(join("src/assets/logos", spec.logo)));

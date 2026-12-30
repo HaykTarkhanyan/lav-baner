@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 44. Four pictures by hand, and the scenes work the way paper does
+
+- **Date / status:** 2026-12-31, active (Aik: "do now")
+- **Decision:** the red cow, the man who pulls, Ararat and Tatev are drawn by hand (`src/paper/hand.ts`). A drawing replaces layers of a chart on the chart's own grid, so movements, overlays and scenes keep fitting, and the stitch patterns still come from the chart. Six of the 15 scenes were rewritten: they changed pictures bead by bead, and paper has no beads. Paint is now a second skin uncovered from left to right, the king's moustache falls in scraps, the melting snow is cut anew each time.
+- **Why:** these four are seen most (two of them on every page), and the program can only smooth what a chart has. The six scenes had been silently broken since #41 went live a few hours earlier.
+- **What would change this:** the program gets better at faces than a hand is.
+
 ## 43. No sound, anywhere
 
 - **Date / status:** 2026-12-31, active (Aik: "pls don't do sound stuff anywhere at all")
