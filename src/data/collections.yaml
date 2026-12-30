@@ -1,5 +1,5 @@
 # Collections: hand-made groups of entries with a short note, each on its own page
-# (/collections/<id>/ and /hy/collections/<id>/). An entry can be in several collections.
+# (/collections/<id>/ and /en/collections/<id>/). An entry can be in several collections.
 #
 #   - id: kebab-case-id          # unique, also unique against entry ids
 #     emoji: "💃"

@@ -1,3 +1,3 @@
 import { feed } from "../feed";
 
-export const GET = () => feed("en");
+export const GET = () => feed("hy");

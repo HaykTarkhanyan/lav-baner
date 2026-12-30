@@ -1,4 +1,4 @@
-// The RSS feed of new entries, one per language (/rss.xml and /hy/rss.xml).
+// The RSS feed of new entries, one per language (/rss.xml in Armenian, /en/rss.xml in English).
 import rss from "@astrojs/rss";
 import { byNewest, displayName, getRelations } from "./relations";
 import { UI, absoluteUrl, entryPath, pathFor } from "./i18n";

@@ -1,0 +1,37 @@
+---
+// The Armenian pages lived under /hy/ until 2026-12-31. Every old address leads to its new one, which is the
+// same without /hy, and keeps what came after ? and #. GitHub Pages can't redirect by itself, so it is a page.
+import { UI, absoluteUrl, pathFor } from "../../i18n";
+import { SECTION_KEYS, TOPIC_KEYS } from "../../taxonomy";
+import { getRelations } from "../../relations";
+
+export async function getStaticPaths() {
+  const { items, collections } = await getRelations();
+  const topics = TOPIC_KEYS.filter((k) => items.some((i) => i.topics.includes(k)));
+  const sections = SECTION_KEYS.filter((k) => k === "words" || items.some((i) => i.section === k));
+  return [
+    undefined, "graph", "play", "collections",
+    ...items.map((i) => `entries/${i.id}`),
+    ...topics.map((k) => `topics/${k}`),
+    ...sections.map((k) => `sections/${k}`),
+    ...collections.map((c) => `collections/${c.id}`),
+  ].map((path) => ({ params: { path } }));
+}
+const { path } = Astro.params;
+const to = path ? `${pathFor("hy")}${path}/` : pathFor("hy");
+---
+
+<!doctype html>
+<html lang="hy">
+  <head>
+    <meta charset="utf-8" />
+    <title>{UI.hy.title}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={absoluteUrl(to)} />
+    <script is:inline define:vars={{ to }}>
+      location.replace(to + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+  </head>
+  <body><p><a href={to}>{UI.hy.backHome}</a></p></body>
+</html>

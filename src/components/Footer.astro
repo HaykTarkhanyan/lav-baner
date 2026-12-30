@@ -1,7 +1,7 @@
 ---
-// The footer of every page but the graph: Ararat on the left, Munich on the right, a donkey on the way
-// on foot between them (src/journey.ts), and what time it is in both. Press the mountain or the church. The apricot tree and the snow follow the month in Yerevan,
-// and on some days there is something else to see (src/holidays.ts).
+// The footer of every page but the graph: Ararat on the left, Tatev on the right, a donkey on the
+// way on foot between them (src/journey.ts), and what time it is in Yerevan. Press the mountain or the
+// monastery. The apricot tree and the snow follow the month, and on some days there is something else to see (src/holidays.ts).
 import { SITE, UI, pathFor, playPath } from "../i18n";
 import type { Holiday } from "../holidays";
 import type { Lang } from "../taxonomy";
@@ -16,8 +16,8 @@ interface Props {
 const { lang, carries = "home" } = Astro.props;
 const t = UI[lang];
 // Places drawn along the way, by their kilometre (src/journey.ts, which only the browser can load).
-const WAY = 3406;
-const WAY_PLACES: [string, number][] = [["way-tbilisi", 203], ["way-sea", 740], ["way-istanbul", 1614], ["way-budapest", 2805], ["way-vienna", 3023]];
+const WAY = 361;
+const WAY_PLACES: [string, number][] = [["way-aragats", 40], ["way-sevan", 158], ["way-selim", 229], ["way-karahunj", 314]];
 const SEASONS = ["winter", "winter", "spring", "spring", "summer", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"];
 const season = SEASONS[new Date().getMonth()];
 ---
@@ -43,20 +43,17 @@ const season = SEASONS[new Date().getMonth()];
     </span>
     <Beads id="stars" class="stars" />
     {WAY_PLACES.map(([id, km]) => <span class="way" style={`--part:${(km / WAY).toFixed(3)}`}><Beads id={id} /></span>)}
-    <div class="munich">
-      <Beads id="alps" class="alps" />
-      <button type="button" class="city" data-munich aria-label={t.frauenkirche}>
-        <Beads id="frauenkirche" />
-        <Beads id="munich-lights" class="beads-over lights" />
-      </button>
-    </div>
+    <button type="button" class="city" data-tatev aria-label={t.tatev}>
+      <Beads id="tatev" />
+      <Beads id="tatev-lights" class="beads-over lights" />
+    </button>
     <Donkey lang={lang} name="home" carries={carries} journey />
-    {["ark", "dove", "devil", "footprint", "spark", "burst-small", "burst", "burst-late"].map((p) => <template data-part={p}><Beads id={p} /></template>)}
+    {["ark", "dove", "master", "master-flies", "spark", "burst-small", "burst", "burst-late"].map((p) => <template data-part={p}><Beads id={p} /></template>)}
     <script type="application/json" data-texts set:html={JSON.stringify({ ...t.way, hazy: t.araratHazy }).replace(/</g, "\\u003c")} />
   </div>
   <div class="footer-text wrap">
     <p>
-      {t.madeIn[0]}<time class="clock" data-clock="Asia/Yerevan"></time>{t.madeIn[1]}<time class="clock" data-clock="Europe/Berlin"></time>{t.madeIn[2]}{" "}
+      {t.madeIn[0]}<time class="clock" data-clock="Asia/Yerevan"></time>{t.madeIn[1]}{" "}
       {t.footerAsk} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
     </p>
     <p class="way-line" data-way-line hidden></p>
@@ -74,7 +71,7 @@ const season = SEASONS[new Date().getMonth()];
   import { skyline as wake } from "../skyline";
   import { planted, stageOf } from "../walnut";
 
-  // The time in both cities, and the season in Yerevan (the build's month may be long ago).
+  // The time and the season in Yerevan (the build's month may be long ago).
   const clocks = document.querySelectorAll<HTMLTimeElement>("[data-clock]");
   const tick = () => {
     for (const c of clocks) {

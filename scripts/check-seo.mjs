@@ -17,6 +17,7 @@ const pages = [...isFile].filter((f) => f.endsWith(".html"));
 if (pages.length === 0) throw new Error(`No pages in ${DIST}. Build first: npm run build`);
 
 const text = (s) => s.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+let moved = 0;
 const seen = { title: new Map(), description: new Map() };
 const indexed = new Set();
 const alternates = new Map(); // page address -> its language links
@@ -28,6 +29,15 @@ for (const file of pages) {
   const meta = (name) => text(head.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1] ?? "");
   const address = `${SITE}${BASE}${file.replace(/index\.html$/, "")}`;
   const noindex = meta("robots").includes("noindex");
+
+  // An old address that sends people on: all that matters is that it leads somewhere.
+  const onward = head.match(/<meta http-equiv="refresh" content="0;url=([^"]+)"/)?.[1];
+  if (onward) {
+    if (!isFile.has(`${decodeURIComponent(onward.slice(BASE.length))}index.html`)) say(`sends people to ${onward}, which does not exist`);
+    if (!noindex) say("sends people on, but does not ask search engines to skip it");
+    moved++;
+    continue;
+  }
 
   const title = text(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
   const description = meta("description");
@@ -90,4 +100,4 @@ if (problems.length) {
   console.error(`${problems.length} problems:\n  ${problems.slice(0, 40).join("\n  ")}`);
   process.exit(1);
 }
-console.log(`${pages.length} pages checked, ${indexed.size} for search engines, all in the sitemap: no problems.`);
+console.log(`${pages.length} pages checked, ${indexed.size} for search engines, all in the sitemap; ${moved} old addresses lead on: no problems.`);

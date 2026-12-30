@@ -1,5 +1,5 @@
 ---
-// The donkey that walks along a line: in the footer between Yerevan and Munich, and in the header of
+// The donkey that walks along a line: in the footer between Yerevan and Tatev, and in the header of
 // the #donkey page. It walks once per visit, remembers which end it stopped at, answers when poked, and
 // lies down to sleep when nobody has moved for a while (?nap: at once, to have a look).
 import { UI } from "../i18n";
@@ -11,7 +11,7 @@ interface Props {
   name: string; // the road's name, so each road remembers its own end
   speed?: number; // beads per second
   carries?: string; // load-<this> in src/beads/footer.txt
-  journey?: boolean; // the footer's: stands where it really is today between Yerevan and Munich
+  journey?: boolean; // the footer's: stands where it really is today between Yerevan and Tatev
 }
 const { lang, name, speed = 9, carries, journey = false } = Astro.props;
 const t = UI[lang];
@@ -61,7 +61,7 @@ const t = UI[lang];
       far = way.heading === "yerevan";
       let last = far ? 1 : 0; // the part of the way where this visitor saw it last; new visitors: where it set out
       try {
-        last = Number(localStorage.getItem("donkey-part") ?? last);
+        last = Number(localStorage.getItem("donkey-to-tatev") ?? last);
       } catch {
         // Said once above.
       }
@@ -86,7 +86,7 @@ const t = UI[lang];
       if (way) {
         const home = spot(way.part);
         try {
-          localStorage.setItem("donkey-part", String(way.part)); // somebody is looking
+          localStorage.setItem("donkey-to-tatev", String(way.part)); // somebody is looking
         } catch {
           // Said once above.
         }

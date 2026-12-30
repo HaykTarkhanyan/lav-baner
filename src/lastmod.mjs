@@ -36,9 +36,9 @@ export function lastChanged() {
 
 // The day every page got visibly different content (new texts or pictures, not just new colors).
 // Move it only for that: search engines stop believing dates that change for nothing.
-const REDESIGNED = "2026-12-29T11:00:00.000Z"; // bead pictures, intros, pronunciation, "More from ..."
+const REDESIGNED = "2026-12-30T21:00:00.000Z"; // Armenian at the root, English under /en/
 
-// The newest change behind a page of the site (its path without the base, e.g. "hy/topics/math/").
+// The newest change behind a page of the site (its path without the base, e.g. "en/topics/math/").
 // Lists change when one of their entries does.
 export function pageChanged(path, items) {
   return [contentChanged(path, items), REDESIGNED].filter(Boolean).sort().at(-1);
@@ -52,7 +52,7 @@ function dateOf(file) {
 
 function contentChanged(path, items) {
   const dates = lastChanged();
-  const [, kind, key] = path.match(/^(?:hy\/)?(?:(\w+)\/)?(?:([\w-]+)\/)?$/) ?? [];
+  const [, kind, key] = path.match(/^(?:en\/)?(?:(\w+)\/)?(?:([\w-]+)\/)?$/) ?? [];
   if (kind === "entries") return dates.get(key);
   // A page that is more code than entries changes with its code. (Not committed yet: no date.)
   if (PAGE_CODE[kind]) return dateOf(PAGE_CODE[kind]);

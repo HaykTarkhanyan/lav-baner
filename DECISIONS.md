@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 40. The donkey walks to Tatev; nothing on the site is about Munich any more
+
+- **Date / status:** 2026-12-31, active (Aik: "remove munich stuff"; Tatev is Claude's pick)
+- **Decision:** the footer runs from Ararat to Tatev. The donkey does the 361 km by Aparan, Vanadzor, Sevan and the Selim pass at the same 25 km a day, rests three days at each end, and carries on from where it was, because the first five places are the same. On its way stand Aragats, Sevanavank, the Selim caravanserai and Zorats Karer. Press Tatev and its master builder gets the wings he asked for. Gone: the Frauenkirche, the devil and his footprint, the Alps, the Oktoberfest wheel, the second clock and the second midnight.
+- **Why:** Aik's call. An Armenian road fits a site that now opens in Armenian, and at two weeks each way there is something new to see much more often than on the five months to Munich.
+- **How honest it is:** the wings are one of several stories about the name (master, apprentice or bricklayer, depending on who tells it); the other explanation is Saint Eustathius. The text says "they say". Kilometres are straight lines from town to town.
+- **What would change this:** Aik prefers another end; it is the list in `src/journey.ts`, one chart and one legend.
+
+## 39. Armenian is the default language: Armenian at the root, English under /en/
+
+- **Date / status:** 2026-12-31, active (Aik: "make Armenian the default language")
+- **Decision:** `/lav-baner/` and everything below it is Armenian, English lives under `/en/`. The old Armenian addresses under `/hy/` are 190 small pages that send people on and keep what came after `?` and `#`. The 404 page speaks Armenian unless the address is under `/en/`.
+- **Why:** the address without a language is the default one, for people and for search engines. It is cheap now: the site is six weeks old and hardly indexed.
+- **What it costs:** links to the English pages that somebody shared before today open in Armenian, with the switch at the top. GitHub Pages can't redirect by itself, so the old addresses are pages with a refresh.
+- **Kept on purpose:** `x-default`, the page for people whose language is neither, stays English. A German reader gets more from it.
+- **Alternatives rejected:** choosing by the browser's language (the same address would show different pages, and search engines see only one of them).
+- **What would change this:** after about a year the pages under `/hy/` can go (`src/pages/hy/`).
+
 ## 38. Three pages that do what they are about: a network that learns, a music box, a donkey on the graph
 
 - **Date / status:** 2026-12-30, active (Aik: "do another round of tasty things"; the ideas are Claude's, so any of them may go)
@@ -13,7 +31,7 @@ Newest first.
 
 ## 37. The footer's donkey is on a real walk, and both cities tell their legend
 
-- **Date / status:** 2026-12-30, active (Aik: "do some more stuff and have fun with footers"; the ideas are Claude's)
+- **Date / status:** 2026-12-30, the walk and Ararat active, Munich superseded by #40 (Aik: "do some more stuff and have fun with footers"; the ideas are Claude's)
 - **Decision:** the donkey in the footer no longer crosses the page in 40 seconds. It walks from Yerevan to Munich in real time (`src/journey.ts`): 25 km a day since 2026-12-29, 3,406 km over Tbilisi, the Black Sea coast, Istanbul, Sofia, Belgrade, Budapest and Vienna, a week of rest, and back. A line under the skyline says where it is. It strolls around its place, sleeps when it is night there, and somebody who comes back after weeks sees it walk the way it has done since. On its back it has what the page is about (`load-<section>` in `src/beads/footer.txt`). Pressing Ararat brings Noah's ark and a dove that settles on the donkey; pressing the Frauenkirche brings the devil, who stamps his foot. About one day in six the Alps can be seen from Munich. The church's windows are lit when it is evening there. In the first hour of the new year there are fireworks over the city where it is that hour, Yerevan first, Munich three hours later.
 - **Why:** "true beats funny". A donkey that gets somewhere is a reason to look at the footer again next week; one that crosses the page is seen once. The footprint is a real legend (munich.travel, Wikipedia), the ark is Ararat's.
 - **How honest it is:** the distances are straight lines from town to town, about a tenth short of the roads. 25 km a day is an ordinary day for a donkey (a rough figure, not from a source).

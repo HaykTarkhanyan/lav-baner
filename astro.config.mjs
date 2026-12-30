@@ -54,16 +54,17 @@ export default defineConfig({
   base: BASE,
   trailingSlash: "always",
   i18n: {
-    defaultLocale: "en",
-    locales: ["en", "hy"],
+    defaultLocale: "hy",
+    locales: ["hy", "en"],
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
     strictItemsYaml,
     sitemap({
-      i18n: { defaultLocale: "en", locales: { en: "en", hy: "hy" } },
+      i18n: { defaultLocale: "hy", locales: { hy: "hy", en: "en" } },
       // The words section asks not to be indexed until it has a word (noindex), so it isn't listed either.
-      filter: (page) => hasWords() || !page.endsWith("/sections/words/"),
+      // Neither are the old Armenian addresses under /hy/, which only send people on.
+      filter: (page) => !page.startsWith(`${SITE}${BASE}/hy/`) && (hasWords() || !page.endsWith("/sections/words/")),
       serialize: (item) => ({ ...item, lastmod: pageChanged(item.url.slice(`${SITE}${BASE}/`.length), visible()) }),
     }),
   ],

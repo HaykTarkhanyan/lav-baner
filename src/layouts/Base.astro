@@ -33,7 +33,7 @@ const description = Astro.props.description ?? t.metaDescription;
 const canonical = absoluteUrl(pathOf(lang));
 const ogImage = absoluteUrl(image ? `${SITE.base}/og/${image}.png` : `${SITE.base}/og.png`);
 
-const site = `${absoluteUrl(pathFor("en"))}#site`;
+const site = `${absoluteUrl(pathFor("hy"))}#site`;
 const trail = [{ name: t.siteName, path: pathFor(lang) }, ...crumbs];
 const jsonLd = {
   "@context": "https://schema.org",
@@ -43,7 +43,7 @@ const jsonLd = {
       "@id": site,
       name: "Լավ բաներ",
       alternateName: ["lav baner", "Lav Baner", "Good things"],
-      url: absoluteUrl(pathFor("en")),
+      url: absoluteUrl(pathFor("hy")),
       inLanguage: ["en", "hy"],
     },
     {
@@ -117,6 +117,7 @@ const jsonLd = {
           <link rel="canonical" href={canonical} />
           <link rel="alternate" hreflang="en" href={absoluteUrl(pathOf("en"))} />
           <link rel="alternate" hreflang="hy" href={absoluteUrl(pathOf("hy"))} />
+          {/* For people who read neither: English will help them more. */}
           <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathOf("en"))} />
         </>
       )

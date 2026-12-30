@@ -1,7 +1,8 @@
 {
   "name": "Լավ բաներ",
   "short_name": "Լավ բաներ",
-  "description": "Hand-picked good things, Armenian and international",
+  "lang": "hy",
+  "description": "Խնամքով ընտրված լավ բաներ՝ հայկական և միջազգային",
   "start_url": "/lav-baner/",
   "scope": "/lav-baner/",
   "display": "minimal-ui",

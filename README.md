@@ -1,6 +1,6 @@
 # լավ բաներ / lav baner
 
-A hand-picked collection of good things: channels, films, music, communities and tools worth your time, Armenian and international. English at `/`, Armenian at `/hy/`.
+A hand-picked collection of good things: channels, films, music, communities and tools worth your time, Armenian and international. Armenian at `/`, English at `/en/`.
 
 Live: https://hayktarkhanyan.github.io/lav-baner/
 
@@ -57,7 +57,7 @@ A good word (section `words`) uses `text` for the word and `description` for wha
 
 **Logo (optional):** put a square image at `src/assets/logos/<id>.webp` (or `.png` / `.jpg`), named after the entry's `id`. Films use a poster (2:3). 128 px is plenty; the build makes the small versions. Without a logo the entry shows its section's picture.
 
-Every entry gets its own page, `/entries/<id>/`, and every topic one too, `/topics/<topic>/` (both also under `/hy/`), built automatically. The newest entries show up under "Recently added" on the home page and in the RSS feeds (`/rss.xml`, `/hy/rss.xml`).
+Every entry gets its own page, `/entries/<id>/`, and every topic one too, `/topics/<topic>/` (both also under `/en/`), built automatically. The newest entries show up under "Recently added" on the home page and in the RSS feeds (`/rss.xml`, `/hy/rss.xml`).
 
 Rules the build checks (it fails with a message if one is broken):
 
@@ -102,7 +102,7 @@ To look at the things that come by themselves: `?shy` brings the shy donkey at o
 
 ## The donkey's walk
 
-The donkey in the footer is on its way from Yerevan to Munich, 25 km a day since 29 December 2026. The places, distances and time zones are in `src/journey.ts`, the texts under `way` in `src/i18n.ts`, and what happens over the skyline in `src/skyline.ts`. A new section needs a `load-<section>` in `src/beads/footer.txt`, or the build stops: that is what the donkey carries on its pages.
+The donkey in the footer is on its way from Yerevan to Tatev, 25 km a day since 29 December 2026. The places and distances are in `src/journey.ts`, the texts under `way` in `src/i18n.ts`, and what happens over the skyline in `src/skyline.ts`. A new section needs a `load-<section>` in `src/beads/footer.txt`, or the build stops: that is what the donkey carries on its pages.
 
 ## The machines
 

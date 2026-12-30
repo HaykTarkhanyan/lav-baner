@@ -51,7 +51,6 @@ export const UI = {
       april24: "Forget-me-nots for 24 April",
       vardavar: "Vardavar: today everyone gets wet",
       flag: "The flag of Armenia",
-      wiesn: "The big wheel of the Oktoberfest",
       tumanyan: "A quill for Hovhannes Tumanyan's birthday",
     },
     // What the sayings' scenes say (src/acts.ts, src/actparts.ts). {n}, {day} and the like are filled in there.
@@ -81,15 +80,14 @@ export const UI = {
       walnutOwn: "You planted this one, so its walnuts are for somebody else.",
       walnutEaten: "Good? Then it is your turn to plant one.",
     },
-    // The donkey's walk and the two cities (src/skyline.ts).
+    // The donkey's walk and what is at both ends of it (src/skyline.ts).
     way: {
-      toMunich: "The donkey is on foot to Munich. Today it is on the way from {from} to {to}: {km} km done, {left} to go.",
+      toTatev: "The donkey is on foot to Tatev. Today it is on the way from {from} to {to}: {km} km done, {left} to go.",
       toYerevan: "The donkey is on foot, home to Yerevan. Today it is on the way from {from} to {to}: {km} km done, {left} to go.",
-      restMunich: "The donkey has made it to Munich and is resting its feet.",
+      restTatev: "The donkey has made it to Tatev and is resting its feet.",
       restYerevan: "The donkey is home in Yerevan and is resting its feet.",
       asleep: "Right now it is asleep.",
-      alps: "A clear day in Munich: you can see the Alps.",
-      footprint: "The devil's footprint. The real one is at the entrance of the Frauenkirche.",
+      wings: "They say the master who built Tatev asked for wings, “ta tev”, and flew away.",
     },
     net: {
       open: "Teach this network",
@@ -154,8 +152,8 @@ export const UI = {
     donkey: "Say hello to the donkey",
     ararat: "Mount Ararat, as seen from Yerevan",
     araratHazy: "Ararat is in the haze today. It is still there.",
-    frauenkirche: "The Frauenkirche in Munich",
-    madeIn: ["Made in Yerevan", " and Munich", "."],
+    tatev: "The monastery of Tatev",
+    madeIn: ["Made in Yerevan", "."],
     footerAsk: "Know something that belongs here?",
     source: "Source on GitHub",
     switchTo: "Հայերեն",
@@ -251,7 +249,6 @@ export const UI = {
       april24: "Անմոռուկներ, ապրիլի 24",
       vardavar: "Վարդավառ է. այսօր բոլորը թրջվում են",
       flag: "Հայաստանի դրոշը",
-      wiesn: "Օկտոբերֆեստի մեծ անիվը",
       tumanyan: "Փետուր՝ Հովհաննես Թումանյանի ծննդյան օրվա համար",
     },
     acts: {
@@ -281,13 +278,12 @@ export const UI = {
       walnutEaten: "Համո՞վ էր։ Հիմա տնկելու հերթը ձերն է։",
     },
     way: {
-      toMunich: "Էշը ոտքով գնում է Մյունխեն։ Այսօր {from} - {to} ճանապարհին է. անցել է {km} կմ, մնացել է {left}։",
+      toTatev: "Էշը ոտքով գնում է Տաթև։ Այսօր {from} - {to} ճանապարհին է. անցել է {km} կմ, մնացել է {left}։",
       toYerevan: "Էշը ոտքով տուն է գնում՝ Երևան։ Այսօր {from} - {to} ճանապարհին է. անցել է {km} կմ, մնացել է {left}։",
-      restMunich: "Էշը հասել է Մյունխեն և հանգստանում է։",
+      restTatev: "Էշը հասել է Տաթև և հանգստանում է։",
       restYerevan: "Էշը տանն է՝ Երևանում, և հանգստանում է։",
       asleep: "Հիմա քնած է։",
-      alps: "Մյունխենում պարզ օր է. երևում են Ալպերը։",
-      footprint: "Սատանայի ոտնահետքը։ Իսկականը Ֆրաուենկիրխեի մուտքի մոտ է։",
+      wings: "Ասում են՝ Տաթևը կառուցած վարպետը խնդրել է՝ «տա՛ թև», ու թռել-գնացել է։",
     },
     net: {
       open: "Սովորեցրեք այս ցանցին",
@@ -352,8 +348,8 @@ export const UI = {
     donkey: "Բարևել էշին",
     ararat: "Արարատը՝ Երևանից",
     araratHazy: "Արարատն այսօր մշուշի մեջ է։ Բայց տեղում է։",
-    frauenkirche: "Մյունխենի Ֆրաուենկիրխեն",
-    madeIn: ["Պատրաստված է Երևանում", " և Մյունխենում", "։"],
+    tatev: "Տաթևի վանքը",
+    madeIn: ["Պատրաստված է Երևանում", "։"],
     footerAsk: "Գիտե՞ք մի բան, որ պետք է այստեղ լինի։",
     source: "Կոդը GitHub-ում",
     switchTo: "English",
@@ -410,8 +406,10 @@ export const UI = {
   },
 } satisfies Record<Lang, unknown>;
 
+// Armenian is the site's own language and lives at the root, English under /en/. (Until 2026-12-31 it was the
+// other way round; src/pages/hy/ still sends the old Armenian addresses on.)
 export function pathFor(lang: Lang, topic?: string): string {
-  const root = lang === "en" ? `${SITE.base}/` : `${SITE.base}/hy/`;
+  const root = lang === "hy" ? `${SITE.base}/` : `${SITE.base}/en/`;
   return topic ? `${root}topics/${topic}/` : root;
 }
 

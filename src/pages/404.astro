@@ -1,6 +1,6 @@
 ---
 // GitHub Pages shows this page for every address under /lav-baner/ that doesn't exist. One file serves
-// both languages: the script shows the Armenian half for addresses under /hy/.
+// both languages: the script shows the English half for addresses under /en/.
 // The saying «Էշը ցեխից հանել», to pull the donkey out of the mud, is yours to act out.
 import Base from "../layouts/Base.astro";
 import Beads from "../components/Beads.astro";
@@ -15,9 +15,9 @@ const names = items.filter((i) => i.name).map((i) => [i.id, displayName(i, "en")
 const PULLS = 6;
 ---
 
-<Base lang="en" title={UI.en.entryTitle(UI.en.notFoundTitle)} description={UI.en.notFoundText} noindex>
+<Base lang="hy" title={UI.hy.entryTitle(UI.hy.notFoundTitle)} description={UI.hy.notFoundText} noindex>
   <header class="masthead masthead--topic wrap">
-    <Topbar lang="en" pathOf={(l: Lang) => pathFor(l)} />
+    <Topbar lang="hy" pathOf={(l: Lang) => pathFor(l)} />
   </header>
   <main class="wrap lost" id="main" data-lost data-pulls={PULLS}>
     <div class="mud" data-mud>
@@ -25,8 +25,8 @@ const PULLS = 6;
       <Beads id="esh-mud" class="mud-front" />
     </div>
     {
-      (["en", "hy"] as const).map((lang) => (
-        <div lang={lang} data-half={lang} data-root={entryPath(lang, "").replace(/\/+$/, "")} hidden={lang === "hy"}>
+      (["hy", "en"] as const).map((lang) => (
+        <div lang={lang} data-half={lang} data-root={entryPath(lang, "").replace(/\/+$/, "")} hidden={lang === "en"}>
           <h1 class="ep-name">{UI[lang].notFoundTitle}</h1>
           <p class="ep-desc">{UI[lang].notFoundText}</p>
           <div class="lost-maybe" data-maybe hidden>
@@ -47,13 +47,13 @@ const PULLS = 6;
     }
     <script type="application/json" data-names set:html={JSON.stringify(names)} />
   </main>
-  <Footer lang="en" />
+  <Footer lang="hy" />
 </Base>
 
 <script>
   const lost = document.querySelector<HTMLElement>("[data-lost]")!;
   const names = JSON.parse(lost.querySelector("[data-names]")!.textContent!) as [string, string, string][];
-  const lang = /\/hy(\/|$)/.test(location.pathname) ? "hy" : "en";
+  const lang = /^\/lav-baner\/en(\/|$)/.test(location.pathname) ? "en" : "hy";
   document.documentElement.lang = lang;
   for (const half of lost.querySelectorAll<HTMLElement>("[data-half]")) half.hidden = half.dataset.half !== lang;
   const half = lost.querySelector<HTMLElement>(`[data-half="${lang}"]`)!;

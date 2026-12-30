@@ -1,6 +1,6 @@
-// The days the footer notices (src/components/Footer.astro). All by the calendar in Yerevan, except
-// Oktoberfest, which is Munich's. Try a day with ?day=2027-02-14 at the end of any address.
-export type Holiday = "newyear" | "trndez" | "easter" | "april24" | "vardavar" | "flag" | "wiesn" | "tumanyan";
+// The days the footer notices (src/components/Footer.astro). All by the calendar in Yerevan.
+// Try a day with ?day=2027-02-14 at the end of any address.
+export type Holiday = "newyear" | "trndez" | "easter" | "april24" | "vardavar" | "flag" | "tumanyan";
 
 const day = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / 86_400_000;
 
@@ -16,17 +16,6 @@ export function easter(y: number): number {
   return day(y, Math.floor(n / 31), (n % 31) + 1);
 }
 
-// Oktoberfest: from the Saturday after 15 September to the first Sunday of October, or to 3 October
-// (German Unity Day) when that Sunday falls on the 1st or 2nd.
-function wiesn(y: number): [number, number] {
-  const weekday = (n: number) => (n + 4) % 7; // 0 = Sunday; day 0 was a Thursday
-  let start = day(y, 9, 16);
-  while (weekday(start) !== 6) start++;
-  let end = day(y, 10, 1);
-  while (weekday(end) !== 0) end++;
-  return [start, Math.max(end, day(y, 10, 3))];
-}
-
 // iso: "2027-02-14"
 export function holidayOn(iso: string): Holiday | undefined {
   const [y, m, d] = iso.split("-").map(Number);
@@ -40,6 +29,4 @@ export function holidayOn(iso: string): Holiday | undefined {
   if (now >= e - 1 && now <= e + 1) return "easter";
   if (now === e + 98) return "vardavar";
   if ((m === 5 && d === 28) || (m === 9 && d === 21)) return "flag"; // the First Republic, independence
-  const [start, end] = wiesn(y);
-  if (now >= start && now <= end) return "wiesn";
 }
