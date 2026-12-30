@@ -1,6 +1,7 @@
 ---
 // The donkey that walks along a line: in the footer between Yerevan and Munich, and in the header of
-// the #donkey page. It walks once per visit, remembers which end it stopped at, and answers when poked.
+// the #donkey page. It walks once per visit, remembers which end it stopped at, answers when poked, and
+// lies down to sleep when nobody has moved for a while (?nap: at once, to have a look).
 import { UI } from "../i18n";
 import type { Lang } from "../taxonomy";
 import Beads from "./Beads.astro";
@@ -20,6 +21,7 @@ const t = UI[lang];
       <Beads id="donkey" class="donkey-stands" />
       <Beads id="donkey-walk" class="donkey-walks" />
       <Beads id="donkey-hat" class="beads-over donkey-hat" />
+      <Beads id="donkey-sleeps" class="donkey-sleeps" />
     </span>
     <span class="donkey-says" lang="hy" aria-hidden="true">ի՜-ա</span>
   </button>
@@ -29,6 +31,7 @@ const t = UI[lang];
   import { holiday } from "../today";
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const SLEEPY = new URLSearchParams(location.search).has("nap") ? 1500 : 25_000; // ms without a sign of life
 
   for (const road of document.querySelectorAll<HTMLElement>("[data-road]")) {
     const donkey = road.querySelector<HTMLElement>("[data-donkey]")!;
@@ -85,6 +88,26 @@ const t = UI[lang];
           else if (walk.playState === "paused") walk.play();
         } else if (walk?.playState === "running") walk.pause();
       }).observe(road);
+    }
+
+    // Left alone for a while, it lies down where it stands. The first sign of life wakes it.
+    let nap = 0;
+    const awake = () => {
+      clearTimeout(nap);
+      if (donkey.classList.contains("is-asleep")) {
+        donkey.classList.remove("is-asleep", "alive");
+        donkey.classList.add("is-startled");
+        setTimeout(() => donkey.classList.remove("is-startled"), 500);
+      }
+      nap = window.setTimeout(() => {
+        if (walk?.playState === "running" || document.hidden) return awake();
+        donkey.classList.remove("is-talking");
+        donkey.classList.add("is-asleep", "alive");
+      }, SLEEPY);
+    };
+    if (!calm.matches) {
+      for (const sign of ["pointermove", "pointerdown", "keydown", "scroll"]) addEventListener(sign, awake, { passive: true });
+      awake();
     }
 
     let quiet = 0;

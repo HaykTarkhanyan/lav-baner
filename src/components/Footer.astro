@@ -1,12 +1,13 @@
 ---
 // The footer of every page but the graph: Ararat on the left, Munich on the right, a donkey on the way
-// between them, and what time it is in both. The apricot tree and the snow follow the month in Yerevan,
+// between them (some days without Ararat: haze), and what time it is in both. The apricot tree and the snow follow the month in Yerevan,
 // and on some days there is something else to see (src/holidays.ts).
 import { SITE, UI, pathFor, playPath } from "../i18n";
 import type { Holiday } from "../holidays";
 import type { Lang } from "../taxonomy";
 import Beads from "./Beads.astro";
 import Donkey from "./Donkey.astro";
+import Shy from "./Shy.astro";
 
 interface Props {
   lang: Lang;
@@ -19,9 +20,10 @@ const season = SEASONS[new Date().getMonth()];
 
 <footer class="footer">
   <div class="skyline wrap" data-skyline data-season={season} data-seasons={SEASONS.join(" ")}>
-    <div class="yerevan">
+    <div class="yerevan" data-hazy={t.araratHazy}>
       <Beads id="ararat" label={t.ararat} />
       <Beads id="snow-low" class="beads-over snow" />
+      <Beads id="haze" class="beads-over haze" />
       <div class="tree">
         <Beads id="apricot-tree" />
         <Beads id="tree-spring" class="crown crown--spring" />
@@ -30,6 +32,9 @@ const season = SEASONS[new Date().getMonth()];
       </div>
     </div>
     {(Object.keys(t.holidays) as Holiday[]).map((h) => <Beads id={h} class={`holiday holiday--${h}`} label={t.holidays[h]} />)}
+    <span class="own-tree" data-own-tree hidden>
+      {[0, 1, 2, 3, 4].map((n) => <template data-stage={n}><Beads id={`walnut-${n}`} label={t.walnutTree} /></template>)}
+    </span>
     <Beads id="stars" class="stars" />
     <Beads id="frauenkirche" class="munich" label={t.frauenkirche} />
     <Donkey lang={lang} name="home" />
@@ -39,6 +44,7 @@ const season = SEASONS[new Date().getMonth()];
       {t.madeIn[0]}<time class="clock" data-clock="Asia/Yerevan"></time>{t.madeIn[1]}<time class="clock" data-clock="Europe/Berlin"></time>{t.madeIn[2]}{" "}
       {t.footerAsk} <a href={SITE.suggestForm} rel="noopener">{t.suggest}</a>.
     </p>
+    <Shy lang={lang} />
     <ul class="footer-links">
       <li><a href={playPath(lang)}>{t.play}</a></li>
       <li><a href={`${pathFor(lang)}rss.xml`}>RSS</a></li>
@@ -49,6 +55,7 @@ const season = SEASONS[new Date().getMonth()];
 
 <script>
   import { today } from "../today";
+  import { planted, stageOf } from "../walnut";
 
   // The time in both cities, and the season in Yerevan (the build's month may be long ago).
   const clocks = document.querySelectorAll<HTMLTimeElement>("[data-clock]");
@@ -65,5 +72,23 @@ const season = SEASONS[new Date().getMonth()];
   setInterval(tick, 5_000);
 
   const skyline = document.querySelector<HTMLElement>("[data-skyline]")!;
+  // From Yerevan the mountain is not there every day. About one day in five, the same for everyone.
+  let luck = Date.parse(today) / 86_400_000; // the number of the day, well shaken
+  luck = Math.imul(luck ^ (luck >>> 7), 2_654_435_761);
+  luck = Math.imul(luck ^ (luck >>> 15), 2_246_822_519) >>> 0;
+  if (luck % 5 === 0) {
+    skyline.classList.add("is-hazy");
+    const view = skyline.querySelector<HTMLElement>("[data-hazy]")!;
+    view.title = view.dataset.hazy!;
+  }
+
+  // The tree this visitor planted on the page of the walnut saying.
+  const day = planted();
+  if (day) {
+    const spot = skyline.querySelector<HTMLElement>("[data-own-tree]")!;
+    spot.append(spot.querySelector<HTMLTemplateElement>(`[data-stage="${stageOf(day)}"]`)!.content.cloneNode(true));
+    spot.hidden = false;
+  }
+
   skyline.dataset.season = skyline.dataset.seasons!.split(" ")[Number(today.slice(5, 7)) - 1];
 </script>

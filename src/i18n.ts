@@ -1,3 +1,4 @@
+import { MONTHS } from "./months";
 import type { Lang } from "./taxonomy";
 
 export const SITE = {
@@ -51,7 +52,37 @@ export const UI = {
       vardavar: "Vardavar: today everyone gets wet",
       flag: "The flag of Armenia",
       wiesn: "The big wheel of the Oktoberfest",
+      tumanyan: "A quill for Hovhannes Tumanyan's birthday",
     },
+    // What the sayings' scenes say (src/acts.ts, src/actparts.ts). {n}, {day} and the like are filled in there.
+    acts: {
+      press: "Press it",
+      hopIntro: "He is about to jump. Say hop when he is across.",
+      hopCall: "Hop!",
+      hopEarly: "Too early. Now he is wet.",
+      hopRight: "Now you may say it.",
+      flowersEnough: "Nine flowers do.",
+      cry: "Aaaaah!",
+      thud: "Thud.",
+      hairOne: "1 hair. A gain.",
+      hairMany: "{n} hairs. Still a gain.",
+      springOne: "Spring comes tomorrow.",
+      springMany: "Spring comes in {n} days.",
+      springHere: "Spring is here. Get up, donkey.",
+      otherDay: "Counting from today, that is {weekday}, {date}.",
+      walnutPlant: "Plant a walnut",
+      walnutBlocked: "This browser keeps nothing, so there is nowhere to plant it.",
+      walnutGrows: "Planted on {day}. The walnuts will be ready on {ripe}.",
+      walnutRipe: "The walnuts are ready. They are not for you.",
+      walnutGive: "Give the tree to somebody",
+      walnutCopied: "Link copied",
+      walnutGiftSoon: "Somebody planted this tree for you on {day}. The walnuts will be ready on {ripe}. Keep the link.",
+      walnutGift: "Somebody planted this tree for you on {day}. The walnuts are ready: press it.",
+      walnutOwn: "You planted this one, so its walnuts are for somebody else.",
+      walnutEaten: "Good? Then it is your turn to plant one.",
+    },
+    shy: "A donkey is looking in",
+    walnutTree: "The walnut tree you planted",
     play: "Guess the saying",
     playTitle: "Armenian proverbs quiz: guess the saying from the picture",
     playText: "Ten pictures. Each one is an Armenian saying, drawn word for word. Which one is it?",
@@ -81,6 +112,7 @@ export const UI = {
     toDay: "Switch to day",
     donkey: "Say hello to the donkey",
     ararat: "Mount Ararat, as seen from Yerevan",
+    araratHazy: "Ararat is in the haze today. It is still there.",
     frauenkirche: "The Frauenkirche in Munich",
     madeIn: ["Made in Yerevan", " and Munich", "."],
     footerAsk: "Know something that belongs here?",
@@ -179,7 +211,36 @@ export const UI = {
       vardavar: "Վարդավառ է. այսօր բոլորը թրջվում են",
       flag: "Հայաստանի դրոշը",
       wiesn: "Օկտոբերֆեստի մեծ անիվը",
+      tumanyan: "Փետուր՝ Հովհաննես Թումանյանի ծննդյան օրվա համար",
     },
+    acts: {
+      press: "Սեղմեք",
+      hopIntro: "Հիմա կթռնի։ Հոպ ասեք, երբ գետն անցնի։",
+      hopCall: "Հո՛պ",
+      hopEarly: "Շուտ էր. թրջվեց։",
+      hopRight: "Հիմա կարելի է ասել։",
+      flowersEnough: "Ինը ծաղկով կգա։",
+      cry: "Աաաաա՜",
+      thud: "Դը՛խկ",
+      hairOne: "1 մազ. էլի քյար է։",
+      hairMany: "{n} մազ. էլի քյար է։",
+      springOne: "Գարունը վաղն է։",
+      springMany: "Մինչև գարուն մնացել է {n} օր։",
+      springHere: "Գարունը եկել է։ Վեր կաց, էշ ջան։",
+      otherDay: "Այսօրվանից հաշված՝ {weekday}, {date}։",
+      walnutPlant: "Պոպոկ տնկել",
+      walnutBlocked: "Այս բրաուզերը ոչինչ չի պահում, ուստի տնկելու տեղ չկա։",
+      walnutGrows: "Տնկվել է {day}։ Պոպոկները կհասունանան {ripe}։",
+      walnutRipe: "Պոպոկները հասել են, բայց ձեզ համար չեն։",
+      walnutGive: "Նվիրել ծառը",
+      walnutCopied: "Հղումը պատճենվեց",
+      walnutGiftSoon: "Ինչ-որ մեկն այս ծառը ձեզ համար տնկել է {day}։ Պոպոկները կհասունանան {ripe}։ Պահեք հղումը։",
+      walnutGift: "Ինչ-որ մեկն այս ծառը ձեզ համար տնկել է {day}։ Պոպոկները հասել են. սեղմեք ծառին։",
+      walnutOwn: "Այս մեկը դուք եք տնկել, ուրեմն պոպոկներն ուրիշի համար են։",
+      walnutEaten: "Համո՞վ էր։ Հիմա տնկելու հերթը ձերն է։",
+    },
+    shy: "Մի էշ նայում է կողքից",
+    walnutTree: "Ձեր տնկած ընկուզենին",
     play: "Գուշակեք ասացվածքը",
     playTitle: "Գուշակեք հայկական ասացվածքը նկարից",
     playText: "Տասը նկար։ Ամեն մեկը մի ասացվածք է՝ նկարված բառացի։ Ո՞րն է։",
@@ -209,6 +270,7 @@ export const UI = {
     toDay: "Միացնել ցերեկային տեսքը",
     donkey: "Բարևել էշին",
     ararat: "Արարատը՝ Երևանից",
+    araratHazy: "Արարատն այսօր մշուշի մեջ է։ Բայց տեղում է։",
     frauenkirche: "Մյունխենի Ֆրաուենկիրխեն",
     madeIn: ["Պատրաստված է Երևանում", " և Մյունխենում", "։"],
     footerAsk: "Գիտե՞ք մի բան, որ պետք է այստեղ լինի։",
@@ -298,16 +360,11 @@ export function entryPath(lang: Lang, id: string): string {
 // The game.
 export const playPath = (lang: Lang) => `${pathFor(lang)}play/`;
 
-const MONTHS = {
-  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  // Genitive, as Armenian dates are written: 19 նոյեմբերի 2026 թ.
-  hy: ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"],
-};
-
 // "2026-11-19" -> "19 Nov 2026" / "19 նոյեմբերի 2026 թ."
 export function formatDate(lang: Lang, iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  const text = `${d} ${MONTHS[lang][m - 1]} ${y}`;
+  const month = lang === "en" ? MONTHS.en[m - 1].slice(0, 3) : MONTHS.hy[m - 1];
+  const text = `${d} ${month} ${y}`;
   return lang === "hy" ? `${text} թ.` : text;
 }
 

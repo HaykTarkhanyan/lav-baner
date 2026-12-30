@@ -94,6 +94,12 @@ Every saying's picture also becomes a printable cross-stitch pattern on its page
 - `/play/` uses every saying that has a picture and a translation.
 - The footer changes on some days (`src/holidays.ts`). Add `?day=2027-02-14` to any address to see that day.
 
+## Pictures that answer, and other animals
+
+Some sayings act themselves out when their picture is pressed. Each has a scene in `src/acts.ts`, a line in `src/actparts.ts` (which extra bead parts and texts it needs), its parts in `src/beads/acts.txt` and its texts under `acts` in `src/i18n.ts`.
+
+To look at the things that come by themselves: `?shy` brings the shy donkey at once, `?nap` puts the walking donkey to sleep after a second and a half, and `?day=2027-01-25&from=2026-12-30` on the page of the walnut saying is a tree somebody gave you.
+
 ## Section and topic intros
 
 The line under each section's and topic's heading, and its title in search results, are in [`src/data/intros.yaml`](src/data/intros.yaml).

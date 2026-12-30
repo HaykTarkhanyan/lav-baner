@@ -1,0 +1,128 @@
+---
+// The shy one: once in a visit a donkey looks in from the empty margin on the right. Come close and it is
+// gone; after two times it gets used to you. Then it can be given an almond, and we find out what a donkey
+// knows about almonds. Stays away where there is no margin (phones), from keyboards, from people who asked
+// for less motion, and on 24 April.
+import { UI, entryPath } from "../i18n";
+import { getRelations } from "../relations";
+import { getPictures } from "../beads/parse";
+import type { Lang } from "../taxonomy";
+import Beads from "./Beads.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ALMOND = "eshn-inch-giti-nushy";
+const saying = (await getRelations()).byId.get(ALMOND);
+const p = getPictures().get("shy")!;
+---
+
+{
+  saying && (
+    <template data-shy>
+      <button type="button" class="shy" tabindex="-1" aria-label={UI[lang].shy} style={`--w:${p.width};--h:${p.height}`}>
+        <Beads id="shy" class="shy-face alive" />
+        <Beads id="almond" class="shy-almond" />
+        <Beads id="puzzled" class="shy-puzzled" />
+      </button>
+      <a class="shy-says" href={entryPath(lang, ALMOND)} lang="hy">
+        {saying.text}
+      </a>
+    </template>
+  )
+}
+
+<script>
+  import { holiday, today } from "../today";
+
+  const AFTER = 25_000; // on a page this long before it dares
+  const ROOM = 76; // px of empty margin it needs
+  const NEAR = 150; // px: closer than this is too close
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const template = document.querySelector<HTMLTemplateElement>("[data-shy]");
+  const seenToday = () => {
+    try {
+      return sessionStorage.getItem("shy") === today;
+    } catch (err) {
+      console.warn("The browser blocks storage; the shy donkey may come again on the next page.", err);
+      return false;
+    }
+  };
+  // The empty strip to the right of the page's content.
+  const room = () => {
+    const wrap = document.querySelector("main.wrap, main .wrap") ?? document.querySelector("main");
+    if (!wrap) return 0;
+    const style = getComputedStyle(wrap);
+    return document.documentElement.clientWidth - (wrap.getBoundingClientRect().right - parseFloat(style.paddingRight));
+  };
+
+  if (template && !calm && holiday !== "april24" && !matchMedia("(hover: none)").matches && !seenToday()) {
+    const hurry = new URLSearchParams(location.search).has("shy"); // ?shy: now, to have a look at it
+    setTimeout(() => {
+      if (room() >= ROOM && !document.hidden) come();
+    }, hurry ? 600 : AFTER);
+  }
+
+  function come() {
+    try {
+      sessionStorage.setItem("shy", today);
+    } catch {
+      // Said once above.
+    }
+    document.body.append(template!.content.cloneNode(true));
+    const donkey = document.querySelector<HTMLButtonElement>(".shy")!;
+    const says = document.querySelector<HTMLAnchorElement>(".shy-says")!;
+    donkey.style.setProperty("--u", `${Math.min(5, room() / 19).toFixed(2)}px`);
+    let runs = 0;
+    let state: "hidden" | "looking" | "tame" | "eating" = "hidden";
+    let timer = 0;
+    const later = (ms: number, what: () => void) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(what, ms);
+    };
+    const peek = () => {
+      donkey.style.top = `${Math.round(innerHeight * (0.28 + 0.34 * Math.random()))}px`;
+      donkey.dataset.state = state = runs >= 2 ? "tame" : "looking";
+      later(runs >= 2 ? 26_000 : 20_000, leave);
+    };
+    const leave = () => {
+      donkey.dataset.state = state = "hidden";
+      removeEventListener("pointermove", watch);
+      setTimeout(() => {
+        donkey.remove();
+        says.remove();
+      }, 7000);
+    };
+    const watch = (ev: PointerEvent) => {
+      if (state !== "looking") return;
+      const r = donkey.getBoundingClientRect();
+      if (Math.hypot(ev.clientX - (r.left + r.width / 2), ev.clientY - (r.top + r.height / 2)) > NEAR) return;
+      runs++;
+      donkey.dataset.state = state = "hidden";
+      later(2600 + 1800 * Math.random(), peek);
+    };
+    addEventListener("pointermove", watch);
+
+    // An almond. It looks at it, thinks about it, and lets it fall.
+    donkey.addEventListener("click", () => {
+      if (state !== "tame") return;
+      donkey.dataset.state = state = "eating";
+      later(1500, () => {
+        donkey.classList.add("is-puzzled");
+        later(1700, () => {
+          donkey.classList.add("has-dropped");
+          const r = donkey.getBoundingClientRect();
+          says.style.top = `${Math.round(r.bottom + 6)}px`;
+          says.classList.add("is-on");
+          later(9000, () => {
+            says.classList.remove("is-on");
+            leave();
+          });
+        });
+      });
+    });
+    requestAnimationFrame(() => requestAnimationFrame(peek));
+  }
+</script>

@@ -75,6 +75,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 4.5rem; /* room for the sticky section bar */
+  overflow-x: clip; /* a thief running off to the right is no reason to scroll there */
 }
 
 body {
@@ -921,6 +922,17 @@ main {
 .yerevan .snow {
   visibility: hidden;
 }
+/* A day in the haze: the foot and most of the mountain are gone, the top is a guess. */
+.haze {
+  visibility: hidden;
+}
+.is-hazy .haze {
+  visibility: visible;
+  opacity: 0.55;
+}
+.is-hazy .yerevan > .beads:not(.haze) {
+  opacity: 0.28;
+}
 .skyline:is([data-season="winter"], [data-season="spring"]) .snow {
   visibility: visible;
 }
@@ -961,11 +973,33 @@ main {
 [data-holiday="april24"] .holiday--april24,
 [data-holiday="vardavar"] .holiday--vardavar,
 [data-holiday="flag"] .holiday--flag,
-[data-holiday="wiesn"] .holiday--wiesn {
+[data-holiday="wiesn"] .holiday--wiesn,
+[data-holiday="tumanyan"] .holiday--tumanyan {
   display: block;
 }
-.donkey-hat {
+.donkey-hat,
+.donkey-sleeps {
   display: none;
+}
+.donkey.is-asleep :is(.donkey-stands, .donkey-walks, .donkey-hat) {
+  display: none;
+}
+.donkey.is-asleep .donkey-sleeps {
+  display: block;
+}
+/* It always sleeps facing right, or it would snore backwards; at the right end it needs a bit more room. */
+.donkey.is-asleep.faces-left .donkey-turn {
+  scale: 1 1;
+  margin-left: -1.5rem;
+}
+.donkey.is-startled .donkey-turn {
+  animation: donkey-hop 0.12s steps(3, end) 2 alternate;
+}
+/* the visitor's walnut tree, on the way out of Yerevan */
+.own-tree {
+  position: absolute;
+  bottom: 0;
+  left: 38%;
 }
 [data-holiday="newyear"] .donkey-hat {
   display: block;
@@ -2269,6 +2303,237 @@ html:not(.js) .share {
   font-variation-settings: "ELSH" 8;
   font-size: 4.5rem;
   line-height: 1;
+}
+
+/* ---------- the sayings' scenes (src/acts.ts) ---------- */
+
+[data-off] {
+  display: none;
+}
+/* While a scene plays, the picture's own parts hold still; parts the scene brings move if it says so. */
+.is-acting > svg > .m,
+.is-acting .part:not(.alive) .m {
+  animation: none !important;
+}
+.m.part-on {
+  opacity: 1;
+}
+.can-act {
+  cursor: pointer;
+}
+/* One small hop after a while says that the picture can be pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  .can-act > svg {
+    animation: nudge 0.6s steps(3, end) 3s 1;
+  }
+}
+@keyframes nudge {
+  25%, 75% { translate: 0 -8px; }
+  50% { translate: 0 0; }
+}
+.ep-art {
+  position: relative;
+}
+.act-line {
+  max-width: 40rem;
+  margin: 0;
+}
+/* Room for the line from the start, so nothing moves when it changes. */
+.act--talks .act-line {
+  min-height: 1.6em;
+  margin-top: 0.9rem;
+}
+.act-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.act-buttons:not(:empty) {
+  margin-top: 0.6rem;
+}
+.act-buttons .chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.act-word {
+  display: inline-block;
+  text-indent: 0; /* the hanging quote's indent would pull every word to the left */
+}
+.act-loose {
+  position: relative;
+  width: fit-content;
+  transform-origin: 0 50%;
+  transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.act-tape {
+  --u: 5px;
+  position: absolute;
+  translate: -50% -50%;
+}
+.act-cry {
+  position: absolute;
+  left: calc(100% + 0.75rem);
+  bottom: 0.5rem;
+  margin: 0;
+  font-family: var(--font-mark);
+  font-variation-settings: "ELSH" 8;
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+.act-thud svg {
+  animation: thud 0.26s steps(4, end);
+}
+@keyframes thud {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 0 6px; }
+  50% { translate: -3px 0; }
+  75% { translate: 2px 3px; }
+}
+.act-walnut {
+  position: absolute;
+  bottom: -1px;
+  border-bottom: 1px solid var(--line-strong);
+  left: 100%;
+}
+.act-walnut svg {
+  overflow: visible;
+}
+.act-planted svg {
+  animation: sprout 0.9s steps(5, end);
+}
+@keyframes sprout {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+.act-nut {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 0.9rem); /* between the old man and the trunk, inside a phone's screen too */
+  animation: nut 0.8s steps(9, end);
+}
+.act-nut .beads {
+  --u: 5px;
+}
+@keyframes nut {
+  from { translate: 0 -9rem; }
+  70% { translate: 0 0; }
+  85% { translate: 0 -1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-loose { transition: none; }
+  .act-planted svg, .act-nut, .act-thud svg { animation: none; }
+}
+/* Hovhannes Tumanyan's handwriting: on a tree somebody gave you, and on his birthday. */
+@font-face {
+  font-family: "Tumanyan";
+  src: url("../assets/fonts/tumanyan-hand.woff2") format("woff2");
+  font-display: swap;
+}
+.hand,
+[data-holiday="tumanyan"] .saying-day-text {
+  font-family: "Tumanyan", var(--font-body);
+  font-weight: 400;
+}
+.hand {
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+}
+[data-holiday="tumanyan"] .saying-day p.saying-day-text {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+/* ---------- the shy one (Shy.astro) ---------- */
+
+.shy {
+  position: fixed;
+  right: 0;
+  z-index: 5;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  transform: translateX(105%);
+  transition: transform 0.22s steps(6, end);
+}
+.shy .beads {
+  --u: inherit;
+}
+.shy[data-state="hidden"] {
+  pointer-events: none;
+}
+/* First the ears and the nose, then a pause, then the rest of the face. */
+.shy[data-state="looking"] {
+  transform: translateX(12%);
+  animation: shy-in 1.9s steps(1, end);
+}
+.shy[data-state="tame"],
+.shy[data-state="eating"] {
+  transform: none;
+  transition: transform 1.1s steps(9, end);
+}
+.shy[data-state="tame"] {
+  cursor: pointer;
+}
+@keyframes shy-in {
+  0% { transform: translateX(80%); }
+  12% { transform: translateX(64%); }
+  24%, 60% { transform: translateX(52%); }
+  70% { transform: translateX(36%); }
+  80% { transform: translateX(24%); }
+}
+.shy-almond,
+.shy-puzzled {
+  position: absolute;
+  visibility: hidden;
+}
+.shy-almond {
+  left: calc(-5 * var(--u));
+  top: calc(15 * var(--u));
+}
+.shy[data-state="eating"] .shy-almond {
+  visibility: visible;
+  animation: almond-in 0.6s steps(6, end);
+}
+@keyframes almond-in {
+  from { translate: calc(-9 * var(--u)) calc(6 * var(--u)); }
+}
+.shy-puzzled {
+  left: calc(-1 * var(--u));
+  top: calc(-3 * var(--u));
+}
+.shy.is-puzzled .shy-puzzled {
+  visibility: visible;
+}
+.shy.has-dropped .shy-almond {
+  translate: 0 110vh;
+  transition: translate 1s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+.shy-says {
+  position: fixed;
+  right: 0.75rem;
+  z-index: 6;
+  max-width: 15rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.shy-says:hover {
+  color: var(--bg);
+  text-decoration: underline;
+}
+.shy-says.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s;
 }
 
 /* ---------- 404: the donkey in the mud ---------- */

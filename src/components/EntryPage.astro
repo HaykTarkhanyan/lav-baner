@@ -4,6 +4,7 @@
 // A saying's page is led by its bead picture, standing on a line above the words.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Act from "./Act.astro";
 import Beads from "./Beads.astro";
 import CollectionTile from "./CollectionTile.astro";
 import Entry from "./Entry.astro";
@@ -16,6 +17,7 @@ import Topbar from "./Topbar.astro";
 import { UI, entryPath, formatDate, graphPath, pathFor, sectionPath } from "../i18n";
 import { LINK_KEYS, LINK_TYPES, SECTIONS, TOPICS, type Lang, type LinkKey } from "../taxonomy";
 import { displayName, getRelations, neighboursOf, quoted, unbroken } from "../relations";
+import { ACTS } from "../actparts";
 import { getPictures } from "../beads/parse";
 import { isSayable, romanize } from "../romanize";
 import { logoFor } from "../logos";
@@ -97,9 +99,12 @@ const about = isSaying
     <article class:list={["entry-page", { "entry-page--pictured": picture }]}>
       {
         picture && (
-          <div class="ep-art ep-thing" data-play>
+          <>
+          <div class="ep-art ep-thing" data-play data-act={ACTS[id] ? id : undefined}>
             <Beads id={id} />
           </div>
+          {ACTS[id] && <Act lang={lang} id={id} />}
+          </>
         )
       }
       <p class="coll-kicker">

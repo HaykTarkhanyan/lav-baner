@@ -1,0 +1,328 @@
+; Performers: what the sayings' pictures need when somebody presses them (src/acts.ts), and the animals
+; that come and go by themselves (src/components/Donkey.astro, Shy.astro). Positions are those of the
+; saying's own picture in sayings.txt, so a part lands where it belongs.
+
+; ---- "Don't say hop before you've jumped the river"
+
+= hop-stand
+~ bob 1,2
+..##..
+..##..
+.####.
+#.##.#
+#.##.#
+..##..
+..##..
+.#..#.
+.#..#.
+##..##
+
+= hop-crouch
+~ f1 1,4
+...##..
+...##..
+..###..
+##.##..
+...###.
+..####.
+.##.#..
+##..##.
+
+= hop-fly
+~ f1 0,0
+#.##.#.
+#.##.#.
+.####..
+..##...
+..##...
+.####..
+#...##.
+#......
+
+= hop-glad
+~ hop 21,2
+#.##.#
+#.##.#
+.####.
+..##..
+..##..
+..##..
+.#..#.
+.#..#.
+.#..#.
+##..##
+
+= hop-wet
+~ bob 11,9
+#.##.#
+#.##.#
+.####.
+..##..
+
+= hop-splash
+~ f1 9,5
+b...b...b
+.b..b..b.
+...b.b...
+.b.....b.
+b..b.b..b
+
+; ---- "To pull the donkey out of the mud"
+
+= pull-man
+~ f1 27,8
+.........##..
+.........##..
+o.......###..
+.oo...####...
+...ooo#.##...
+........##...
+.......#.##..
+......##..#..
+.....##...##.
+
+= pull-man-hard
+~ f1 27,8
+...........##
+...........##
+o........###.
+.ooo...####..
+....ooo#.##..
+........##...
+.......##.#..
+.....###..#..
+....##...##..
+
+= pull-man-down
+~ f1 33,11
+.....#......
+......#..##.
+.....#...##.
+..######.#..
+.#.#########
+#..#####.##.
+
+; ---- "The king of hearts is the only king without a mustache"
+
+= king-mustache-1
+~ f1 9,9
+##
+= king-mustache-2
+~ f1 7,9
+.####.
+.#..#.
+= king-mustache-3
+~ f1 5,8
+#........#
+#.######.#
+.##.##.##.
+= king-razor
+~ f1 15,7
+..oo
+.oo.
+oo..
+o#..
+.##.
+..##
+
+; ---- "You don't look at the teeth of a gifted horse"
+
+= horse-shut
+~ f1 13,9
+##############
+.###########..
+..########....
+
+; ---- "One flower doesn't bring spring"
+
+= flower-small
+~ f1 0,0
+a.a
+.r.
+a.a
+.g.
+.g.
+= flower-small-2
+~ f1 0,0
+.p.
+pap
+.p.
+.g.
+gg.
+.g.
+= flower-sun
+~ blink 20,-3
+...a...
+.a...a.
+...a...
+a.aaa.a
+...a...
+.a...a.
+...a...
+
+; ---- "The one who plants a walnut tree doesn't eat its walnuts": the visitor's own tree, by age
+
+= walnut-0
+.......
+.......
+..g....
+...g...
+.nnnnn.
+nnnnnnn
+= walnut-1
+...g.....
+.gg.g....
+..ggg.gg.
+....ggg..
+....n....
+....n....
+.nnnnnnn.
+nnnnnnnnn
+= walnut-2
+....ggg....
+..ggggggg..
+.ggggggggg.
+.gggg.gggg.
+...ggnggg..
+.....n.....
+.....n.....
+.....n.....
+.....n.....
+...nnnnn...
+.nnnnnnnnn.
+= walnut-3
+.....gggggg.....
+...gggggggggg...
+..ggggggggggggg.
+.gggggggggggggg.
+.gggggg.ggggggg.
+..ggggggggggggg.
+....gggnnggg....
+.......nn.......
+.......nn.......
+.......nn.......
+.......nn.......
+.......nn.......
+......nnnn......
+....nnnnnnnn....
+= walnut-4
+.......gggggggg.......
+....gggggggggggggg....
+..ggggggggggggggggg...
+.gggggggggggggggggggg.
+.ggggggggg.gggggggggg.
+ggggggggggggggg.gggggg
+.ggggggggggggggggggggg
+.gggg.gggggggggggggg..
+...gggggggnnggggggg...
+.....ggg..nn..ggg.....
+..........nn..........
+..........nn..........
+..........nn..........
+..........nn..........
+..........nn..........
+.........nnnn.........
+.......nnnnnnnn.......
+= walnut-nuts
+; hangs in walnut-4
+~ sway 4,3
+.aa.......aa..
+.aa.......aa..
+......aa......
+......aa......
+aa.........aa.
+aa.........aa.
+= nut
+.nnn.
+nnonn
+nnonn
+nnonn
+.nnn.
+= nut-open
+.nnn.....nnn.
+nnoon...noonn
+no#on...no#on
+nnoon...noonn
+.nnn.....nnn.
+
+; ---- the shy one: looks in from the right edge of the page, facing left
+
+= shy
+.....##...##.......
+.....###..###......
+......##...##......
+......###..###.....
+.......##.###......
+........#####......
+.......########....
+......##########...
+.....##w#########..
+....#############..
+...################
+..oooo#############
+.oooooo############
+.oooooo############
+..oooo..###########
+........###########
+.........##########
+.........##########
+..........#########
+~ wink 7,8
+#
+= shy-ears
+~ f1 0,0
+.....##...##..
+.....###..###.
+......##...##.
+......###..###
+= almond
+....nn.
+..nnnnn
+.nnnonn
+nnnonn.
+nnonnn.
+nnnnn..
+.nnn...
+= puzzled
+.##.
+#..#
+...#
+..#.
+..#.
+....
+..#.
+
+; ---- the donkey, left alone for a while
+
+= donkey-sleeps
++ esh-mi-satki
+~ rise 24,-2
+###
+..#
+.#.
+###
+~ rise late 28,-6
+####
+..#.
+.#..
+####
+
+; ---- 19 February: Hovhannes Tumanyan's birthday, the day people give each other books
+
+= tumanyan
+..............##
+............###o
+..........####o.
+.........###oo..
+.......####oo...
+......###ooo....
+.....###oo......
+....##ooo.......
+....#oo.........
+...#............
+.######.........
+..#bb#..........
+.######.........
+########........
+########........
+########........

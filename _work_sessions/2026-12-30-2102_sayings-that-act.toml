@@ -1,0 +1,25 @@
+title = "lav-baner: sayings that act themselves out, a walnut tree to give away, a shy donkey"
+date = "2026-12-30"
+time = "21:02"
+session_id = "953a8947-879e-41c2-b134-b8558d57db22"
+areas = ["src/acts.ts", "src/walnut.ts", "src/beads/acts.txt", "src/components/{Act,Shy,Donkey,Footer,EntryPage}.astro", "docs"]
+
+done = [
+  "Aik was away and had another session pass on: share the experience of making tasty things, do the same here, experiment, have fun, no questions (_claude_inbox/done/2026-12-30-2101_tasty_things.md)",
+  "15 sayings answer on their page. Pressed: the red cow, the king's mustache, the egg and horse thief, the donkey in the mud, one flower and nine, duct tape, the bald man's comb, the sleeper on the ear, hairs from a dog, falling from the 10th and the 1st floor. By themselves: hop over the river (with a button), the horse that shuts its mouth, days until spring, which day «վաղը չէ մյուս օրը» is",
+  "The walnut tree: planted on its saying's page, grows for 21 real days, stands in the footer, can only be eaten by somebody with the link",
+  "The shy donkey with the almond, the donkey that falls asleep, Ararat in the haze about one day in five, Tumanyan's handwriting on 19 February and on a given tree",
+  "Checked with stills of every scene, on a phone, by keyboard, with reduced motion, without JavaScript; 40 checks and yesterday's two regression suites pass",
+]
+pending = [
+  "Aik: say which of these are too much; each scene can go alone (DECISIONS #36)",
+  "Aik: read the scenes' Armenian (DEFERRED_TODO.md)",
+  "Still open from 2026-12-29: Search Console and Yandex logins, first good words, the domain",
+]
+next = ["A session for the older inbox file (_claude_inbox/2026-12-20-2310_good_things_from_saved_notes.md)"]
+files = ["src/acts.ts", "src/actparts.ts", "src/walnut.ts", "src/today.ts", "src/months.ts", "src/components/Act.astro", "src/components/Shy.astro", "src/beads/acts.txt", "src/assets/fonts/tumanyan-hand.woff2"]
+commits = ["(this commit)"]
+notes = """
+Test scripts and stills: _private/polish_2026-12-30/ (gitignored): stills.js, stills2.js, check3.js, and yesterday's behaviour.js and
+round2.js in batches of four. All need 'npx astro preview --port 4330'.
+"""

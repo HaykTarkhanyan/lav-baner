@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 36. Sayings that act themselves out, a tree to give away, and a shy donkey
+
+- **Date / status:** 2026-12-30, active (Aik, through another session: "experiment and have fun", no questions; everything here was picked by Claude, so any of it may go)
+- **Decision:** on 15 sayings' pages the picture answers (`src/acts.ts`, one scene per saying). The scene has to be the saying: the red cow can't be repainted, the thief takes the word "egg" and then "horse" out of the title, "hop" said too early ends in the river, nine flowers do bring spring. On the walnut saying a visitor plants a tree that grows by real days (21 to the first walnuts) and stands in the footer; its walnuts can only be eaten by whoever gets the link (`src/walnut.ts`). Once a visit a shy donkey looks in from the margin, gets used to you, and doesn't know what an almond is (`Shy.astro`). A donkey left alone for 25 seconds falls asleep. About one day in five Ararat is in the haze. On 19 February, Tumanyan's birthday, the saying of the day is in his handwriting, and so is the title of a walnut tree somebody gave you.
+- **Why:** the sayings describe things happening, so the site can do them. The rule from the sister project (`misc/math_platform`): the joke has to be made of the subject, one good place each, never in the way.
+- **How it stays out of the way:** nothing covers text unless something was pressed. The shy one needs 76 px of empty margin and a mouse, so phones never meet it. With "reduce motion" scenes jump to their end and nobody comes. Everything is kept in the visitor's own browser; the gift link carries a date and nothing else.
+- **Alternatives rejected:** a hunt for hidden things with a counter (it would be about collecting, not about the sayings); sounds; scenes for all 33 sayings (some would only be effects, and five of a kind are wallpaper).
+- **What would change this:** Aik finds one of them too much. Each scene is one function in `acts.ts` plus one line in `actparts.ts`; removing both removes it.
+
 ## 35. No name page
 
 - **Date / status:** 2026-12-29, active (Aik: "no need for this name thingy at all")

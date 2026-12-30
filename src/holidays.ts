@@ -1,6 +1,6 @@
 // The days the footer notices (src/components/Footer.astro). All by the calendar in Yerevan, except
 // Oktoberfest, which is Munich's. Try a day with ?day=2027-02-14 at the end of any address.
-export type Holiday = "newyear" | "trndez" | "easter" | "april24" | "vardavar" | "flag" | "wiesn";
+export type Holiday = "newyear" | "trndez" | "easter" | "april24" | "vardavar" | "flag" | "wiesn" | "tumanyan";
 
 const day = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / 86_400_000;
 
@@ -34,6 +34,8 @@ export function holidayOn(iso: string): Holiday | undefined {
   if (m === 4 && d === 24) return "april24"; // the remembrance day comes before anything else
   if ((m === 12 && d >= 20) || (m === 1 && d <= 13)) return "newyear"; // to the old New Year
   if (m === 2 && (d === 13 || d === 14)) return "trndez";
+  // Hovhannes Tumanyan was born on 19 February 1869; in Armenia people give each other books that day.
+  if (m === 2 && d === 19) return "tumanyan";
   const e = easter(y);
   if (now >= e - 1 && now <= e + 1) return "easter";
   if (now === e + 98) return "vardavar";

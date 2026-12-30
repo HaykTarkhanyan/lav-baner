@@ -46,4 +46,6 @@
 - **Search Console and Yandex Webmaster (need Aik's logins):** add `https://hayktarkhanyan.github.io/` in both and submit the sitemaps listed in its robots.txt. In the kachayt task.
 - **Armenian to read once (written by Claude, 2026-12-29, lint clean):** `src/data/intros.yaml`, the 404 page and the empty words line in `src/i18n.ts`, and the donkey's «ի՜-ա» in `src/components/Donkey.astro`.
 - **Also to read once (second round, 2026-12-29):** the Armenian of the game and the stitch pattern in `src/i18n.ts` («կար» for a cross stitch, «Ասեղնագործեք ինքներդ»).
+- **To read once (third round, 2026-12-30, lint clean):** the texts of the scenes, `acts` in `src/i18n.ts`. Least sure of: «Ինը ծաղկով կգա։» (nine flowers do bring it), «{n} մազ. էլի քյար է։», «Համո՞վ էր։ Հիմա տնկելու հերթը ձերն է։», «Գարունը եկել է։ Վեր կաց, էշ ջան։».
+- **Sayings that could still get a scene,** once Aik has said what they mean: `urishi-harsi-tutuzov`, `mati-u-matanu-arank`, `tan-el-che`.
 - **Idea from Aik's notes:** rate things with 1 to 5 cheeses («պանիրային սիստեմ», in the inbox file).

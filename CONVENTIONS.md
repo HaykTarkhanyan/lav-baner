@@ -15,5 +15,6 @@
 - **Bead pictures:** `src/beads/sayings.txt` (id = the entry's id) and `scenes.txt` (`section-<key>`, `topic-<key>`, `collection-<id>`). Ink only, plus one color on the thing the picture is about. The first frame has to work on its own, since that is what most people see. Look at it with `npm run beads -- <id>`, in `--dark` too. A saying without a picture is fine; it just shows its words.
 - **Intros:** every section and topic has a title and a line in `src/data/intros.yaml`. Quote a value that contains `: `.
 - **Moving things:** only on hover, focus or arrival, always behind `prefers-reduced-motion: no-preference`, by whole beads (`steps()`).
+- **Scenes and surprises:** the joke is made of the saying, not of an effect. One good place each. Nothing covers text unless somebody pressed something, and what comes by itself comes once a visit. Look at stills of a scene before keeping it.
 - **Letters inside the pictures** are traced from a font, never drawn from memory.
 - **Design variants go on a branch, never on `main`:** pushing `main` deploys, and briefing sessions push `main` too, so unpicked variants would go live. Work in a separate worktree folder so the main checkout stays on `main`. (2026-12-05)

@@ -33,8 +33,8 @@ sections:
   sayings:
     title: { en: "Armenian proverbs and sayings in English", hy: "Հայկական ասացվածքներ և անեկդոտներ" }
     text:
-      en: Armenian proverbs, sayings and jokes the way people say them, with a literal translation and what they mean. Each one has its own picture.
-      hy: Հայկական ասացվածքներ և անեկդոտներ այնպես, ինչպես ասում են մարդիկ։ Ամեն մեկն իր նկարն ունի։
+      en: Armenian proverbs, sayings and jokes the way people say them, with a literal translation and what they mean. Each has its own picture, and some of them answer when pressed.
+      hy: Հայկական ասացվածքներ և անեկդոտներ այնպես, ինչպես ասում են մարդիկ։ Ամեն մեկն իր նկարն ունի, իսկ մի մասը պատասխանում է, եթե սեղմեք։
   words:
     title: { en: "Good Armenian words", hy: "Լավ հայերեն բառեր" }
     text:
