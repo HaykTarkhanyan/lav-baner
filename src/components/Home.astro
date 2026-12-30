@@ -9,7 +9,6 @@ import Flake from "./Flake.astro";
 import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
 import Beads from "./Beads.astro";
-import Bird from "./Bird.astro";
 import Pic from "./Pic.astro";
 import Topbar from "./Topbar.astro";
 import ViewSwitch from "./ViewSwitch.astro";
@@ -195,7 +194,7 @@ const crumbs = topic
                 wordmark.map((word, w) => (
                   <>
                     {w > 0 && " "}
-                    {word.map((l, i) => (w === 0 && i === 0 ? <Bird /> : <span class="wl" style={`--c: ${l.color}; --i: ${w * 3 + i}`}>{l.ch}</span>))}
+                    {word.map((l, i) => <span class="wl" style={`--c: ${l.color}; --i: ${w * 3 + i}`}>{l.ch}</span>)}
                   </>
                 ))
               }

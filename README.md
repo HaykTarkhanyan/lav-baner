@@ -106,7 +106,7 @@ The donkey in the footer is on its way from Yerevan to Tatev, 25 km a day since 
 
 ## Cut paper
 
-Since 31 December 2026 the site looks cut out of paper. The charts described above are still the source of every picture: `src/paper/cut.ts` finds the shapes in a chart, smooths the steps and lays the colors over each other. `npm run beads` still shows the chart itself. The donkey is drawn by hand (`src/paper/puppet.ts`), so are the red cow, the man who pulls, Ararat and Tatev (`src/paper/hand.ts`), and so is the bird that begins the name (`src/paper/bird.ts`; after changing it, `node scripts/icons.mjs` redraws the icon). The whole look is `src/styles/paper.css`.
+Since 31 December 2026 the site looks cut out of paper. The charts described above are still the source of every picture: `src/paper/cut.ts` finds the shapes in a chart, smooths the steps and lays the colors over each other. `npm run beads` still shows the chart itself. The donkey is drawn by hand (`src/paper/puppet.ts`), so are the red cow, the man who pulls, Ararat and Tatev (`src/paper/hand.ts`). `node scripts/icons.mjs` draws the icon, the «Լ» of the name on a sheet of paper. The whole look is `src/styles/paper.css`.
 
 In winter a paper snowflake hangs from the name on the home page; `?day=2027-01-10` shows it in summer too.
 

@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import sharp from "sharp";
 import { getPictures, type Picture } from "./beads/parse";
 import { colorsOf } from "./paper/colors";
-import { stillBird, stillPicture } from "./paper/still";
+import { stillPicture } from "./paper/still";
 import { UI } from "./i18n";
 import { sectionIntro, topicIntro } from "./intros";
 import { displayName, getRelations, quoted } from "./relations";
@@ -82,16 +82,15 @@ async function draw(spec: Spec): Promise<Buffer> {
     ? await text(spec.title.replace("#", ""), "cut", "#bf2f2c", wide, 250, [120, 104, 90, 78, 66, 56, 48])
     : await text(spec.title, "bold", spec.heading ? "#bf2f2c" : INK, wide, 240, [spec.heading ? 110 : 84, 72, 60, 50, 42, 34]);
   const line = spec.line ? await text(spec.line, "text", "#5c5069", wide, 400 - title.info.height, [38, 34, 31, 28, 25]) : undefined;
-  const mark = await text("ավ բաներ", "cut", "#fff3d6", 400, 60, [40]);
+  const mark = await text("լավ բաներ", "cut", "#fff3d6", 440, 60, [40]);
 
   let art = `<path d="M0 ${FIELD}C240 ${FIELD - 16} 460 ${FIELD + 12} 700 ${FIELD - 2}S1060 ${FIELD - 12} 1200 ${FIELD + 4}V${H}H0Z" fill="#4f9152"/><path d="M0 ${FIELD + 20}C260 ${FIELD + 10} 500 ${FIELD + 30} 760 ${FIELD + 18}S1080 ${FIELD + 10} 1200 ${FIELD + 24}V${H}H0Z" fill="#e8703a"/>`;
-  art += `<g transform="translate(${EDGE} ${H - 72}) scale(.4) translate(6 8)">${stillBird}</g>`;
   if (colors) art += sheet(colors.sheet);
   if (picture && !spec.logo) art += drawing(picture, colors!.onSheet, colors!.sheet);
   const layers: sharp.OverlayOptions[] = [
     { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${art}</svg>`) },
     placed(title, EDGE + 4),
-    { ...placed(mark, H - 22 - mark.info.height), left: EDGE + 56 },
+    placed(mark, H - 22 - mark.info.height),
   ];
   if (line) layers.push(placed(line, EDGE + title.info.height + 30));
   if (spec.logo) {
@@ -143,7 +142,7 @@ async function buildSpecs(): Promise<Map<string, Spec>> {
 
 // Finished pictures are kept between builds, named after everything that went into them.
 const KEPT = "node_modules/.astro/share";
-const recipe = ["share", "paper/cut", "paper/colors", "paper/puppet", "paper/hand", "paper/bird", "paper/still"].reduce((h, f) => h.update(readFileSync(`src/${f}.ts`)), createHash("sha1")).digest("hex");
+const recipe = ["share", "paper/cut", "paper/colors", "paper/puppet", "paper/hand", "paper/still"].reduce((h, f) => h.update(readFileSync(`src/${f}.ts`)), createHash("sha1")).digest("hex");
 async function drawOrReuse(spec: Spec): Promise<Buffer> {
   const hash = createHash("sha1").update(recipe).update(JSON.stringify([spec, spec.picture && getPictures().get(spec.picture)]));
   if (spec.logo) hash.update(readFileSync(join("src/assets/logos", spec.logo)));

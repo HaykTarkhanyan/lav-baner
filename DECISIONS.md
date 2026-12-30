@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 45. No bird letters
+
+- **Date / status:** 2026-12-31, active (Aik: "I don't like the paper bird, it's too random"; asked which one: both)
+- **Decision:** the name is set in cut-out letters only, «Լ» included. The icon is a blue «Լ» on a yellow sheet of paper, the root page's icon a light «Ա» on a blue one (repo hayktarkhanyan.github.io).
+- **Why:** a bird has nothing to do with good things; it was there because manuscripts do it. The name also reads better as one word, and a plain letter is clearer at 16 px.
+- **What stays from the manuscripts:** the border of lozenges on the sayings' own pages.
+- **What would change this:** only Aik asking for it; the birds are in commit `c38f0e2`.
+
 ## 44. Four pictures by hand, and the scenes work the way paper does
 
 - **Date / status:** 2026-12-31, active (Aik: "do now")
@@ -29,7 +37,7 @@ Newest first.
 ## 41. The site is cut out of paper
 
 - **Date / status:** 2026-12-31, active since Aik's "yes" the same day; replaces the beads of #25 to #29 (Aik about the five styles: "I like cut paper, it's quite colorful and nice, and also the line is nicely animated, some manuscript things are also nice")
-- **Decision:** the whole site in cut paper. A program cuts the existing bead charts into pieces of paper (`src/paper/cut.ts`), so every picture, movement and scene keeps working and new ones are still drawn as charts. The donkey is a hand-drawn puppet with jointed legs (`src/paper/puppet.ts`). From the one-line style: a red thread that lays itself under the titles, and behind the donkey on its walk. From the manuscripts: the Լ of the name is a bird, and a saying's own page has a border of lozenges. The look is one stylesheet, `src/styles/paper.css`.
+- **Decision:** the whole site in cut paper. A program cuts the existing bead charts into pieces of paper (`src/paper/cut.ts`), so every picture, movement and scene keeps working and new ones are still drawn as charts. The donkey is a hand-drawn puppet with jointed legs (`src/paper/puppet.ts`). From the one-line style: a red thread that lays itself under the titles, and behind the donkey on its walk. From the manuscripts: a saying's own page has a border of lozenges (the Լ of the name was a bird until #45). The look is one stylesheet, `src/styles/paper.css`.
 - **Why:** redrawing 167 charts by hand would take many rounds; cutting them takes a second, and the few that deserve it can be drawn by hand later.
 - **What it costs:** the home page is 119 KB instead of 90 KB (zipped). The headings' font has no Latin letters, so English headings use a second one (Fredoka).
 - **Alternatives rejected:** the other four styles (tuff: heavy and hard to read when small; one line: people come out clumsy; linocut: noisy when small; manuscript: too busy for every card). The page with all five is `_private/style_lab/index.html`.

@@ -1,7 +1,6 @@
 // Paper pictures without a stylesheet, for files that have to carry their own colors: the share pictures
-// (src/share.ts) and the icon (scripts/icons.mjs). The colors are the day's, from src/styles/paper.css.
+// (src/share.ts). The colors are the day's, from src/styles/paper.css.
 import type { Picture } from "../beads/parse";
-import { BIRD } from "./bird";
 import { piecesOf } from "./cut";
 import { HAND } from "./hand";
 import { puppetAt } from "./puppet";
@@ -27,8 +26,8 @@ const fillOf = (name: string, ink: string, behind: string) =>
 const SHADE = 'fill="#1a1030" fill-opacity=".3"';
 // Classes become colors. A shadow falls a sixth of a bead to the right and a third down, in whatever units
 // the drawing around it uses (the puppet has about seven to a bead).
-const painted = (svg: string, ink: string, behind: string, bird = false) => {
-  let units = bird ? 12 : 1;
+const painted = (svg: string, ink: string, behind: string) => {
+  let units = 1;
   return svg.replace(/<g class="puppet"|class="(sh|c-[a-z-]+)( whole)?"/g, (all, name, whole) => {
     if (!name) {
       units = 7;
@@ -53,7 +52,3 @@ export function stillPicture(p: Picture, ink: string, behind: string): string {
     })
     .join("");
 }
-
-export const stillBird = painted(BIRD, "#3f63b5", "#fff3d6", true)
-  .replaceAll(COLOR.blue, "#3f63b5") // the bird is blue, not teal
-  .replace(/class="bird-(legs|crest)"/g, `fill="none" stroke="${COLOR.red}" stroke-width="2.8" stroke-linecap="round"`);

@@ -1,5 +1,5 @@
 /* The cut-paper look. Loaded after global.css and beads.css, and only says what is different: the colors, the
-   pieces instead of beads, the colored sheets behind pictures, the red thread, and the bird. */
+   pieces instead of beads, the colored sheets behind pictures, and the red thread. */
 
 :root {
   --bg: #fff3d6;
@@ -86,7 +86,7 @@
   & .c-ink-dark { --c: color-mix(in srgb, var(--piece) 74%, #150f33); }
   & .c-paper { --c: var(--behind); stroke: none; }
 }
-:is(.beads, .bird) {
+.beads {
   & .c-red { --c: var(--bead-red); }
   & .c-apricot { --c: #f5bd3c; }
   & .c-blue { --c: var(--bead-blue); }
@@ -209,7 +209,7 @@
   clip-path: none;
 }
 
-/* ---------- the name: a bird, then letters cut out one by one ---------- */
+/* ---------- the name: letters cut out one by one ---------- */
 
 .wordmark,
 .topic-title,
@@ -232,30 +232,10 @@
 .wordmark .wl:nth-child(odd) { rotate: -3deg; }
 .wordmark .wl:nth-child(3n) { rotate: 4deg; }
 .wordmark .wl:hover { rotate: 0deg; translate: 0 -0.05em; color: var(--c); }
-.bird {
-  display: inline-block;
-  height: 1.02em;
-  margin-right: -0.06em;
-  vertical-align: -0.17em;
-  overflow: visible;
-  & path { fill: var(--c); }
-  & .sh { --c: var(--shade); transform: translate(2px, 4px); }
-  & circle { fill: var(--c); }
-  & :is(.bird-legs, .bird-crest) { fill: none; stroke: var(--bead-red); stroke-width: 2.8; stroke-linecap: round; }
-}
-.bird-head {
-  transform-box: fill-box;
-  transform-origin: 70% 85%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .bird-head { transition: transform 0.35s ease-in-out; }
-  .wordmark:hover .bird-head { transform: rotate(17deg); }
-}
 .wordmark.wordmark--small {
   display: inline-flex;
   align-items: flex-end;
   font-size: 1.75rem;
-  & .bird { height: 1.5em; margin-right: 0; }
   & i { font-style: normal; color: var(--bead-red); }
   & i:nth-of-type(3n + 1) { color: var(--bead-blue); }
   & i:nth-of-type(3n + 2) { color: var(--bead-green); }
@@ -446,15 +426,11 @@
 /* ---------- things only paper does ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* the letters of the name land one after the other, and the bird walks in */
+  /* the letters of the name land one after the other */
   .hero .wl { animation: land 0.55s cubic-bezier(0.25, 1.35, 0.5, 1) calc(0.12s + var(--i) * 55ms) backwards; }
-  .hero .bird { animation: walk-in 0.6s steps(7, end) backwards; }
   @keyframes land {
     from { transform: translateY(-0.7em) rotate(-22deg) scale(1.15); opacity: 0; }
     30% { opacity: 1; }
-  }
-  @keyframes walk-in {
-    from { transform: translateX(-1.6em); }
   }
 
   /* the footer is a page of a pop-up book: flat until somebody opens it */
