@@ -48,5 +48,8 @@
 - **Also to read once (second round, 2026-12-29):** the Armenian of the game and the stitch pattern in `src/i18n.ts` («կար» for a cross stitch, «Ասեղնագործեք ինքներդ»).
 - **To read once (third round, 2026-12-30, lint clean):** the texts of the scenes, `acts` in `src/i18n.ts`. Least sure of: «Ինը ծաղկով կգա։» (nine flowers do bring it), «{n} մազ. էլի քյար է։», «Համո՞վ էր։ Հիմա տնկելու հերթը ձերն է։», «Գարունը եկել է։ Վեր կաց, էշ ջան։».
 - **To read once (the footer, 2026-12-30, lint clean):** the donkey's walk, `way` in `src/i18n.ts`, and the Armenian names of the places in `src/journey.ts` (least sure of Տոսյա, Չորլու, Յագոդինա, Կեչկեմետ, Մելք).
+- **To read once (the machines, 2026-12-30, lint clean):** `net`, `loom` and the `graph...` donkey lines in `src/i18n.ts`. Least sure of: «Սովորեցրեք այս ցանցին», «Այս մեղեդին ձեզ համար են կարել», «Էշի ճանապարհը մինչև այստեղ՝ {n} կապ».
+- **A tune by Aik for the music box:** the first one is the outline of Ararat. A melody Aik stitches there and likes better can take its place: send the link.
+- **Idea: the dance page's line grows,** one more dancer per press. Not built: on a phone there is room for only one or two.
 - **Sayings that could still get a scene,** once Aik has said what they mean: `urishi-harsi-tutuzov`, `mati-u-matanu-arank`, `tan-el-che`.
 - **Idea from Aik's notes:** rate things with 1 to 5 cheeses («պանիրային սիստեմ», in the inbox file).

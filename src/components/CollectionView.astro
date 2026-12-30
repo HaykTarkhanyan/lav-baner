@@ -6,9 +6,10 @@ import Entry from "./Entry.astro";
 import IconSprite from "./IconSprite.astro";
 import CollectionTile from "./CollectionTile.astro";
 import Footer from "./Footer.astro";
+import Net from "./Net.astro";
 import Pic from "./Pic.astro";
 import Topbar from "./Topbar.astro";
-import { UI, collectionPath, entryPath, graphPath, pathFor } from "../i18n";
+import { UI, collectionPath, entryPath, graphPath, pathFor, titleFit } from "../i18n";
 import type { Lang } from "../taxonomy";
 import { displayName, getRelations, renderNote } from "../relations";
 
@@ -61,11 +62,12 @@ const crumbs = [
           <p class="coll-kicker">
             <a href={collectionPath(lang)}>{t.collection}</a>
           </p>
-          <h1 class="topic-title">{coll.title[lang]}</h1>
+          <h1 {...titleFit(coll.title[lang])}>{coll.title[lang]}</h1>
           <p class="topic-meta">
             {t.topicCount(members.length)}. <a href={graphPath(lang, `c:${coll.id}`)}>{t.seeInGraph}</a>
           </p>
           {note ? <div class="coll-text" set:html={note} /> : <p class="coll-text">{coll.summary[lang]}</p>}
+          {coll.id === "ml-from-zero" && <Net lang={lang} />}
         </div>
         <ol class="entries coll-entries">
           {members.map((item) => (
@@ -97,7 +99,7 @@ const crumbs = [
         <div class="scene" data-play>
           <Pic id="collections" emoji="📚" />
         </div>
-        <h1 class="topic-title">{t.collections}</h1>
+        <h1 {...titleFit(t.collections)}>{t.collections}</h1>
         <p class="topic-meta">
           {t.collectionsIntro} <a href={pathFor(lang)}>{t.backHome}</a>
         </p>

@@ -16,5 +16,7 @@
 - **Intros:** every section and topic has a title and a line in `src/data/intros.yaml`. Quote a value that contains `: `.
 - **Moving things:** only on hover, focus or arrival, always behind `prefers-reduced-motion: no-preference`, by whole beads (`steps()`).
 - **Scenes and surprises:** the joke is made of the saying, not of an effect. One good place each. Nothing covers text unless somebody pressed something, and what comes by itself comes once a visit. Look at stills of a scene before keeping it.
+- **Sound** only on the music page, and only after somebody pressed something.
+- **While working, look at pages with `npx astro dev`** and do the full build once at the end: it draws 381 pages. The build does not check types, so open every changed page in a browser before pushing.
 - **Letters inside the pictures** are traced from a font, never drawn from memory.
 - **Design variants go on a branch, never on `main`:** pushing `main` deploys, and briefing sessions push `main` too, so unpicked variants would go live. Work in a separate worktree folder so the main checkout stays on `main`. (2026-12-05)

@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 38. Three pages that do what they are about: a network that learns, a music box, a donkey on the graph
+
+- **Date / status:** 2026-12-30, active (Aik: "do another round of tasty things"; the ideas are Claude's, so any of them may go)
+- **Decision:** (1) "Machine learning from zero" has a neural network that learns XOR when pressed (`src/machines/net.ts`, `Net.astro`): 2-4-1, 17 numbers, plain gradient descent in the visitor's browser, the threads are its real weights. (2) The music page has a music box of beads (`src/machines/tune.ts`, `Loom.astro`): 32 steps, 12 notes, starting with the outline of Ararat taken from the site's own picture. A tune can be sent as a link. (3) On the graph the donkey stands on its topic and walks to any entry it is sent to, by the shortest chain of links, and the panel names every stop.
+- **Why:** each one shows its page's subject instead of decorating it. The network is not staged: over 2,000 random starts it learned 1,986 times, in 122 steps at the median, and says so when it gets stuck. The graph's walk answers a real question: how is this connected to that.
+- **Sound, against #36:** #36 turned sounds down for the sayings. On the music page sound is the subject, and nothing plays before somebody presses Play or puts a bead on. The strings are computed (Karplus-Strong), so there are no audio files; measured 0.0 cents off on all 12 notes.
+- **Alternatives rejected:** pages of their own (#35: a toy is not a good thing on the list; folded on the page they belong to, they stay out of the way); a real folk song as the first tune (needs a checked score, and the five-note scale can't hold most of them); tunes in `?tune=` (that reaches the server's log, the part after `#` doesn't).
+- **What would change this:** Aik finds one too much. Each is one component and one line where it is used.
+
 ## 37. The footer's donkey is on a real walk, and both cities tell their legend
 
 - **Date / status:** 2026-12-30, active (Aik: "do some more stuff and have fun with footers"; the ideas are Claude's)

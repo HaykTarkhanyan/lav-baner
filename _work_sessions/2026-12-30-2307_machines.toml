@@ -1,0 +1,20 @@
+title = "lav-baner: a network that learns, a music box of beads, a donkey that walks the graph"
+date = "2026-12-30"
+time = "23:07"
+session_id = "953a8947-879e-41c2-b134-b8558d57db22"
+areas = ["src/machines/", "src/components/{Net,Loom,GraphView,Home,CollectionView}.astro", "docs"]
+
+done = [
+  "Aik: 'do another round of tasty things'",
+  "Machine learning from zero: a 17-number network learns XOR live; gradient checked against finite differences, 1,986 of 2,000 random starts learned it",
+  "Music: a music box of beads that starts with the outline of Ararat, computed strings (0.0 cents off), tunes travel in the link",
+  "Graph: send the donkey to any entry; it walks the shortest chain of links and the panel lists the stops",
+  "Phone titles no longer break inside a word (about a dozen Armenian ones did)",
+]
+pending = ["Aik: read the new Armenian (DEFERRED_TODO.md)", "Aik: listen to the music box; Claude could only measure it"]
+next = ["If Aik stitches a better first tune, put it first in src/components/Loom.astro"]
+files = ["src/machines/net.ts", "src/machines/tune.ts", "src/components/Net.astro", "src/components/Loom.astro", "src/components/GraphView.astro", "src/i18n.ts", "src/styles/global.css"]
+commits = ["(this commit)"]
+notes = """
+Worked against 'npx astro dev --port 4331' and built once at the end. Tests: _private/polish_2026-12-31/machines.js and titles.js (gitignored).
+"""

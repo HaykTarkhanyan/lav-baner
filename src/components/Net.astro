@@ -1,0 +1,147 @@
+---
+// "Machine learning from zero": a network that learns XOR in front of you (src/machines/net.ts). Nothing is
+// staged: the threads are its real weights, and every start is random. Folded until somebody wants it.
+import { UI } from "../i18n";
+import type { Lang } from "../taxonomy";
+import { CASES, HIDDEN } from "../machines/net";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang].net;
+
+// Where the neurons stand, in beads.
+const IN = [[2.5, 7.5], [2.5, 16.5]];
+const MID = Array.from({ length: HIDDEN }, (_, i) => [15.5, 3 + i * 6]);
+const OUT = [28.5, 12];
+const threads = [
+  ...MID.flatMap((m, i) => IN.map((p, j) => ({ key: `a${i}${j}`, from: p, to: m }))),
+  ...MID.map((m, i) => ({ key: `c${i}`, from: m, to: OUT })),
+];
+const NEURONS = [...IN, ...MID, OUT];
+const dot = ([x, y]: number[]) => [-1, 0, 1].map((r) => `M${x - 1} ${y + r}h2.01`).join("");
+---
+
+<details class="machine" data-net hidden>
+  <summary><span class="chip chip--solid">{t.open}</span></summary>
+  <div class="machine-body net">
+    <svg class="net-picture" viewBox="0 0 31 24" aria-hidden="true" focusable="false">
+      {threads.map((w) => <line data-thread={w.key} x1={w.from[0]} y1={w.from[1]} x2={w.to[0]} y2={w.to[1]} />)}
+      {NEURONS.map(([x, y]) => <rect class="net-cover" x={x - 1.5} y={y - 1.5} width="3" height="3" />)}
+      {NEURONS.map((n) => <path class="net-hole" d={dot(n)} />)}
+      {NEURONS.map((n) => <path class="net-neuron" data-neuron d={dot(n)} />)}
+    </svg>
+    <div class="net-side">
+      <p class="machine-text">{t.text}</p>
+      <table class="net-cases">
+        <thead>
+          <tr><th scope="col">{t.inputs}</th><th scope="col">{t.want}</th><th scope="col">{t.says}</th></tr>
+        </thead>
+        <tbody>
+          {CASES.map(([x, y, want], i) => (
+            <tr data-case={i}>
+              <th scope="row"><button type="button" class="net-ask">{x} {y}</button></th>
+              <td>{want}</td>
+              <td>
+                <svg class="net-bar" viewBox="0 0 10 1" aria-hidden="true" focusable="false">
+                  <path class="net-hole" d="M.5 .5h9.01" />
+                  <path class="net-fill" d="M.5 .5h9.01" pathLength="9.01" />
+                </svg>
+                <span data-says></span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="machine-buttons">
+        <button type="button" class="chip chip--solid" data-teach>{t.teach}</button>
+        <span class="machine-status" data-status role="status"></span>
+      </p>
+      <p class="machine-note">{t.legend}</p>
+    </div>
+  </div>
+  <script type="application/json" data-words set:html={JSON.stringify({ teach: t.teach, forget: t.forget, step: t.step, done: t.done, stuck: t.stuck }).replace(/</g, "\\u003c")} />
+</details>
+
+<script>
+  import { CASES, GIVE_UP, fresh, knows, run, step } from "../machines/net";
+
+  const box = document.querySelector<HTMLElement>("[data-net]")!;
+  const words = JSON.parse(box.querySelector("[data-words]")!.textContent!) as Record<string, string>;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const button = box.querySelector<HTMLButtonElement>("[data-teach]")!;
+  const status = box.querySelector<HTMLElement>("[data-status]")!;
+  const neurons = [...box.querySelectorAll<SVGPathElement>("[data-neuron]")];
+  const rows = [...box.querySelectorAll<HTMLElement>("[data-case]")];
+  const thread = (key: string) => box.querySelector<SVGLineElement>(`[data-thread="${key}"]`)!;
+  box.hidden = false;
+
+  let net = fresh();
+  let steps = 0;
+  let shown = 1; // the case whose signals the picture shows
+
+  function light(neuron: SVGPathElement, value: number) {
+    neuron.classList.toggle("is-minus", value < 0);
+    neuron.style.opacity = Math.abs(value).toFixed(2);
+  }
+  function pull(line: SVGLineElement, weight: number) {
+    line.classList.toggle("is-minus", weight < 0);
+    line.style.strokeWidth = Math.min(0.95, 0.12 + Math.abs(weight) * 0.24).toFixed(3);
+  }
+  function draw() {
+    net.a.forEach((w, i) => w.forEach((x, j) => pull(thread(`a${i}${j}`), x)));
+    net.c.forEach((x, i) => pull(thread(`c${i}`), x));
+    const [x, y] = CASES[shown];
+    const { hidden, out } = run(net, x, y);
+    [x, y, ...hidden, out].forEach((v, i) => light(neurons[i], v));
+    rows.forEach((row, i) => {
+      const [a, b, want] = CASES[i];
+      const says = run(net, a, b).out;
+      row.classList.toggle("is-shown", i === shown);
+      row.classList.toggle("is-right", Math.abs(says - want) < 0.1);
+      row.querySelector<HTMLElement>(".net-fill")!.style.clipPath = `inset(0 ${100 - Math.round(says * 10) * 10}% 0 0)`;
+      row.querySelector("[data-says]")!.textContent = says.toFixed(2).replace(".", document.documentElement.lang === "hy" ? "," : ".");
+    });
+  }
+
+  function finish() {
+    const learned = knows(net);
+    status.setAttribute("aria-live", "polite");
+    status.textContent = (learned ? words.done : words.stuck).replace("{n}", String(steps));
+    button.textContent = words.forget;
+    button.disabled = false;
+  }
+  function learn() {
+    // One step a frame at first, so it can be watched; a start that takes long gets hurried along.
+    const hurry = calm ? GIVE_UP : steps < 240 ? 1 : steps < 600 ? 5 : 40;
+    for (let i = 0; i < hurry && steps < GIVE_UP && !knows(net); i++, steps++) step(net);
+    draw();
+    if (knows(net) || steps >= GIVE_UP) return finish();
+    status.textContent = words.step.replace("{n}", String(steps));
+    requestAnimationFrame(learn);
+  }
+
+  button.addEventListener("click", () => {
+    if (steps > 0) {
+      net = fresh();
+      steps = 0;
+      status.textContent = "";
+      button.textContent = words.teach;
+      return draw();
+    }
+    button.disabled = true;
+    status.setAttribute("aria-live", "off"); // nobody wants every single step read out
+    learn();
+  });
+  rows.forEach((row, i) => {
+    const show = () => {
+      shown = i;
+      draw();
+    };
+    row.addEventListener("pointerenter", show);
+    row.querySelector("button")!.addEventListener("click", show);
+    row.querySelector("button")!.addEventListener("focus", show);
+  });
+  draw();
+</script>

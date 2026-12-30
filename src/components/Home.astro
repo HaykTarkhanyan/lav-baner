@@ -7,6 +7,7 @@ import Donkey from "./Donkey.astro";
 import Entry from "./Entry.astro";
 import Footer from "./Footer.astro";
 import IconSprite from "./IconSprite.astro";
+import Loom from "./Loom.astro";
 import Beads from "./Beads.astro";
 import Pic from "./Pic.astro";
 import Topbar from "./Topbar.astro";
@@ -21,7 +22,7 @@ import {
   type SectionKey,
   type TopicKey,
 } from "../taxonomy";
-import { SITE, UI, collectionPath, entryPath, pathFor, playPath, sectionPath } from "../i18n";
+import { SITE, UI, collectionPath, entryPath, pathFor, playPath, sectionPath, titleFit } from "../i18n";
 import { readPickIds } from "../hidden";
 import { byNewest, displayName, getRelations, quoted, unbroken } from "../relations";
 import { sectionIntro, topicIntro } from "../intros";
@@ -172,7 +173,7 @@ const crumbs = topic
               <Beads id={topic ? `topic-${topic}` : `section-${section}`} />
             </div>
           )}
-          <h1 class="topic-title">{topic ? `#${topicLabel}` : sectionLabel}</h1>
+          <h1 {...titleFit(topic ? `#${topicLabel}` : sectionLabel!)}>{topic ? `#${topicLabel}` : sectionLabel}</h1>
           {intro && <p class="topic-intro">{intro.text[lang]}</p>}
           <p class="topic-meta">
             {items.length > 0 && <>{t.topicCount(items.length)}. </>}
@@ -181,6 +182,7 @@ const crumbs = topic
           {(section === "sayings" || topic === "proverb") && (
             <p class="play-link"><a class="chip chip--solid" href={playPath(lang)}><Die /> <span>{t.play}</span></a></p>
           )}
+          {section === "music" && <Loom lang={lang} />}
           {topic === "donkey" && <Donkey lang={lang} name="header" speed={12} />}
         </>
       ) : (

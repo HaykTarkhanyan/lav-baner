@@ -4,6 +4,7 @@
 // Entries are drawn as their logos, topics and collections as pills (Hayk's pick V4b, 2026-12-05).
 import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Beads from "./Beads.astro";
 import Topbar from "./Topbar.astro";
 import ViewSwitch from "./ViewSwitch.astro";
 import { UI, collectionPath, entryPath, graphPath, itemPath, pathFor } from "../i18n";
@@ -76,6 +77,11 @@ const strings = {
   countOne: t.topicCount(1),
   countMany: t.topicCount(2).replace("2", "{n}"),
   close: t.close,
+  send: t.graphSend,
+  stands: t.graphStands,
+  way: t.graphWay,
+  wayOne: t.graphWayOne,
+  noWay: t.graphNoWay,
 };
 ---
 
@@ -113,7 +119,7 @@ const strings = {
         <defs>
           <clipPath id="clip-logo"><circle r="10"></circle></clipPath>
         </defs>
-        <g data-viewport><g data-edges></g><g data-nodes></g></g>
+        <g data-viewport><g data-edges></g><g data-nodes></g><g class="graph-donkey" data-graph-donkey><Beads id="donkey-walk" /></g></g>
       </svg>
       <div class="graph-zoom js-only" hidden>
         <button type="button" data-zoom="in" aria-label={t.zoomIn} title={t.zoomIn}>+</button>
@@ -293,7 +299,109 @@ const strings = {
       e.el.setAttribute("x2", e.b.x!.toFixed(1));
       e.el.setAttribute("y2", e.b.y!.toFixed(1));
     }
+    placeDonkey();
   }
+
+  // ---------- the donkey: it stands on its own topic, and walks wherever it is sent, along the links
+  const donkey = $("[data-graph-donkey]") as SVGGElement;
+  const BEAD = 0.95;
+  // A picture inside another picture takes its size from attributes only, not from CSS.
+  const body = donkey.querySelector("svg")!;
+  const { width: beadsWide, height: beadsHigh } = body.viewBox.baseVal;
+  body.setAttribute("width", String(beadsWide * BEAD));
+  body.setAttribute("height", String(beadsHigh * BEAD));
+  let stands = byId.get("t:donkey")!; // where it is, or while it walks, the last place it passed
+  let next: N | null = null; // the place it is walking to right now
+  let part = 0; // how much of the way to there is done
+  let left = false; // which way it looks
+  let way: N[] = []; // its last walk, from start to end
+  if (!stands) throw new Error("The graph has no #donkey topic for the donkey to stand on");
+  const visible = (n: N) => n.el.style.display !== "none";
+
+  function placeDonkey() {
+    donkey.style.display = visible(stands) && (!next || visible(next)) ? "" : "none";
+    const to = next ?? stands;
+    const x = stands.x! + (to.x! - stands.x!) * part;
+    const y = stands.y! + (to.y! - stands.y!) * part;
+    const up = 9 * Math.max(0, 1 - 5 * Math.min(part, 1 - part)); // on top of a place, on the line between two
+    const big = Math.min(2.4, Math.max(1, 1.5 / view.k)); // zoomed out it would be a speck
+    donkey.setAttribute("transform", `translate(${x.toFixed(1)},${(y - up).toFixed(1)}) scale(${left ? -big : big},${big}) translate(${(-beadsWide * BEAD) / 2},${-beadsHigh * BEAD})`); // its feet in the middle
+  }
+  // The shortest chain of links between two nodes (breadth-first), using only what is on the screen.
+  function chain(from: N, to: N): N[] | undefined {
+    const cameFrom = new Map<N, N | null>([[from, null]]);
+    for (const n of cameFrom.keys()) {
+      if (n === to) break;
+      for (const m of neighbors.get(n)!) if (visible(m) && !cameFrom.has(m)) cameFrom.set(m, n);
+    }
+    if (!cameFrom.has(to)) return;
+    const path: N[] = [];
+    for (let n: N | null = to; n; n = cameFrom.get(n)!) path.unshift(n);
+    return path;
+  }
+  function markWay() {
+    for (const n of nodes) n.el.classList.toggle("is-way", way.includes(n));
+    for (const e of edges) {
+      const i = way.indexOf(e.a);
+      e.el.classList.toggle("is-way", i >= 0 && (way[i + 1] === e.b || (i > 0 && way[i - 1] === e.b)));
+    }
+  }
+  let walk = 0;
+  function send(to: N) {
+    const path = chain(next ?? stands, to);
+    if (!path) return false;
+    way = path;
+    markWay();
+    frame(way);
+    if (calm) {
+      stands = to;
+      next = null;
+      placeDonkey();
+      return true;
+    }
+    cancelAnimationFrame(walk);
+    donkey.classList.add("alive");
+    let before = performance.now();
+    const go = (t: number) => {
+      // Someone may have switched topics off under its feet; then it is wherever it was going.
+      if (next && !visible(next)) next = null;
+      if (!next) {
+        const i = way.indexOf(stands);
+        next = stands === to ? null : (way[i + 1] ?? null);
+        part = 0;
+        if (!next) {
+          donkey.classList.remove("alive");
+          placeDonkey();
+          if (selected === to) select(to);
+          return;
+        }
+        left = next.x! < stands.x!;
+      }
+      const far = Math.hypot(next.x! - stands.x!, next.y! - stands.y!);
+      part += ((t - before) / 1000) * (75 / Math.max(20, far)); // 75 units a second
+      before = t;
+      if (part >= 1) {
+        stands = next;
+        next = null;
+        part = 0;
+      }
+      placeDonkey();
+      walk = requestAnimationFrame(go);
+    };
+    walk = requestAnimationFrame(go);
+    return true;
+  }
+  const wayText = (n: N) => {
+    if (!visible(stands) && !next) return "";
+    if (way.at(-1) !== n) {
+      return stands === n && !next
+        ? `<p class="gp-way">${S.stands}</p>`
+        : `<p class="gp-way"><button type="button" class="chip" data-send>${S.send}</button></p>`;
+    }
+    const steps = way.length - 1;
+    return `<p class="gp-sub">${steps === 1 ? S.wayOne : S.way.replace("{n}", String(steps))}</p>
+      <ol class="gp-near gp-steps">${way.map((m) => `<li><button type="button" data-goto="${m.id}">${m.kind === "coll" ? `${m.emoji} ` : ""}${esc(short(m.label))}</button></li>`).join("")}</ol>`;
+  };
 
   // ---------- pan and zoom
   const view = { x: 0, y: 0, k: 1 };
@@ -305,6 +413,7 @@ const strings = {
     viewport.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
     svg.style.setProperty("--k", String(view.k));
     stage.classList.toggle("is-zoomed", view.k >= 1.6);
+    if (stands.x !== undefined) placeDonkey();
   }
   function zoomAt(px: number, py: number, factor: number) {
     const k = Math.min(6, Math.max(0.15, view.k * factor));
@@ -326,6 +435,17 @@ const strings = {
       if (p < 1) tween = requestAnimationFrame(step);
     };
     tween = requestAnimationFrame(step);
+  }
+  // Everything the donkey will pass, in the part of the stage the panel leaves free.
+  function frame(some: N[]) {
+    const { width, height } = size();
+    const wide = width > 700;
+    const [w, h] = [width - (wide ? 400 : 60), height * (wide ? 1 : 0.45) - 90];
+    const xs = some.map((n) => n.x!);
+    const ys = some.map((n) => n.y!);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const k = Math.min(2.2, w / (x1 - x0 + 60), h / (y1 - y0 + 60));
+    animateTo((wide ? 20 : 30) + w / 2 - ((x0 + x1) / 2) * k, 50 + h / 2 - ((y0 + y1) / 2) * k, k);
   }
   function fit(animate = true) {
     const pts = active.filter((n) => n.x !== undefined);
@@ -446,6 +566,10 @@ const strings = {
   function select(n: N | null) {
     selected = n;
     highlight(n);
+    if (way.length && way.at(-1) !== n && !next) {
+      way = [];
+      markWay();
+    }
     if (!n) {
       panel.hidden = true;
       return;
@@ -467,10 +591,17 @@ const strings = {
       </div></div>
       ${n.desc ? `<p class="gp-desc">${esc(n.desc)}</p>` : ""}
       <p class="gp-actions">${actions}</p>
+      ${wayText(n)}
       ${near.length ? `<p class="gp-sub">${S.connected}</p><ul class="gp-near">${near.map((m) => `<li><button type="button" data-goto="${m.id}">${m.kind === "coll" ? m.emoji + " " : ""}${esc(short(m.label))}</button></li>`).join("")}</ul>` : ""}`;
     panel.hidden = false;
   }
   panelBody.addEventListener("click", (ev) => {
+    const sent = (ev.target as Element).closest("[data-send]");
+    if (sent && selected) {
+      if (send(selected)) select(selected);
+      else sent.parentElement!.textContent = S.noWay;
+      return;
+    }
     const b = (ev.target as Element).closest("[data-goto]") as HTMLElement | null;
     if (!b) return;
     const n = byId.get(b.dataset.goto!)!;
