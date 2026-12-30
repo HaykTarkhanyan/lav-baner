@@ -2,14 +2,31 @@
 
 Newest first.
 
-## 41. A cut-paper look, on trial on the branch `cut-paper`
+## 43. No sound, anywhere
 
-- **Date / status:** 2026-12-31, trial (Aik about the five styles: "I like cut paper, it's quite colorful and nice, and also the line is nicely animated, some manuscript things are also nice")
+- **Date / status:** 2026-12-31, active (Aik: "pls don't do sound stuff anywhere at all")
+- **Decision:** the music box of #38 is gone, with its page part, its code and its texts. Nothing on the site makes a sound, also not after a press.
+- **Why:** Aik's call.
+- **What would change this:** only Aik asking for it; the code is in commit `3630dab`.
+
+## 42. The paper does what paper does
+
+- **Date / status:** 2026-12-31, active (Aik: "yes; and put some more creativity into it"; the ideas are Claude's, so any of them may go)
+- **Decision:** the footer is a page of a pop-up book and stands up the first time somebody gets there. "Show all" is a line to cut along: scissors run through it and the rest of the cards falls out. The day/night switch pulls a sheet with a torn edge over the page. The letters of the name land one by one, and turn over when pressed. On the big pictures the shadows fall away from the mouse. From December to February a paper snowflake hangs from the name: press it, cut a sheet folded into twelve, unfold it, hang it up, or send it in a link (`src/machines/flake.ts`, `Flake.astro`). The sections in the bar are colored tabs without emoji, so all twelve fit on one row in Armenian too.
+- **Why:** a look that only changes colors is a skin. Each of these is something people do with paper, at the place where the page needs it anyway.
+- **How it stays out of the way:** with "reduce motion" everything is simply there. The snowflake is the only new thing on the page, and only in winter; it stays in the visitor's browser, and a sent one travels after the `#`.
+- **Checked:** 400 random snowflakes, none falls apart when unfolded, all survive the link.
+- **Alternatives rejected:** a crumpled ball for an empty search (the eaten donkey's plate is the better joke); paper sounds (#43); tape on every logo (wallpaper).
+- **What would change this:** Aik finds one too much. The effects are the last part of `src/styles/paper.css`.
+
+## 41. The site is cut out of paper
+
+- **Date / status:** 2026-12-31, active since Aik's "yes" the same day; replaces the beads of #25 to #29 (Aik about the five styles: "I like cut paper, it's quite colorful and nice, and also the line is nicely animated, some manuscript things are also nice")
 - **Decision:** the whole site in cut paper. A program cuts the existing bead charts into pieces of paper (`src/paper/cut.ts`), so every picture, movement and scene keeps working and new ones are still drawn as charts. The donkey is a hand-drawn puppet with jointed legs (`src/paper/puppet.ts`). From the one-line style: a red thread that lays itself under the titles, and behind the donkey on its walk. From the manuscripts: the Լ of the name is a bird, and a saying's own page has a border of lozenges. The look is one stylesheet, `src/styles/paper.css`.
 - **Why:** redrawing 167 charts by hand would take many rounds; cutting them takes a second, and the few that deserve it can be drawn by hand later.
 - **What it costs:** the home page is 119 KB instead of 90 KB (zipped). The headings' font has no Latin letters, so English headings use a second one (Fredoka).
-- **Not done in the trial:** share images, the icon and the logo in search results still show beads; the wall of the game has no colored sheet.
-- **What would change this:** Aik keeps the dots; then the branch goes.
+- **Alternatives rejected:** the other four styles (tuff: heavy and hard to read when small; one line: people come out clumsy; linocut: noisy when small; manuscript: too busy for every card). The page with all five is `_private/style_lab/index.html`.
+- **What would change this:** Aik wants the dots back: they are in every commit up to `88d0b00`, and the charts are unchanged.
 
 ## 40. The donkey walks to Tatev; nothing on the site is about Munich any more
 
@@ -31,7 +48,7 @@ Newest first.
 
 ## 38. Three pages that do what they are about: a network that learns, a music box, a donkey on the graph
 
-- **Date / status:** 2026-12-30, active (Aik: "do another round of tasty things"; the ideas are Claude's, so any of them may go)
+- **Date / status:** 2026-12-30, the network and the graph active, the music box removed by #43 (Aik: "do another round of tasty things"; the ideas are Claude's, so any of them may go)
 - **Decision:** (1) "Machine learning from zero" has a neural network that learns XOR when pressed (`src/machines/net.ts`, `Net.astro`): 2-4-1, 17 numbers, plain gradient descent in the visitor's browser, the threads are its real weights. (2) The music page has a music box of beads (`src/machines/tune.ts`, `Loom.astro`): 32 steps, 12 notes, starting with the outline of Ararat taken from the site's own picture. A tune can be sent as a link. (3) On the graph the donkey stands on its topic and walks to any entry it is sent to, by the shortest chain of links, and the panel names every stop.
 - **Why:** each one shows its page's subject instead of decorating it. The network is not staged: over 2,000 random starts it learned 1,986 times, in 122 steps at the median, and says so when it gets stuck. The graph's walk answers a real question: how is this connected to that.
 - **Sound, against #36:** #36 turned sounds down for the sayings. On the music page sound is the subject, and nothing plays before somebody presses Play or puts a bead on. The strings are computed (Karplus-Strong), so there are no audio files; measured 0.0 cents off on all 12 notes.

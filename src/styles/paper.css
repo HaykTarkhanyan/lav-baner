@@ -76,7 +76,7 @@
   }
   & .sh {
     fill: var(--shade);
-    transform: translate(0.16px, 0.32px);
+    transform: translate(calc(var(--lx, 0.16) * 1px), calc(var(--ly, 0.32) * 1px));
   }
   & .c-ink { --c: var(--piece); }
   & .c-soft { --c: color-mix(in srgb, var(--piece) 55%, #fffdf5); }
@@ -97,8 +97,8 @@
   & .c-black { --c: #27213f; fill: var(--c); }
 }
 .beads:not(.sky-moon) .c-blue { --c: var(--bead-teal); }
-.puppet .sh {
-  transform: translate(1.2px, 2.4px);
+.beads .puppet .sh {
+  transform: translate(calc(var(--lx, 0.16) * 7px), calc(var(--ly, 0.32) * 7.5px));
 }
 .puppet circle {
   fill: #27213f;
@@ -255,6 +255,7 @@
   & i:nth-of-type(3n + 2) { color: var(--bead-green); }
 }
 @media (max-width: 34rem) {
+  .hero .wordmark { font-size: 14.2vw; }
   .wordmark.wordmark--small { font-size: 1.3rem; }
   .masthead--topic .topbar { gap: 0.8rem; }
 }
@@ -265,7 +266,7 @@
 }
 @media (max-width: 40rem) {
   .topic-title--long {
-    font-size: min(2.6rem, calc((100vw - 2 * var(--gutter)) / (var(--longest) * 0.78)));
+    font-size: min(2.6rem, calc((100vw - 2 * var(--gutter)) / (var(--longest) * 0.84)));
   }
 }
 .group-title {
@@ -293,6 +294,9 @@
   left: 0;
   bottom: 0;
   width: min(100%, 34rem);
+}
+.group-title.sr-only::after {
+  content: none; /* a title only screen readers get needs no thread */
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -431,4 +435,189 @@
 }
 .donkey-load {
   translate: calc(3.4 * var(--u)) calc(-2.4 * var(--u));
+}
+
+/* ---------- things only paper does ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the letters of the name land one after the other, and the bird walks in */
+  .hero .wl { animation: land 0.55s cubic-bezier(0.25, 1.35, 0.5, 1) calc(0.12s + var(--i) * 55ms) backwards; }
+  .hero .bird { animation: walk-in 0.6s steps(7, end) backwards; }
+  @keyframes land {
+    from { transform: translateY(-0.7em) rotate(-22deg) scale(1.15); opacity: 0; }
+    30% { opacity: 1; }
+  }
+  @keyframes walk-in {
+    from { transform: translateX(-1.6em); }
+  }
+
+  /* the footer is a page of a pop-up book: flat until somebody opens it */
+  .skyline { perspective: 900px; }
+  .js .skyline :is(.yerevan > .city, .tree, .way .beads, .city[data-tatev], .holiday, .own-tree) { transform-origin: 50% 100%; }
+  .js .skyline:not(.is-up) :is(.yerevan > .city, .tree, .way .beads, .city[data-tatev], .holiday, .own-tree) { transform: rotateX(-89deg); }
+  .is-up :is(.yerevan > .city, .tree, .way .beads, .city[data-tatev], .holiday, .own-tree) { animation: stand 0.85s cubic-bezier(0.3, 1.7, 0.45, 1) var(--late, 0.1s) backwards; }
+  .is-up .tree { --late: 0.24s; }
+  .is-up .way { --late: calc(0.3s + var(--part) * 0.5s); }
+  .is-up .holiday { --late: 0.5s; }
+  .is-up .city[data-tatev] { --late: 0.8s; }
+  @keyframes stand {
+    from { transform: rotateX(-89deg); }
+  }
+
+  /* cards that fell out when the scissors were through */
+  .is-fresh .entry:nth-child(n + 7) { animation: fall-out 0.5s ease-out backwards; }
+  .is-fresh .entry:nth-child(3n + 2) { animation-delay: 70ms; }
+  .is-fresh .entry:nth-child(3n) { animation-delay: 140ms; }
+  @keyframes fall-out {
+    from { transform: translateY(-2.5rem) rotate(-2.5deg); opacity: 0; }
+  }
+}
+
+/* "Show all" is a line to cut along */
+.show-all {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 1.75rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  text-align: left;
+}
+.show-all::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 2px dashed var(--line-strong);
+}
+.show-all [data-label] {
+  position: relative;
+  padding: 0.1rem 0.7rem;
+  background: var(--bg);
+}
+.scissors {
+  position: relative;
+  left: 0;
+  flex: none;
+  width: 46px;
+  height: 30px;
+  padding-inline: 2px;
+  background: var(--bg);
+  overflow: visible;
+}
+.blade { transform-origin: 21px 15px; }
+.blade--a { transform: rotate(-13deg); }
+.blade--b { transform: rotate(13deg); }
+.blade-steel { fill: #8f93b8; }
+.blade-ring { fill: none; stroke: var(--bead-red); stroke-width: 2.6; stroke-linecap: round; }
+.blade--b .blade-steel { fill: #a9accb; }
+.blade-pin { fill: #27213f; }
+.show-all.is-cut .blade { transform: none; }
+.show-all:hover { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .show-all:hover .blade--a, .is-cutting .blade--a { animation: snip-a 0.26s ease-in-out infinite alternate; }
+  .show-all:hover .blade--b, .is-cutting .blade--b { animation: snip-b 0.26s ease-in-out infinite alternate; }
+  .is-cutting .blade { animation-duration: 0.09s; }
+  @keyframes snip-a { to { transform: rotate(1deg); } }
+  @keyframes snip-b { to { transform: rotate(-1deg); } }
+  .is-cutting .scissors { left: calc(100% - 46px); transition: left 0.62s linear; z-index: 1; background: none; }
+}
+
+/* the snowflake, on a thread from the last letter of the name */
+.saying-day { position: relative; }
+.hanger {
+  position: absolute;
+  z-index: 2;
+  top: -0.35rem;
+  right: 0.4rem;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% -2.5rem;
+}
+.hanger::before {
+  content: "";
+  position: absolute;
+  bottom: 92%;
+  left: 50%;
+  height: 2.6rem;
+  border-left: 1.5px solid var(--thread);
+}
+.hanger canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 0 rgb(26 16 48 / 0.35));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hanger { animation: dangle 5s ease-in-out infinite alternate; }
+  .hanger:hover { animation-duration: 1.1s; }
+  .hanger.is-new canvas { animation: turn 1.2s ease-out; }
+  @keyframes dangle { from { rotate: -5deg; } to { rotate: 5deg; } }
+  @keyframes turn { from { transform: rotateY(540deg) scale(0.4); } }
+}
+.flake-dialog {
+  width: min(31rem, calc(100vw - 1.5rem));
+  padding: 1.25rem 1.4rem 1.4rem;
+  border: 0;
+  border-radius: 4px;
+  background: #2f8488;
+  color: #fffdf5;
+  box-shadow: 3px 6px 0 rgb(26 16 48 / 0.35);
+}
+.flake-dialog::backdrop { background: rgb(33 28 58 / 0.6); }
+.flake-title {
+  margin: 0;
+  font: 600 1.6rem/1.1 var(--font-mark), var(--font-mark-latin);
+}
+.flake-text { margin: 0.5rem 0 0; min-height: 3.1em; }
+.flake-table {
+  display: block;
+  width: min(100%, 52vh, 25rem);
+  height: auto;
+  margin-inline: auto;
+  cursor: crosshair;
+  touch-action: none;
+  filter: drop-shadow(2px 4px 0 rgb(10 30 40 / 0.35));
+}
+.flake-table.is-open { cursor: default; }
+.flake-dialog .chip { border-color: rgb(255 253 245 / 0.5); }
+.flake-dialog .chip:hover { background: rgb(255 253 245 / 0.15); }
+.flake-dialog .chip--solid { background: #fffdf5; border-color: #fffdf5; color: #1d4a4d; }
+.flake-dialog .chip--solid:hover { background: #f5bd3c; border-color: #f5bd3c; color: #27213f; }
+
+/* the sections are tabs of colored paper; without emoji all twelve fit on one line in Armenian too */
+.sectionbar .chip {
+  --tab: #f5bd3c;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--tab) 42%, var(--bg));
+  & > span[aria-hidden] { display: none; }
+}
+.sectionbar .chip:nth-child(6n + 2) { --tab: #ee9a6b; }
+.sectionbar .chip:nth-child(6n + 3) { --tab: #8ecbc6; }
+.sectionbar .chip:nth-child(6n + 4) { --tab: #c5cc6a; }
+.sectionbar .chip:nth-child(6n + 5) { --tab: #c9c1ea; }
+.sectionbar .chip:nth-child(6n + 6) { --tab: #f3b9a9; }
+.sectionbar .chip:hover { background: color-mix(in srgb, var(--tab) 75%, var(--bg)); }
+.sectionbar .chip.is-here { background: var(--tab); color: #27213f; box-shadow: 1px 2px 0 var(--shade); border-color: transparent; }
+.sectionbar .chip.is-here .count { color: inherit; }
+.sectionbar .chip[aria-current="true"] { background: var(--bead-blue); color: #fffdf5; }
+html[lang="hy"] .sectionbar .chip { padding-inline: 0.42rem; font-size: 0.8125rem; }
+@media (max-width: 88rem) {
+  html[lang="hy"] .sectionbar .count { display: none; }
+}
+
+/* the game's pictures on their sheets */
+.play-stage { border: 0; height: auto; min-height: calc(24 * var(--stage-u) + 3.4rem); }
+.play-sheet {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(24 * var(--stage-u) + 3.4rem);
+  padding: 1.8rem 2.2rem 0.9rem;
+  --floor: 1.5rem;
 }

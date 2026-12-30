@@ -23,7 +23,10 @@ export function skyline(box: HTMLElement) {
     return el;
   };
   let seen = false;
-  new IntersectionObserver(([row]) => (seen = row.isIntersecting)).observe(box);
+  new IntersectionObserver(([row]) => {
+    seen = row.isIntersecting;
+    if (seen) box.classList.add("is-up"); // the first time somebody turns to this page of the pop-up book
+  }, { threshold: 0.35 }).observe(box);
 
   // ---- where the donkey is today, in words
   const way = whereabouts();

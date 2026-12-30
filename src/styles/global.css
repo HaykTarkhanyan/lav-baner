@@ -2307,7 +2307,7 @@ html:not(.js) .share {
   vertical-align: -0.2em;
 }
 
-/* ---------- the machines: a network that learns, a music box (Net.astro, Loom.astro) ---------- */
+/* ---------- the machine: a network that learns (Net.astro) ---------- */
 
 .machine {
   margin-top: 1rem;
@@ -2434,49 +2434,6 @@ html:not(.js) .share {
 }
 .is-right [data-says] {
   font-weight: 700;
-}
-
-.loom-cloth {
-  display: block;
-  width: min(100%, 48rem);
-  border-block: 1px solid var(--line-strong);
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-}
-.loom-holes {
-  fill: none;
-  stroke: color-mix(in srgb, var(--ink) 20%, var(--bg));
-  stroke-width: 0.2;
-  stroke-linecap: round;
-  stroke-dasharray: 0 1;
-}
-.loom-cloth circle {
-  fill: var(--ink);
-}
-.loom-cloth .is-on {
-  fill: var(--bead-red);
-}
-.loom-now {
-  fill: var(--line);
-}
-.loom-cursor {
-  display: none;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 0.12;
-}
-.loom-cloth:focus-visible .loom-cursor {
-  display: inline;
-}
-.loom [data-gift] {
-  margin-bottom: 1rem;
-  font-weight: 700;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .loom-cloth .is-on {
-    transform: translateY(-0.3px);
-  }
 }
 
 /* ---------- the game ---------- */

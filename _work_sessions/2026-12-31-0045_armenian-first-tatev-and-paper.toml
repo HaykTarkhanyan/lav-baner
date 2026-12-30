@@ -9,11 +9,12 @@ done = [
   "Aik: 'remove munich stuff' -> Tatev, Sevan, Selim, Zorats Karer, Aragats; the legend of the wings",
   "Aik: 'make Armenian the default language' -> Armenian at the root, English under /en/, 190 old addresses lead on",
   "Aik liked cut paper, the animated line and some manuscript things -> the whole site as a trial on the branch cut-paper",
+  "Aik: 'yes; and put some more creativity into it' -> pop-up footer, scissors, torn night sheet, paper snowflakes, colored tabs, share pictures and icon in paper; merged into main",
 ]
-pending = ["Aik: cut paper, yes or no", "Aik: read the new Armenian line about Tatev (DEFERRED_TODO.md)"]
-next = ["If yes: share images and the icon in paper, then merge cut-paper into main"]
+pending = ["Aik: read the snowflake's Armenian", "Aik: read the new Armenian line about Tatev (DEFERRED_TODO.md)"]
+next = ["Hand-drawn versions of the pictures that deserve it (DEFERRED_TODO.md)"]
 files = ["src/journey.ts", "src/skyline.ts", "src/pages/hy/[...path].astro", "src/beads/scenes.txt", "src/beads/footer.txt"]
 commits = ["6ee3fcb", "f150e61", "branch cut-paper"]
 notes = """
-Look at the trial: in ../lav-baner-paper, 'npm run build', then 'npx astro preview --port 4341' and http://127.0.0.1:4341/lav-baner/
+Tests: _private/style_lab/paper2.js and paper3.js, _private/polish_2026-12-31/*.js (gitignored).
 """

@@ -48,10 +48,10 @@
 - **Also to read once (second round, 2026-12-29):** the Armenian of the game and the stitch pattern in `src/i18n.ts` («կար» for a cross stitch, «Ասեղնագործեք ինքներդ»).
 - **To read once (third round, 2026-12-30, lint clean):** the texts of the scenes, `acts` in `src/i18n.ts`. Least sure of: «Ինը ծաղկով կգա։» (nine flowers do bring it), «{n} մազ. էլի քյար է։», «Համո՞վ էր։ Հիմա տնկելու հերթը ձերն է։», «Գարունը եկել է։ Վեր կաց, էշ ջան։».
 - **To read once (the footer, 2026-12-31, lint clean):** the donkey's walk, `way` in `src/i18n.ts`, above all «Ասում են՝ Տաթևը կառուցած վարպետը խնդրել է՝ «տա՛ թև», ու թռել-գնացել է։».
-- **To read once (the machines, 2026-12-30, lint clean):** `net`, `loom` and the `graph...` donkey lines in `src/i18n.ts`. Least sure of: «Սովորեցրեք այս ցանցին», «Այս մեղեդին ձեզ համար են կարել», «Էշի ճանապարհը մինչև այստեղ՝ {n} կապ».
-- **A tune by Aik for the music box:** the first one is the outline of Ararat. A melody Aik stitches there and likes better can take its place: send the link.
-- **A look without dots (Aik, 2026-12-31):** out of five styles (`_private/style_lab/index.html`) Aik liked cut paper, the line that draws itself, and some things from the manuscripts. Built as a trial of the whole site on the branch `cut-paper`, in the folder `../lav-baner-paper` (its DECISIONS #41). Waiting for Aik's yes or no. Still to do if yes: share images, the icon, sheets in the game. Before deleting that folder, remove its `node_modules` link first (`cmd /c rmdir ..\\lav-baner-paper\\node_modules`), or the real one goes with it.
-- **The Armenian section bar takes two rows on a wide screen,** English fits on one (seen 2026-12-31, when Armenian became the default). Shorter names for «Նախաձեռնություններ» and «Լուսանկարներ» would fix it; Aik's call.
+- **To read once (the machines, 2026-12-30, lint clean):** `net` and the `graph...` donkey lines in `src/i18n.ts`. Least sure of: «Սովորեցրեք այս ցանցին», «Էշի ճանապարհը մինչև այստեղ՝ {n} կապ».
+- **To read once (cut paper, 2026-12-31, lint clean):** `flake` in `src/i18n.ts`. Least sure of: «ծալված է տասներկու տակ», «Թող բախտը կտրի», «Այս փաթիլը ձեզ համար են կտրել».
+- **Pictures that deserve a hand-drawn version,** like the donkey has (`src/paper/puppet.ts`): the red cow, Tatev, Ararat, the man who pulls. The rest is cut from the charts by the program.
+- **The root page hayktarkhanyan.github.io still has the bead letter Ա as its icon;** search engines show that one next to our results.
 - **Idea: the dance page's line grows,** one more dancer per press. Not built: on a phone there is room for only one or two.
 - **Sayings that could still get a scene,** once Aik has said what they mean: `urishi-harsi-tutuzov`, `mati-u-matanu-arank`, `tan-el-che`.
 - **Idea from Aik's notes:** rate things with 1 to 5 cheeses («պանիրային սիստեմ», in the inbox file).

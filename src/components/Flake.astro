@@ -1,0 +1,219 @@
+---
+// In winter a paper snowflake hangs from the last letter of the name (home page). Press it to cut your own:
+// a sheet folded into twelve, scissors, and the moment it unfolds (src/machines/flake.ts). It stays in the
+// visitor's browser; a flake can be sent in the link, after the #, so no server sees it.
+import { UI } from "../i18n";
+import type { Lang } from "../taxonomy";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang].flake;
+---
+
+<button type="button" class="hanger" data-flake aria-label={t.open} title={t.open} hidden><canvas width="132" height="132"></canvas></button>
+<dialog class="flake-dialog" data-flake-dialog aria-label={t.open}>
+  <h2 class="flake-title">{t.open}</h2>
+  <p class="flake-text" data-flake-text aria-live="polite">{t.how}</p>
+  <canvas class="flake-table" width="720" height="720" data-table></canvas>
+  <p class="machine-buttons" data-folded>
+    <button type="button" class="chip chip--solid" data-do="unfold">{t.unfold}</button>
+    <button type="button" class="chip" data-do="chance">{t.chance}</button>
+    <button type="button" class="chip" data-do="fresh">{t.fresh}</button>
+    <button type="button" class="chip" data-do="close">{UI[lang].close}</button>
+  </p>
+  <p class="machine-buttons" data-open hidden>
+    <button type="button" class="chip chip--solid" data-do="hang">{t.hang}</button>
+    <button type="button" class="chip" data-do="send" data-copied={UI[lang].linkCopied} data-failed={UI[lang].copyFailed}>{t.send}</button>
+    <button type="button" class="chip" data-do="fold">{t.again}</button>
+    <button type="button" class="chip" data-do="fresh">{t.fresh}</button>
+    <button type="button" class="chip" data-do="close">{UI[lang].close}</button>
+  </p>
+  <script type="application/json" data-words set:html={JSON.stringify({ how: t.how, gift: t.gift, hung: t.hung, blocked: t.blocked }).replace(/</g, "\\u003c")} />
+</dialog>
+
+<script>
+  import { LAYERS, MOST, WEDGE, chance, fewer, pack, unpack, type Cut, type Pt } from "../machines/flake";
+  import { today } from "../today";
+
+  const hanger = document.querySelector<HTMLButtonElement>("[data-flake]")!;
+  const dialog = document.querySelector<HTMLDialogElement>("[data-flake-dialog]")!;
+  const $ = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
+  const words = JSON.parse($("[data-words]").textContent!) as Record<string, string>;
+  const table = $<HTMLCanvasElement>("[data-table]");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY = "flake";
+
+  // One layer of paper with everything cut out of it, `size` px from the tip to the rim.
+  function layer(cuts: Cut[], size: number, color: string): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const g = c.getContext("2d")!;
+    const trace = (line: Pt[]) => {
+      g.beginPath();
+      line.forEach(([x, y]) => g.lineTo(size / 2 + x * size, size - y * size));
+      g.closePath();
+      g.fill();
+    };
+    g.fillStyle = color;
+    trace(WEDGE);
+    g.globalCompositeOperation = "destination-out";
+    cuts.forEach(trace);
+    return c;
+  }
+  // The sheet, `layers` of its twelve parts opened. Every second one is a little darker: the folds stay visible.
+  function spread(canvas: HTMLCanvasElement, cuts: Cut[], layers = LAYERS) {
+    const g = canvas.getContext("2d")!;
+    const size = canvas.width * 0.46;
+    const [up, down] = [layer(cuts, Math.round(size), "#fffdf5"), layer(cuts, Math.round(size), "#ece7f2")];
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < layers; i++) {
+      g.setTransform(1, 0, 0, 1, canvas.width / 2, canvas.height / 2);
+      g.rotate((i * 2 * Math.PI) / LAYERS);
+      if (i % 2) g.scale(-1, 1);
+      g.drawImage(i % 2 ? down : up, -size / 2, -size, size, size);
+    }
+  }
+
+  let cuts: Cut[] = [];
+  let open = false;
+  const S = table.width * 0.93; // the folded sheet on the table
+  const [TX, TY] = [table.width / 2, table.height * 0.97];
+  function drawFolded(line: Pt[] = []) {
+    const g = table.getContext("2d")!;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, table.width, table.height);
+    g.drawImage(layer(cuts, Math.round(S), "#fffdf5"), TX - S / 2, TY - S, S, S);
+    if (line.length < 2) return;
+    g.strokeStyle = "#cf3a35";
+    g.lineWidth = 5;
+    g.lineJoin = g.lineCap = "round";
+    g.setLineDash([2, 12]);
+    g.beginPath();
+    line.forEach(([x, y]) => g.lineTo(TX + x * S, TY - y * S));
+    g.stroke();
+    g.setLineDash([]);
+  }
+  function show(isOpen: boolean) {
+    open = isOpen;
+    $("[data-folded]").hidden = open;
+    $("[data-open]").hidden = !open;
+    table.classList.toggle("is-open", open);
+  }
+  const say = (text: string) => ($("[data-flake-text]").textContent = text);
+  function fold() {
+    show(false);
+    say(words.how);
+    drawFolded();
+  }
+  async function unfold() {
+    show(true);
+    for (let n = calm ? LAYERS : 1; n <= LAYERS; n++) {
+      spread(table, cuts, n);
+      if (n < LAYERS) await new Promise((r) => setTimeout(r, 70));
+    }
+  }
+
+  // ---- scissors
+  let line: Pt[] | undefined;
+  const spot = (ev: PointerEvent): Pt => {
+    const r = table.getBoundingClientRect();
+    return [(((ev.clientX - r.left) / r.width) * table.width - TX) / S, (TY - ((ev.clientY - r.top) / r.height) * table.height) / S];
+  };
+  table.addEventListener("pointerdown", (ev) => {
+    if (open || cuts.length >= MOST) return;
+    line = [spot(ev)];
+    table.setPointerCapture(ev.pointerId);
+  });
+  table.addEventListener("pointermove", (ev) => {
+    if (!line) return;
+    line.push(spot(ev));
+    drawFolded(line);
+  });
+  table.addEventListener("pointerup", () => {
+    if (!line) return;
+    const cut = fewer(line).slice(0, 30);
+    line = undefined;
+    if (cut.length > 2) cuts.push(...unpack(pack([cut]))!); // exactly what a link would hold
+    drawFolded();
+  });
+  table.addEventListener("pointercancel", () => {
+    line = undefined;
+    drawFolded();
+  });
+
+  const actions: Record<string, (button: HTMLButtonElement) => void> = {
+    unfold,
+    fold,
+    close: () => dialog.close(),
+    fresh: () => {
+      cuts = [];
+      fold();
+    },
+    chance: () => {
+      cuts = unpack(pack(chance()))!;
+      drawFolded();
+    },
+    hang: () => {
+      try {
+        localStorage.setItem(KEY, pack(cuts));
+        say(words.hung);
+      } catch (err) {
+        console.warn("The browser blocks storage, so the snowflake hangs here only until the page is closed.", err);
+        say(words.blocked);
+      }
+      spread(hanger.querySelector("canvas")!, cuts);
+      hanger.classList.remove("is-new");
+      void hanger.offsetWidth;
+      hanger.classList.add("is-new");
+      setTimeout(() => dialog.close(), calm ? 0 : 1400);
+    },
+    send: async (button) => {
+      const label = button.textContent;
+      try {
+        await navigator.clipboard.writeText(`${location.origin}${location.pathname}#flake=${pack(cuts)}`);
+        button.textContent = button.dataset.copied!;
+      } catch (err) {
+        console.error("Copying the link failed:", err);
+        button.textContent = button.dataset.failed!;
+      }
+      setTimeout(() => (button.textContent = label), 1600);
+    },
+  };
+  dialog.addEventListener("click", (ev) => {
+    if (ev.target === dialog) return dialog.close();
+    const button = (ev.target as Element).closest<HTMLButtonElement>("[data-do]");
+    if (button) actions[button.dataset.do!](button);
+  });
+
+  // ---- what hangs there: the visitor's own, or one of the day
+  const sent = location.hash.match(/^#flake=(.+)$/)?.[1];
+  const gift = sent ? unpack(sent) : undefined;
+  if (sent && !gift) console.error("The snowflake in this link is damaged.");
+  let mine: Cut[] | undefined;
+  try {
+    mine = unpack(localStorage.getItem(KEY) ?? "");
+  } catch {
+    // No storage, no own flake.
+  }
+  let seed = Number(today.replace(/-/g, "")); // the same for everybody all day
+  const ofTheDay = () => chance(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+  if (["12", "01", "02"].includes(today.slice(5, 7)) || gift) {
+    hanger.hidden = false;
+    spread(hanger.querySelector("canvas")!, mine ?? ofTheDay());
+    hanger.addEventListener("click", () => {
+      cuts = [];
+      fold();
+      dialog.showModal();
+    });
+  }
+  if (gift) {
+    cuts = gift;
+    say(words.gift);
+    dialog.showModal();
+    unfold();
+  }
+</script>

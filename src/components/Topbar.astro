@@ -74,17 +74,15 @@ const moon = moonPaths(moonPhase(new Date()));
     const next = isNight() ? "light" : "dark";
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm || !document.startViewTransition) return setTheme(next);
-    // Night (or day) spreads over the page from the sun or moon that was pressed.
-    const box = sky.getBoundingClientRect();
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    // Night (or day) is a sheet of paper with a torn edge, pulled down over the page.
+    const teeth = Array.from({ length: 27 }, (_, i) => [100 - (i * 100) / 26, (Math.random() - 0.5) * (i % 2 ? 5 : 2.4)]);
+    const tornAt = (y: number) => `polygon(0% -10%, 100% -10%, ${teeth.map(([x, d]) => `${x.toFixed(1)}% ${(y + d).toFixed(1)}%`).join(", ")})`;
     root.classList.add("is-turning");
     const turn = document.startViewTransition(() => setTheme(next));
     turn.ready.then(() =>
       root.animate(
-        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
+        { clipPath: [tornAt(-6), tornAt(106)] },
+        { duration: 750, easing: "cubic-bezier(.45,.05,.3,1)", pseudoElement: "::view-transition-new(root)" },
       ),
     );
     turn.finished.finally(() => root.classList.remove("is-turning"));

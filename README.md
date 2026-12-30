@@ -104,15 +104,20 @@ To look at the things that come by themselves: `?shy` brings the shy donkey at o
 
 The donkey in the footer is on its way from Yerevan to Tatev, 25 km a day since 29 December 2026. The places and distances are in `src/journey.ts`, the texts under `way` in `src/i18n.ts`, and what happens over the skyline in `src/skyline.ts`. A new section needs a `load-<section>` in `src/beads/footer.txt`, or the build stops: that is what the donkey carries on its pages.
 
+## Cut paper
+
+Since 31 December 2026 the site looks cut out of paper. The charts described above are still the source of every picture: `src/paper/cut.ts` finds the shapes in a chart, smooths the steps and lays the colors over each other. `npm run beads` still shows the chart itself. The donkey is drawn by hand (`src/paper/puppet.ts`), so is the bird that begins the name (`src/paper/bird.ts`; after changing it, `node scripts/icons.mjs` redraws the icon). The whole look is `src/styles/paper.css`.
+
+In winter a paper snowflake hangs from the name on the home page; `?day=2027-01-10` shows it in summer too.
+
 ## The machines
 
-Three pages do what they are about, folded behind a button:
+Two pages do what they are about:
 
 - **Machine learning from zero** (`src/components/Net.astro`, the math in `src/machines/net.ts`): a network of 17 numbers that learns XOR in the browser.
-- **Music** (`src/components/Loom.astro`, `src/machines/tune.ts`): a music box of beads. `#tune=...` in the address holds a tune somebody sent.
 - **The graph** (`src/components/GraphView.astro`): "Send the donkey here" walks it along the shortest chain of links.
 
-Their texts are `net`, `loom` and `graphSend`... in `src/i18n.ts`.
+Their texts are `net` and `graphSend`... in `src/i18n.ts`. The site makes no sound anywhere (DECISIONS #43).
 
 ## Section and topic intros
 
