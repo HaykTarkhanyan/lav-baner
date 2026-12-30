@@ -1,0 +1,19 @@
+title = "lav-baner: five styles without dots, Armenian as the default, the donkey walks to Tatev, a cut-paper trial"
+date = "2026-12-31"
+time = "00:45"
+session_id = "953a8947-879e-41c2-b134-b8558d57db22"
+areas = ["_private/style_lab/", "src/pages/", "src/{journey,skyline,holidays,i18n}.ts", "src/beads/", "branch cut-paper"]
+
+done = [
+  "Aik: 'maybe we try something different from dot art as experiment' -> five styles on one local page",
+  "Aik: 'remove munich stuff' -> Tatev, Sevan, Selim, Zorats Karer, Aragats; the legend of the wings",
+  "Aik: 'make Armenian the default language' -> Armenian at the root, English under /en/, 190 old addresses lead on",
+  "Aik liked cut paper, the animated line and some manuscript things -> the whole site as a trial on the branch cut-paper",
+]
+pending = ["Aik: cut paper, yes or no", "Aik: read the new Armenian line about Tatev (DEFERRED_TODO.md)"]
+next = ["If yes: share images and the icon in paper, then merge cut-paper into main"]
+files = ["src/journey.ts", "src/skyline.ts", "src/pages/hy/[...path].astro", "src/beads/scenes.txt", "src/beads/footer.txt"]
+commits = ["6ee3fcb", "f150e61", "branch cut-paper"]
+notes = """
+Look at the trial: in ../lav-baner-paper, 'npm run build', then 'npx astro preview --port 4341' and http://127.0.0.1:4341/lav-baner/
+"""
